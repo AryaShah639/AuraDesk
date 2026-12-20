@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="AuraDesk.Core/AuraDesk.Core.csproj" />
+  <Project Path="AuraDesk.Manager/AuraDesk.Manager.csproj" />
+  <Project Path="AuraDesk.Shared/AuraDesk.Shared.csproj" />
+  <Project Path="AuraDesk.Worker.Web/AuraDesk.Worker.Web.csproj" />
+</Solution>

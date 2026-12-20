@@ -1,0 +1,31 @@
+using System.Text.Json.Serialization;
+using AuraDesk.Shared.Import;
+
+namespace AuraDesk.Shared.Models;
+
+[JsonSourceGenerationOptions(
+    WriteIndented = true,
+    PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
+    UseStringEnumConverter = true,
+    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonSerializable(typeof(AppConfig))]
+[JsonSerializable(typeof(WallpaperItem))]
+[JsonSerializable(typeof(WallpaperPropertyDef))]
+[JsonSerializable(typeof(NativeAuraManifest))]
+[JsonSerializable(typeof(LivelyInfoDto))]
+[JsonSerializable(typeof(WallpaperEngineProjectDto))]
+[JsonSerializable(typeof(Dictionary<string, string>))]
+public partial class AuraDeskJsonContext : JsonSerializerContext
+{
+}
+
+[JsonSourceGenerationOptions(
+    WriteIndented = false,
+    PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
+    UseStringEnumConverter = true,
+    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonSerializable(typeof(PipeEnvelope))]
+[JsonSerializable(typeof(Dictionary<string, string>))]
+public partial class AuraDeskPipeJsonContext : JsonSerializerContext
+{
+}
