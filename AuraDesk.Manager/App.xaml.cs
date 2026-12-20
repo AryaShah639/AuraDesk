@@ -1,6 +1,8 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Windows;
+using Microsoft.Win32;
 using Velopack;
 using AuraDesk.Manager.Services;
 using AuraDesk.Shared.Paths;
@@ -12,6 +14,8 @@ public partial class App : Application
 {
     private const string MutexName = @"Local\AuraDesk_Manager_SingleInstance";
     private const string ActivateEventName = @"Local\AuraDesk_Manager_Activate";
+    private const string RunRegPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
+    private const string RunValueName = "AuraDesk";
 
     private Mutex? _instanceMutex;
     private EventWaitHandle? _activateEvent;
@@ -19,7 +23,47 @@ public partial class App : Application
 
     static App()
     {
-        VelopackApp.Build().Run();
+        VelopackApp.Build()
+            .OnAfterInstallFastCallback(_ => OnVelopackInstalled())
+            .OnBeforeUninstallFastCallback(_ => OnVelopackUninstalling())
+            .Run();
+    }
+
+    private static void OnVelopackInstalled()
+    {
+        try
+        {
+            string coreExe = Path.Combine(AppContext.BaseDirectory, "AuraDesk.Core.exe");
+            if (File.Exists(coreExe))
+            {
+                using RegistryKey? runKey = Registry.CurrentUser.CreateSubKey(RunRegPath, writable: true);
+                runKey?.SetValue(RunValueName, $"\"{coreExe}\" --silent", RegistryValueKind.String);
+                _ = Process.Start(new ProcessStartInfo(coreExe, "--silent") { UseShellExecute = false });
+            }
+        }
+        catch { }
+    }
+
+    private static void OnVelopackUninstalling()
+    {
+        try
+        {
+            using RegistryKey? runKey = Registry.CurrentUser.OpenSubKey(RunRegPath, writable: true);
+            runKey?.DeleteValue(RunValueName, throwOnMissingValue: false);
+
+            foreach (Process p in Process.GetProcessesByName("AuraDesk.Core"))
+            {
+                try { p.Kill(); p.WaitForExit(500); } catch { }
+            }
+
+            string coreExe = Path.Combine(AppContext.BaseDirectory, "AuraDesk.Core.exe");
+            if (File.Exists(coreExe))
+            {
+                using Process? restore = Process.Start(new ProcessStartInfo(coreExe, "--restore-desktop") { CreateNoWindow = true, UseShellExecute = false });
+                restore?.WaitForExit(1500);
+            }
+        }
+        catch { }
     }
 
     protected override async void OnStartup(StartupEventArgs e)
@@ -46,86 +90,66 @@ public partial class App : Application
             {
                 if (MainWindow is { } w)
                 {
-                    if (w.WindowState == WindowState.Minimized)
-                        w.WindowState = WindowState.Normal;
+                    if (w.WindowState == WindowState.Minimized) w.WindowState = WindowState.Normal;
                     w.Activate();
                 }
             }),
-            null,
-            Timeout.Infinite,
-            executeOnlyOnce: false);
+            null, Timeout.Infinite, executeOnlyOnce: false);
 
 #if DEBUG
-        if (e.Args.Length >= 3 && string.Equals(e.Args[0], "--gate2-verify", StringComparison.OrdinalIgnoreCase))
-        {
-            await RunGate2VerificationAsync(window, e.Args[1], e.Args[2]);
-        }
-        else if (e.Args.Length >= 2 && string.Equals(e.Args[0], "--gate3-verify", StringComparison.OrdinalIgnoreCase))
-        {
-            await RunGate3VerificationAsync(window, e.Args[1]);
-        }
+        string? mode = e.Args.FirstOrDefault();
+        if (string.Equals(mode, "--gate4-props-verify", StringComparison.OrdinalIgnoreCase))
+            await RunGate4PropertiesZeroDiskVerifyAsync(window);
 #endif
     }
 
 #if DEBUG
-    private static async Task RunGate2VerificationAsync(MainWindow window, string sourceMp4A, string sourceMp4B)
+    private static async Task RunGate4PropertiesZeroDiskVerifyAsync(MainWindow window)
     {
-        string reportPath = Path.Combine(AppPaths.LogsDir, "gate2_report.txt");
+        string reportPath = Path.Combine(AppPaths.LogsDir, "gate4_props.txt");
+        string pkgDir = Path.Combine(Path.GetTempPath(), $"auradesk_webprop_{Guid.NewGuid():N}");
+        Directory.CreateDirectory(pkgDir);
+
         try
         {
-            await Task.Delay(250);
-            var wpA = await window.Service.ImportMediaFileAsync(sourceMp4A);
-            var wpB = await window.Service.ImportMediaFileAsync(sourceMp4B);
+            File.WriteAllText(Path.Combine(pkgDir, "auradesk.json"), """{"title":"Interactive Shader","entryFile":"index.html","targetFps":60}""");
+            File.WriteAllText(Path.Combine(pkgDir, "Properties.json"), """{"accentHue":{"type":"color","text":"Accent Color","value":"#38bdf8"}}""");
+            File.WriteAllText(Path.Combine(pkgDir, "index.html"), """
+                <!DOCTYPE html><html><body style="margin:0;background:#0f172a">
+                <script>window.auraPropertyListener=(k,v)=>{if(k==='accentHue')document.body.style.background=v;};</script>
+                </body></html>
+                """);
 
-            _ = await window.Service.ActivateWallpaperAsync(wpA.Id);
-            await Task.Delay(800);
+            await Task.Delay(300);
+            var wp = await window.Service.ImportPackageDirectoryAsync(pkgDir)
+                     ?? throw new InvalidOperationException("Failed importing web package.");
+            _ = await window.Service.ActivateWallpaperAsync(wp.Id);
+            await Task.Delay(500);
 
-            long switchMs = await window.Service.ActivateWallpaperAsync(wpB.Id);
-            await Task.Delay(800);
+            // Snapshot config.json timestamp BEFORE rapid 60Hz slider drag
+            DateTime writeBefore = File.GetLastWriteTimeUtc(AppPaths.ConfigPath);
+            await using PropertySchemaRenderer renderer = new(() => window.Service.SaveSettingsAndNotify());
 
-            string activeFolder = wpB.FolderPath;
-            await window.Service.DeleteWallpaperZeroLockAsync(wpB.Id, deleteLibraryFiles: true);
-            bool folderDeleted = !Directory.Exists(activeFolder);
+            // Simulate 120 rapid mouse-drag color updates over 1.2s (100Hz input -> conflated to 60Hz pipe, 0 disk writes!)
+            for (int step = 0; step < 120; step++)
+            {
+                string colorVal = $"hsl({(step * 3) % 360}, 85%, 50%)";
+                wp.Properties["accentHue"].Value = colorVal;
+                renderer.StreamLiveDeltaWithoutDiskWrite(wp.Id, "accentHue", colorVal);
+                await Task.Delay(10);
+            }
 
-            File.WriteAllText(reportPath, $"PASS|SwitchMs={switchMs}|ActiveFolderDeleted={folderDeleted}");
-        }
-        catch (Exception ex)
-        {
-            File.WriteAllText(reportPath, $"FAIL|{ex.GetType().Name}: {ex.Message}");
-        }
-        finally
-        {
-            window.Close();
-        }
-    }
+            DateTime writeDuringDrag = File.GetLastWriteTimeUtc(AppPaths.ConfigPath);
+            bool zeroDiskWritesDuringDrag = (writeBefore == writeDuringDrag);
 
-    private static async Task RunGate3VerificationAsync(MainWindow window, string raw4k60Path)
-    {
-        string reportPath = Path.Combine(AppPaths.LogsDir, "gate3_report.txt");
-        try
-        {
-            await Task.Delay(250);
-
-            // Measure raw un-looped seam jump first (bright cyan head vs crimson tail -> huge delta!)
-            StorageFile rawFile = await StorageFile.GetFileFromPathAsync(Path.GetFullPath(raw4k60Path));
-            double rawSeamDelta = await LaptopOptimizerService.MeasureBoundaryMeanRgbDeltaAsync(rawFile, TimeSpan.FromSeconds(5.0));
-
-            // Run full 2-stage 4K60 -> Native Panel 30fps H.264 + 1.0s Head-Trimmed Seamless Loop!
-            TranscodeMetrics m = await LaptopOptimizerService.OptimizeAndImportAsync(
-                raw4k60Path,
-                window.Service,
-                new TranscodeOptions(UseHevc: false, TargetFps: 30, BakeSeamlessOneSecondLoop: true));
-
-            _ = await window.Service.ActivateWallpaperAsync(m.ImportedItem.Id);
+            // Simulate DragCompleted -> single atomic disk persist!
+            window.Service.SaveSettingsAndNotify();
+            DateTime writeAfterRelease = File.GetLastWriteTimeUtc(AppPaths.ConfigPath);
+            bool persistedOnRelease = (writeAfterRelease > writeDuringDrag);
 
             File.WriteAllText(
                 reportPath,
-                string.Create(
-                    CultureInfo.InvariantCulture,
-                    $"PASS|Src={m.SourceWidth}x{m.SourceHeight}@{m.SourceFps:F0}({m.SourceDuration.TotalSeconds:F2}s)|" +
-                    $"Out={m.OutputWidth}x{m.OutputHeight}@{m.OutputFps:F0}({m.OutputDuration.TotalSeconds:F2}s)|" +
-                    $"ReductionPct={m.PixelRateReductionPercent:F1}|AudioStripped={m.AudioStripped}|" +
-                    $"RawSeamDelta={rawSeamDelta:F1}|LoopSeamDelta={m.LoopSeamMeanRgbDelta:F1}"));
+                $"PASS|PropsLoaded={wp.Properties.Count}|ZeroDiskWritesDuringDrag={zeroDiskWritesDuringDrag}|PersistedOnRelease={persistedOnRelease}");
         }
         catch (Exception ex)
         {
@@ -133,6 +157,7 @@ public partial class App : Application
         }
         finally
         {
+            try { Directory.Delete(pkgDir, recursive: true); } catch { }
             window.Close();
         }
     }

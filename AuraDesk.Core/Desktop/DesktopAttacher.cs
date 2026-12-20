@@ -1,6 +1,8 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using Microsoft.Win32;
 using System.Text;
+using AuraDesk.Shared.Paths;
 using AuraDesk.Core.Interop;
 using AuraDesk.Shared.Diagnostics;
 
@@ -275,15 +277,33 @@ internal sealed unsafe class DesktopAttacher : IDisposable
         _hosts.Clear();
     }
 
+    public static string? CaptureCurrentOsWallpaperPath()
+    {
+        try
+        {
+            using RegistryKey? deskKey = Registry.CurrentUser.OpenSubKey(@"Control Panel\Desktop");
+            string? path = deskKey?.GetValue("WallPaper") as string;
+            if (!string.IsNullOrWhiteSpace(path) && File.Exists(path) && !path.StartsWith(AppPaths.RootDir, StringComparison.OrdinalIgnoreCase))
+                return path;
+        }
+        catch { }
+        return null;
+    }
+
+    public static void RestoreWindowsDesktopWallpaper(string? savedPath)
+    {
+        string? target = !string.IsNullOrWhiteSpace(savedPath) && File.Exists(savedPath) ? savedPath : CaptureCurrentOsWallpaperPath();
+        if (!string.IsNullOrWhiteSpace(target))
+            _ = Win32Native.SystemParametersInfoW(Win32Native.SPI_SETDESKWALLPAPER, 0, target, Win32Native.SPIF_SENDCHANGE);
+
+        nint progman = Win32Native.FindWindowW("Progman", null);
+        if (progman != 0)
+            _ = Win32Native.RedrawWindow(progman, null, 0, Win32Native.RDW_INVALIDATE | Win32Native.RDW_ERASE | Win32Native.RDW_ALLCHILDREN | Win32Native.RDW_UPDATENOW | Win32Native.RDW_FRAME);
+    }
+
     public void Dispose()
     {
         DestroyAllHosts();
-        nint progman = Win32Native.FindWindowW("Progman", null);
-        if (progman != 0)
-        {
-            _ = Win32Native.RedrawWindow(
-                progman, null, 0,
-                Win32Native.RDW_INVALIDATE | Win32Native.RDW_ERASE | Win32Native.RDW_ALLCHILDREN | Win32Native.RDW_UPDATENOW | Win32Native.RDW_FRAME);
-        }
+        RestoreWindowsDesktopWallpaper(null);
     }
 }

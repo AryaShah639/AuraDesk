@@ -76,6 +76,7 @@ public partial class LibraryPage : UserControl
             {
                 _selected = item;
                 _onSelectionChanged(item);
+                _service.Config.PowerMode = PowerOverrideMode.Automatic;
                 long ms = await _service.ActivateWallpaperAsync(item.Id);
                 SubtitleText.Text = $"Switched to '{item.Title}' in {ms} ms";
                 await RefreshGalleryAsync();
@@ -122,6 +123,14 @@ public partial class LibraryPage : UserControl
                 SubtitleText.Text = "No valid auradesk.json, LivelyInfo.json, or web/video project.json found in folder.";
             }
         }
+    }
+
+    private async void OnRestoreOsWallpaperClick(object sender, RoutedEventArgs e)
+    {
+        _service.Config.PowerMode = PowerOverrideMode.ForcePaused;
+        _service.SaveSettingsAndNotify();
+        SubtitleText.Text = "Paused live engine and restored original Windows desktop wallpaper.";
+        await RefreshGalleryAsync();
     }
 
     private async void OnDeleteSelectedClick(object sender, RoutedEventArgs e)

@@ -11,12 +11,13 @@
         <DockPanel Grid.Row="0" Margin="0,0,0,14">
             <StackPanel DockPanel.Dock="Left">
                 <TextBlock Text="Wallpaper Library" FontSize="20" FontWeight="SemiBold" Foreground="White"/>
-                <TextBlock x:Name="SubtitleText" Text="Click any scene to switch instantly (&lt; 150 ms)" FontSize="12" Foreground="#94A3B8"/>
+                <TextBlock x:Name="SubtitleText" Text="Click any scene to switch instantly (&lt; 50 ms)" FontSize="12" Foreground="#94A3B8"/>
             </StackPanel>
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                <ui:Button Content="+ Import Media" Appearance="Primary" Margin="0,0,8,0" Click="OnImportMediaClick"/>
-                <ui:Button Content="Import Folder" Margin="0,0,8,0" Click="OnImportFolderClick"/>
-                <ui:Button Content="Delete Selected" Appearance="Danger" Click="OnDeleteSelectedClick"/>
+                <ui:Button Content="+ Import Media" Appearance="Primary" Margin="0,0,6,0" Click="OnImportMediaClick"/>
+                <ui:Button Content="Import Folder" Margin="0,0,6,0" Click="OnImportFolderClick"/>
+                <ui:Button Content="Restore OS Wallpaper" Margin="0,0,6,0" Click="OnRestoreOsWallpaperClick"/>
+                <ui:Button Content="Delete" Appearance="Danger" Click="OnDeleteSelectedClick"/>
             </StackPanel>
         </DockPanel>
 

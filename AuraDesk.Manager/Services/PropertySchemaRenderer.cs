@@ -103,6 +103,17 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
                     hostPanel.Children.Add(CreateLabeledControl(prop.Label, slider));
                     break;
 
+                case WallpaperPropertyKind.Color:
+                    Slider hueSlider = new() { Minimum = 0, Maximum = 360, Value = 200, Margin = new Thickness(0, 0, 0, 10) };
+                    hueSlider.ValueChanged += (_, e) =>
+                    {
+                        prop.Value = $"hsl({(int)e.NewValue}, 85%, 55%)";
+                        _conflator.EnqueueLatest(item.Id, prop.Key, prop.Value);
+                    };
+                    hueSlider.AddHandler(Thumb.DragCompletedEvent, new DragCompletedEventHandler((_, _) => _persistToDiskCallback()));
+                    hostPanel.Children.Add(CreateLabeledControl($"{prop.Label} (Live 60Hz Color)", hueSlider));
+                    break;
+
                 case WallpaperPropertyKind.Checkbox:
                     CheckBox cb = new()
                     {
@@ -147,6 +158,9 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
         sp.Children.Add(element);
         return sp;
     }
+
+    public void StreamLiveDeltaWithoutDiskWrite(string wallpaperId, string key, string value) =>
+        _conflator.EnqueueLatest(wallpaperId, key, value);
 
     public ValueTask DisposeAsync() => _conflator.DisposeAsync();
 }
