@@ -19,6 +19,7 @@ internal sealed unsafe class Win32TrayIcon : IDisposable
 {
     public const uint WM_LBUTTONDBLCLK = 0x0203;
     private const uint TrayUid = 1;
+
     private readonly nint _hwnd;
     private readonly nint _hIcon;
     private bool _added;
@@ -26,8 +27,9 @@ internal sealed unsafe class Win32TrayIcon : IDisposable
     public Win32TrayIcon(nint hwnd)
     {
         _hwnd = hwnd;
+        TrayDarkThemeHelper.EnsureWin11DarkPopupMenus();
         _hIcon = Win32Native.LoadIconW(0, Win32Native.IDI_APPLICATION);
-        AddOrRestoreIcon("AuraDesk Daemon (Double-click for Studio)");
+        AddOrRestoreIcon("AuraDesk \u2014 Field Studio (Double-click to open)");
     }
 
     public static void LaunchManagerUi()
@@ -42,9 +44,7 @@ internal sealed unsafe class Win32TrayIcon : IDisposable
         }
 
         if (File.Exists(sibling))
-        {
             _ = Process.Start(new ProcessStartInfo(sibling) { UseShellExecute = true });
-        }
     }
 
     public void AddOrRestoreIcon(string tooltip)
@@ -82,25 +82,39 @@ internal sealed unsafe class Win32TrayIcon : IDisposable
 
     public TrayMenuAction ShowContextMenu(OperatingState state, PowerOverrideMode powerMode, bool isSafeMode)
     {
+        TrayDarkThemeHelper.EnsureWin11DarkPopupMenus();
         nint hMenu = Win32Native.CreatePopupMenu();
         if (hMenu == 0) return TrayMenuAction.None;
 
         try
         {
+            string modeLabel = state switch
+            {
+                OperatingState.AcLive => "\u25CF  AC LIVE \u2014 Hardware Engine",
+                OperatingState.BatteryLivingStill => "\u25CF  LIVING STILL \u2014 0% GPU Eco",
+                OperatingState.FocusHubActive => "\u25CF  FOCUS HUB \u2014 OLED Chronometer",
+                OperatingState.AcOccludedSoftFreeze or OperatingState.AcOccludedDeepSuspend => "\u25D0  OCCLUDED \u2014 Paused (0% GPU)",
+                OperatingState.SleepOrLocked => "\u25CB  STANDBY \u2014 Zero Wake",
+                OperatingState.SafeMode => "\u25B2  SAFE MODE \u2014 Guard Tripped",
+                _ => "\u25CB  BOOTING \u2014 Initializing"
+            };
+
             double ramMb = ProcessHardening.GetPrivateWorkingSetBytes() / (1024.0 * 1024.0);
-            _ = Win32Native.AppendMenuW(hMenu, Win32Native.MF_STRING | Win32Native.MF_GRAYED, 0, $"AuraDesk [{state}] • {ramMb:F1} MB");
+            _ = Win32Native.AppendMenuW(hMenu, Win32Native.MF_STRING | Win32Native.MF_GRAYED, 0, modeLabel);
+            _ = Win32Native.AppendMenuW(hMenu, Win32Native.MF_STRING | Win32Native.MF_GRAYED, 0, $"    Core Daemon {ramMb:F1} MB \u2022 0 MB Closed UI");
             _ = Win32Native.AppendMenuW(hMenu, Win32Native.MF_SEPARATOR, 0, null);
-            _ = Win32Native.AppendMenuW(hMenu, Win32Native.MF_STRING, (nuint)TrayMenuAction.OpenStudio, "Open AuraDesk Studio...");
-            _ = Win32Native.AppendMenuW(hMenu, Win32Native.MF_STRING, (nuint)TrayMenuAction.ToggleIcons, "Toggle Desktop Icons (Win+Alt+D)");
+
+            _ = Win32Native.AppendMenuW(hMenu, Win32Native.MF_STRING, (nuint)TrayMenuAction.OpenStudio, "Open AuraDesk Studio");
+            _ = Win32Native.AppendMenuW(hMenu, Win32Native.MF_STRING, (nuint)TrayMenuAction.ToggleIcons, "Toggle Desktop Icons\tWin+Alt+D");
 
             uint forceBatFlags = Win32Native.MF_STRING | (powerMode == PowerOverrideMode.ForceBatteryStill ? Win32Native.MF_CHECKED : 0u);
-            _ = Win32Native.AppendMenuW(hMenu, forceBatFlags, (nuint)TrayMenuAction.ToggleBatteryOverride, "Force Battery 'Living Still' Mode");
+            _ = Win32Native.AppendMenuW(hMenu, forceBatFlags, (nuint)TrayMenuAction.ToggleBatteryOverride, "Lock 'Living Still' Eco Mode");
 
             if (isSafeMode)
                 _ = Win32Native.AppendMenuW(hMenu, Win32Native.MF_STRING, (nuint)TrayMenuAction.ResetSafeMode, "Reset Safe Mode Circuit Breaker");
 
             _ = Win32Native.AppendMenuW(hMenu, Win32Native.MF_SEPARATOR, 0, null);
-            _ = Win32Native.AppendMenuW(hMenu, Win32Native.MF_STRING, (nuint)TrayMenuAction.ExitAuraDesk, "Exit AuraDesk");
+            _ = Win32Native.AppendMenuW(hMenu, Win32Native.MF_STRING, (nuint)TrayMenuAction.ExitAuraDesk, "Exit & Restore OS Wallpaper");
 
             _ = Win32Native.GetCursorPos(out Win32Native.POINT pt);
             _ = Win32Native.SetForegroundWindow(_hwnd);

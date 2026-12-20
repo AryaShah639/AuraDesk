@@ -1,0 +1,217 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- A. Machined Chassis & Recessed Display Wells -->
+    <Color x:Key="WellRecessedColor">#0B0E13</Color>
+    <Color x:Key="ChassisBaseColor">#12161D</Color>
+    <Color x:Key="ModuleSurfaceColor">#191F28</Color>
+    <Color x:Key="ModuleHoverColor">#202834</Color>
+    <Color x:Key="KeycapRestColor">#232B38</Color>
+    <Color x:Key="KeycapHoverColor">#2C3646</Color>
+
+    <SolidColorBrush x:Key="WellRecessedBrush" Color="{StaticResource WellRecessedColor}"/>
+    <SolidColorBrush x:Key="ChassisBaseBrush" Color="{StaticResource ChassisBaseColor}"/>
+    <SolidColorBrush x:Key="ModuleSurfaceBrush" Color="{StaticResource ModuleSurfaceColor}"/>
+    <SolidColorBrush x:Key="ModuleHoverBrush" Color="{StaticResource ModuleHoverColor}"/>
+    <SolidColorBrush x:Key="ModuleTopCatchlightBrush" Color="#2A3342"/>
+    <SolidColorBrush x:Key="WellBorderBrush" Color="#1E2633"/>
+    <SolidColorBrush x:Key="HairlineDividerBrush" Color="#222B38"/>
+    <SolidColorBrush x:Key="KeycapRestBrush" Color="{StaticResource KeycapRestColor}"/>
+    <SolidColorBrush x:Key="KeycapHoverBrush" Color="{StaticResource KeycapHoverColor}"/>
+    <SolidColorBrush x:Key="KeycapLipBrush" Color="#0B0E14"/>
+
+    <!-- Warm Bone & Etched Ink Hierarchy -->
+    <SolidColorBrush x:Key="InkPrimaryBrush" Color="#F3F1EA"/>
+    <SolidColorBrush x:Key="InkSecondaryBrush" Color="#96A1B0"/>
+    <SolidColorBrush x:Key="InkEtchedBrush" Color="#5C6675"/>
+
+    <!-- B. Functional Signal Accents & Tinted LED Wells -->
+    <Color x:Key="SignalVermilionColor">#FF5A36</Color>
+    <Color x:Key="PhosphorJadeColor">#2AD88E</Color>
+    <Color x:Key="CobaltPulseColor">#3898FF</Color>
+    <Color x:Key="OchreAmberColor">#F5A524</Color>
+
+    <SolidColorBrush x:Key="SignalVermilionBrush" Color="{StaticResource SignalVermilionColor}"/>
+    <SolidColorBrush x:Key="SignalVermilionHoverBrush" Color="#FF6E4F"/>
+    <SolidColorBrush x:Key="SignalVermilionLipBrush" Color="#B33215"/>
+    <SolidColorBrush x:Key="SignalVermilionWellBrush" Color="#2E1814"/>
+
+    <SolidColorBrush x:Key="PhosphorJadeBrush" Color="{StaticResource PhosphorJadeColor}"/>
+    <SolidColorBrush x:Key="PhosphorJadeWellBrush" Color="#112B22"/>
+    <SolidColorBrush x:Key="PhosphorJadeBorderBrush" Color="#1E5741"/>
+
+    <SolidColorBrush x:Key="CobaltPulseBrush" Color="{StaticResource CobaltPulseColor}"/>
+    <SolidColorBrush x:Key="CobaltPulseWellBrush" Color="#12253A"/>
+    <SolidColorBrush x:Key="CobaltPulseBorderBrush" Color="#1E4875"/>
+
+    <SolidColorBrush x:Key="OchreAmberBrush" Color="{StaticResource OchreAmberColor}"/>
+    <SolidColorBrush x:Key="OchreAmberWellBrush" Color="#2D2211"/>
+    <SolidColorBrush x:Key="OchreAmberBorderBrush" Color="#5E4316"/>
+
+    <SolidColorBrush x:Key="DangerCrimsonBrush" Color="#EF4444"/>
+    <SolidColorBrush x:Key="DangerCrimsonLipBrush" Color="#991B1B"/>
+    <SolidColorBrush x:Key="DangerCrimsonWellBrush" Color="#2C1416"/>
+
+    <!-- Dual-Voice Instrument Typography -->
+    <FontFamily x:Key="InstrumentSansFont">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <FontFamily x:Key="InstrumentDisplayFont">Segoe UI Variable Display, Segoe UI</FontFamily>
+    <FontFamily x:Key="InstrumentMonoFont">Cascadia Mono, Consolas</FontFamily>
+
+    <Style x:Key="FieldEtchedLabelStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource InstrumentMonoFont}"/>
+        <Setter Property="FontSize" Value="10.5"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{StaticResource InkEtchedBrush}"/>
+    </Style>
+
+    <Style x:Key="FieldSectionTitleStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource InstrumentDisplayFont}"/>
+        <Setter Property="FontSize" Value="20"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{StaticResource InkPrimaryBrush}"/>
+    </Style>
+
+    <Style x:Key="FieldBodySecondaryStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource InstrumentSansFont}"/>
+        <Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="Foreground" Value="{StaticResource InkSecondaryBrush}"/>
+    </Style>
+
+    <Style x:Key="FieldMonoReadoutStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource InstrumentMonoFont}"/>
+        <Setter Property="FontSize" Value="11.5"/>
+        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="Foreground" Value="{StaticResource InkPrimaryBrush}"/>
+        <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
+    </Style>
+
+    <!-- Machined Containers: Recessed Well (8px) & Raised Module Bay (8px) -->
+    <Style x:Key="FieldRecessedWellStyle" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource WellRecessedBrush}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource WellBorderBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="8"/>
+    </Style>
+
+    <Style x:Key="FieldModuleBayStyle" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource ModuleSurfaceBrush}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource ModuleTopCatchlightBrush}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="8"/>
+    </Style>
+
+    <!-- Mechanical Keycap Button: Signal Vermilion Primary (2px Physical Press Travel) -->
+    <Style x:Key="FieldPrimaryKeycapStyle" TargetType="Button">
+        <Setter Property="FontFamily" Value="{StaticResource InstrumentSansFont}"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="#FFFDFB"/>
+        <Setter Property="Background" Value="{StaticResource SignalVermilionBrush}"/>
+        <Setter Property="Padding" Value="14,7"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <Border x:Name="BevelLip" CornerRadius="5" Margin="0,2,0,0"
+                                Background="{StaticResource SignalVermilionLipBrush}"/>
+                        <Border x:Name="CapFace" CornerRadius="5" Margin="0,0,0,2"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="#38FFFFFF" BorderThickness="0,1,0,0"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="CapFace" Property="Background" Value="{StaticResource SignalVermilionHoverBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="CapFace" Property="Margin" Value="0,2,0,0"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Mechanical Keycap Button: Anodized Slate Secondary -->
+    <Style x:Key="FieldSecondaryKeycapStyle" TargetType="Button">
+        <Setter Property="FontFamily" Value="{StaticResource InstrumentSansFont}"/>
+        <Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="FontWeight" Value="Medium"/>
+        <Setter Property="Foreground" Value="{StaticResource InkPrimaryBrush}"/>
+        <Setter Property="Background" Value="{StaticResource KeycapRestBrush}"/>
+        <Setter Property="Padding" Value="12,7"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <Border CornerRadius="5" Margin="0,2,0,0" Background="{StaticResource KeycapLipBrush}"/>
+                        <Border x:Name="CapFace" CornerRadius="5" Margin="0,0,0,2"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="#26FFFFFF" BorderThickness="1,1,1,0"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="CapFace" Property="Background" Value="{StaticResource KeycapHoverBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="CapFace" Property="Margin" Value="0,2,0,0"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.42"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Tactile Slide Switch with Phosphor Jade Lit LED Pip -->
+    <Style x:Key="FieldSlideSwitchStyle" TargetType="CheckBox">
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <Border x:Name="WellTrack" Width="46" Height="24" CornerRadius="5"
+                            Background="{StaticResource WellRecessedBrush}"
+                            BorderBrush="#273142" BorderThickness="1" Padding="2">
+                        <Border x:Name="Actuator" Width="20" Height="18" CornerRadius="3"
+                                HorizontalAlignment="Left"
+                                Background="{StaticResource KeycapRestBrush}"
+                                BorderBrush="#2EFFFFFF" BorderThickness="0,1,0,0">
+                            <Ellipse x:Name="LedPip" Width="5" Height="5"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center"
+                                     Fill="#4A5565"/>
+                        </Border>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Actuator" Property="Background" Value="{StaticResource KeycapHoverBrush}"/>
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="WellTrack" Property="Background" Value="{StaticResource PhosphorJadeWellBrush}"/>
+                            <Setter TargetName="WellTrack" Property="BorderBrush" Value="{StaticResource PhosphorJadeBorderBrush}"/>
+                            <Setter TargetName="Actuator" Property="HorizontalAlignment" Value="Right"/>
+                            <Setter TargetName="Actuator" Property="Background" Value="#253530"/>
+                            <Setter TargetName="LedPip" Property="Fill" Value="{StaticResource PhosphorJadeBrush}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

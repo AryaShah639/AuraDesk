@@ -22,6 +22,9 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
     private readonly BoundedLogWriter _log;
     private readonly Dictionary<string, CachedMonitorBackdrop> _cache = new(StringComparer.OrdinalIgnoreCase);
     private readonly Lock _sync = new();
+    private readonly SKTypeface _monoBoldFace;
+    private readonly SKTypeface _monoMedFace;
+    private readonly SKTypeface _sansRegFace;
     private string? _sourceImagePath;
 
     public BackdropPaintMode PaintMode { get; set; } = BackdropPaintMode.BatteryLivingStill;
@@ -37,6 +40,13 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
         _log = log;
         SKGraphics.SetFontCacheLimit(512 * 1024);
         SKGraphics.SetResourceCacheTotalByteLimit(0);
+
+        using SKFontStyle semiBold = new(SKFontStyleWeight.SemiBold, SKFontStyleWidth.Normal, SKFontStyleSlant.Upright);
+        using SKFontStyle medium   = new(SKFontStyleWeight.Medium, SKFontStyleWidth.Normal, SKFontStyleSlant.Upright);
+        _monoBoldFace = SKTypeface.FromFamilyName("Cascadia Mono", semiBold) ?? SKTypeface.Default;
+        _monoMedFace  = SKTypeface.FromFamilyName("Cascadia Mono", medium) ?? SKTypeface.Default;
+        _sansRegFace  = SKTypeface.FromFamilyName("Segoe UI Variable Text", SKFontStyle.Normal) ?? SKTypeface.Default;
+
         RefreshBackdropSource(null);
     }
 
@@ -109,7 +119,7 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
                 using SKSurface? surface = SKSurface.Create(info, (nint)pixelBuf, rowBytes);
                 if (surface is not null)
                 {
-                    DrawLivingStillOverlays(surface.Canvas, width, height, backdrop.AnchorLuminance);
+                    DrawLivingStillFieldBadge(surface.Canvas, width, height, backdrop.AnchorLuminance);
                     surface.Canvas.Flush();
                 }
             }
@@ -176,7 +186,7 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
             {
                 using SKShader shader = SKShader.CreateLinearGradient(
                     new SKPoint(0, 0), new SKPoint(targetW, targetH),
-                    [new SKColor(14, 21, 38), new SKColor(22, 43, 68), new SKColor(15, 28, 46)],
+                    [new SKColor(11, 14, 19), new SKColor(18, 22, 29), new SKColor(25, 31, 40)],
                     [0f, 0.55f, 1f], SKShaderTileMode.Clamp);
                 using SKPaint bgPaint = new() { Shader = shader };
                 canvas.DrawRect(0, 0, targetW, targetH, bgPaint);
@@ -196,60 +206,90 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
         }
     }
 
-    private void DrawLivingStillOverlays(SKCanvas canvas, int width, int height, double backdropLum)
+    private void DrawLivingStillFieldBadge(SKCanvas canvas, int width, int height, double backdropLum)
     {
         DateTime now = DateTime.Now;
         var (dx, dy) = OledOrbitShifter.GetOffset(now, EnableOledShift);
         string? mediaLabel = SmTcComInterop.TryQueryAmbientMediaLabel(ShowNowPlaying);
         bool hasMedia = !string.IsNullOrWhiteSpace(mediaLabel);
 
-        float scale = Math.Clamp(height / 1080f, 0.72f, 2.2f);
-        float marginX = 48f * scale + dx;
-        float bottomY = height - (88f * scale) + dy;
+        float scale = Math.Clamp(height / 1080f, 0.76f, 2.25f);
+        float marginX = (46f * scale) + dx;
+        float bottomY = height - (82f * scale) + dy;
 
-        bool brightBackdrop = backdropLum > 0.45;
-        SKColor pillBg = brightBackdrop ? new SKColor(16, 20, 28, 205) : new SKColor(18, 24, 34, 178);
-        SKColor pillBorder = brightBackdrop ? new SKColor(255, 255, 255, 42) : new SKColor(255, 255, 255, 34);
+        bool lowBat = IsOnBattery && BatteryPercent <= 20;
+        SKColor signalColor = lowBat
+            ? new SKColor(245, 165, 36, 245)
+            : (IsOnBattery ? new SKColor(42, 216, 142, 245) : new SKColor(56, 152, 255, 245));
 
-        using SKFontStyle semiBoldStyle = new(SKFontStyleWeight.SemiBold, SKFontStyleWidth.Normal, SKFontStyleSlant.Upright);
-        using SKTypeface? boldFace = SKTypeface.FromFamilyName("Segoe UI Variable Display", semiBoldStyle);
-        using SKTypeface? regFace = SKTypeface.FromFamilyName("Segoe UI Variable Text", SKFontStyle.Normal);
-        using SKFont clockFont = new(boldFace ?? SKTypeface.Default, 44f * scale) { Edging = SKFontEdging.Antialias, Subpixel = true };
-        using SKFont metaFont = new(regFace ?? SKTypeface.Default, 15f * scale) { Edging = SKFontEdging.Antialias, Subpixel = true };
+        byte glassAlpha = backdropLum > 0.42 ? (byte)228 : (byte)204;
+        using SKFont clockFont = new(_monoBoldFace, 40f * scale) { Edging = SKFontEdging.Antialias, Subpixel = true };
+        using SKFont metaFont  = new(_monoMedFace, 11.5f * scale) { Edging = SKFontEdging.Antialias, Subpixel = true };
+        using SKFont mediaFont = new(_sansRegFace, 13f * scale) { Edging = SKFontEdging.Antialias, Subpixel = true };
 
         string timeStr = now.ToString("HH:mm");
-        string batStr = ShowBatteryPill ? $"  •  {(IsOnBattery ? "Battery" : "AC")} {BatteryPercent}%" : string.Empty;
-        string subLine = ShowClockOverlay ? $"{now:ddd, MMM d}{batStr}" : batStr.TrimStart(' ', '•');
+        string datePart = ShowClockOverlay ? now.ToString("ddd, MMM d").ToUpperInvariant() : string.Empty;
+        string batPart  = ShowBatteryPill ? $"{(IsOnBattery ? "BAT" : "ECO")} {BatteryPercent}%" : string.Empty;
+        string metaLine = (ShowClockOverlay && ShowBatteryPill) ? $"{datePart}  \u2022  {batPart}" : (ShowClockOverlay ? datePart : batPart);
 
-        float timeW = ShowClockOverlay ? clockFont.MeasureText(timeStr) : 0f;
-        float subW = metaFont.MeasureText(subLine);
-        float mediaW = hasMedia ? metaFont.MeasureText(mediaLabel!) : 0f;
+        float gaugeWidth = ShowBatteryPill ? (34f * scale) : 0f;
+        float timeW  = ShowClockOverlay ? clockFont.MeasureText(timeStr) : 0f;
+        float metaW  = metaFont.MeasureText(metaLine) + gaugeWidth;
+        float mediaW = hasMedia ? mediaFont.MeasureText(mediaLabel!) : 0f;
 
-        float cardW = Math.Max(timeW, Math.Max(subW, mediaW)) + (44f * scale);
-        float baseH = ShowClockOverlay ? 92f : 44f;
-        float cardH = (baseH + (hasMedia ? 24f : 0f)) * scale;
+        float contentW = Math.Max(timeW, Math.Max(metaW, mediaW));
+        float cardW = Math.Max(190f * scale, contentW + (48f * scale));
+        float baseH = ShowClockOverlay ? 88f : 44f;
+        float cardH = (baseH + (hasMedia ? 30f : 0f)) * scale;
         float cardTop = bottomY - cardH;
+        float radius = 8f * scale;
 
         SKRect cardRect = new(marginX, cardTop, marginX + cardW, bottomY);
-        using SKPaint bgPaint = new() { Color = pillBg, IsAntialias = true, Style = SKPaintStyle.Fill };
-        using SKPaint borderPaint = new() { Color = pillBorder, IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = 1.2f * scale };
-        using SKPaint fgPaint = new() { Color = new SKColor(246, 249, 255, 245), IsAntialias = true };
-        using SKPaint subPaint = new() { Color = new SKColor(186, 198, 218, 225), IsAntialias = true };
-        using SKPaint dotPaint = new() { Color = IsOnBattery ? new SKColor(110, 231, 183, 245) : new SKColor(96, 165, 250, 245), IsAntialias = true };
+        using SKPaint fillPaint   = new() { Color = new SKColor(11, 14, 19, glassAlpha), IsAntialias = true, Style = SKPaintStyle.Fill };
+        using SKPaint borderPaint = new() { Color = new SKColor(42, 51, 66, 210), IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = 1.2f * scale };
+        using SKPaint specPaint   = new() { Color = new SKColor(255, 255, 255, 42), IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = 1f * scale };
+        using SKPaint signalPaint = new() { Color = signalColor, IsAntialias = true, Style = SKPaintStyle.Fill };
+        using SKPaint bonePaint   = new() { Color = new SKColor(243, 241, 234, 248), IsAntialias = true };
+        using SKPaint pewterPaint = new() { Color = new SKColor(150, 161, 176, 230), IsAntialias = true };
 
-        canvas.DrawRoundRect(cardRect, 18f * scale, 18f * scale, bgPaint);
-        canvas.DrawRoundRect(cardRect, 18f * scale, 18f * scale, borderPaint);
+        canvas.DrawRoundRect(cardRect, radius, radius, fillPaint);
+        canvas.DrawRoundRect(cardRect, radius, radius, borderPaint);
+        canvas.DrawLine(marginX + radius, cardTop + (0.8f * scale), marginX + cardW - radius, cardTop + (0.8f * scale), specPaint);
+
+        SKRect accentBar = new(marginX + (8f * scale), cardTop + (10f * scale), marginX + (11.5f * scale), bottomY - (10f * scale));
+        canvas.DrawRoundRect(accentBar, 1.8f * scale, 1.8f * scale, signalPaint);
 
         float textX = marginX + (22f * scale);
-        float subY = ShowClockOverlay ? cardTop + (76f * scale) : cardTop + (27f * scale);
-        if (ShowClockOverlay)
-            canvas.DrawText(timeStr, textX, cardTop + (50f * scale), SKTextAlign.Left, clockFont, fgPaint);
+        float metaY = ShowClockOverlay ? cardTop + (72f * scale) : cardTop + (27f * scale);
 
-        canvas.DrawCircle(textX + (5f * scale), subY - (5f * scale), 4f * scale, dotPaint);
-        canvas.DrawText(subLine, textX + (15f * scale), subY, SKTextAlign.Left, metaFont, subPaint);
+        if (ShowClockOverlay)
+            canvas.DrawText(timeStr, textX, cardTop + (47f * scale), SKTextAlign.Left, clockFont, bonePaint);
+
+        float metaTextX = textX;
+        if (ShowBatteryPill)
+        {
+            int litCells = Math.Clamp((int)Math.Ceiling(BatteryPercent / 20.0), 1, 5);
+            using SKPaint unlitPaint = new() { Color = new SKColor(58, 70, 88, 180), IsAntialias = true, Style = SKPaintStyle.Fill };
+            float gx = textX;
+            float gy = metaY - (8.5f * scale);
+            for (int c = 0; c < 5; c++)
+            {
+                SKRect cell = new(gx + (c * 5.2f * scale), gy, gx + ((c * 5.2f + 3.6f) * scale), gy + (8.5f * scale));
+                canvas.DrawRoundRect(cell, 1f * scale, 1f * scale, c < litCells ? signalPaint : unlitPaint);
+            }
+            metaTextX += 31f * scale;
+        }
+
+        if (!string.IsNullOrEmpty(metaLine))
+            canvas.DrawText(metaLine, metaTextX, metaY, SKTextAlign.Left, metaFont, pewterPaint);
 
         if (hasMedia)
-            canvas.DrawText(mediaLabel!, textX, subY + (22f * scale), SKTextAlign.Left, metaFont, fgPaint);
+        {
+            float sepY = metaY + (9f * scale);
+            using SKPaint divPaint = new() { Color = new SKColor(42, 51, 66, 155), StrokeWidth = 1f * scale };
+            canvas.DrawLine(textX, sepY, marginX + cardW - (16f * scale), sepY, divPaint);
+            canvas.DrawText(mediaLabel!, textX, sepY + (17f * scale), SKTextAlign.Left, mediaFont, bonePaint);
+        }
     }
 
     private static void BlitTopDownBgraToHdc(nint hdc, int width, int height, void* bits)
@@ -266,6 +306,9 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
     public void Dispose()
     {
         lock (_sync) { _cache.Clear(); }
+        if (!ReferenceEquals(_monoBoldFace, SKTypeface.Default)) _monoBoldFace.Dispose();
+        if (!ReferenceEquals(_monoMedFace, SKTypeface.Default)) _monoMedFace.Dispose();
+        if (!ReferenceEquals(_sansRegFace, SKTypeface.Default)) _sansRegFace.Dispose();
         SKGraphics.PurgeAllCaches();
     }
 }

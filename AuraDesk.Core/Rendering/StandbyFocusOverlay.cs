@@ -17,6 +17,7 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
     private const uint SwpNoZOrder = 0x0004;
     private const uint WmAppUnregisterRaw = 0x8025;
     private const int RawDeviceCount = 2;
+
     private static ushort s_classAtom;
     private static StandbyFocusOverlay? s_instance;
 
@@ -44,10 +45,10 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
     public bool ShowOnPrimaryMonitor(nint timerOwnerHwnd)
     {
         if (_isShowing && _hwnd != 0) return true;
+
         var monitors = DesktopAttacher.EnumerateMonitors();
         if (monitors.Count == 0) return false;
-
-        var primary = monitors[0];
+        var primary = monitors.First();
         _width = primary.ScreenRect.Width;
         _height = primary.ScreenRect.Height;
         _sessionStartedLocal = DateTime.Now;
@@ -55,6 +56,7 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
         _accumResetTick = Environment.TickCount64;
 
         EnsureClassRegistered();
+
         if (_hwnd == 0)
         {
             nint hInst = Win32Native.GetModuleHandleW(null);
@@ -68,7 +70,6 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
                     0, 0, hInst, null);
             }
             if (_hwnd == 0) return false;
-            _ = Win32Native.SetLayeredWindowAttributes(_hwnd, 0, 255, Win32Native.LWA_ALPHA);
         }
         else
         {
@@ -79,6 +80,7 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
         }
 
         _isShowing = true;
+        _ = Win32Native.SetLayeredWindowAttributes(_hwnd, 0, 255, Win32Native.LWA_ALPHA);
         _ = Win32Native.ShowWindow(_hwnd, Win32Native.SW_SHOWNOACTIVATE);
         _ = Win32Native.RedrawWindow(_hwnd, null, 0, Win32Native.RDW_INVALIDATE | Win32Native.RDW_UPDATENOW);
 
@@ -182,6 +184,7 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
     private void PaintOledScene(nint hdc)
     {
         if (_width <= 0 || _height <= 0) return;
+
         int rowBytes = _width * 4;
         nuint totalBytes = (nuint)((long)rowBytes * _height);
         void* pixelBuf = Win32Native.VirtualAlloc(null, totalBytes, Win32Native.MEM_COMMIT | Win32Native.MEM_RESERVE, Win32Native.PAGE_READWRITE);
@@ -198,32 +201,72 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
                 DateTime now = DateTime.Now;
                 var (dx, dy) = OledOrbitShifter.GetOffset(now, EnableOledShift);
                 float cx = (_width * 0.5f) + dx, cy = (_height * 0.5f) + dy;
-                float scale = Math.Clamp(_height / 1080f, 0.72f, 2.2f);
+                float scale = Math.Clamp(_height / 1080f, 0.74f, 2.25f);
+                float ringR = 166f * scale;
 
-                float ringR = 152f * scale;
+                // 1. Precision 60-Tick Radial Scale Dial
+                using SKPaint majorTick = new() { Color = new SKColor(150, 161, 176, 120), StrokeWidth = 1.8f * scale, IsAntialias = true, StrokeCap = SKStrokeCap.Round };
+                using SKPaint minorTick = new() { Color = new SKColor(60, 72, 90, 95), StrokeWidth = 1.1f * scale, IsAntialias = true };
+                float outerTickR = ringR + (14f * scale);
+                for (int t = 0; t < 60; t++)
+                {
+                    bool isMajor = (t % 5) == 0;
+                    double rad = (t * 6.0 - 90.0) * (Math.PI / 180.0);
+                    float cos = (float)Math.Cos(rad), sin = (float)Math.Sin(rad);
+                    float innerR = outerTickR - ((isMajor ? 8.5f : 4.5f) * scale);
+                    canvas.DrawLine(cx + cos * innerR, cy + sin * innerR, cx + cos * outerTickR, cy + sin * outerTickR, isMajor ? majorTick : minorTick);
+                }
+
+                // 2. Recessed Dial Track + Signal Vermilion (#FF5A36) Pomodoro Sweep Arc
                 SKRect ringRect = new(cx - ringR, cy - ringR, cx + ringR, cy + ringR);
-
-                using SKPaint track = new() { Color = new SKColor(255, 255, 255, 24), Style = SKPaintStyle.Stroke, StrokeWidth = 4f * scale, IsAntialias = true };
+                using SKPaint track = new() { Color = new SKColor(30, 38, 51, 145), Style = SKPaintStyle.Stroke, StrokeWidth = 3f * scale, IsAntialias = true };
                 canvas.DrawOval(ringRect, track);
 
-                float sweep = (float)(((now - _sessionStartedLocal).TotalMinutes % 25.0) / 25.0 * 360.0);
-                using SKPaint arc = new() { Color = new SKColor(56, 189, 248, 190), Style = SKPaintStyle.Stroke, StrokeCap = SKStrokeCap.Round, StrokeWidth = 4.5f * scale, IsAntialias = true };
-                canvas.DrawArc(ringRect, -90f, Math.Max(6f, sweep), false, arc);
+                double elapsedMin = (now - _sessionStartedLocal).TotalMinutes % 25.0;
+                float sweep = (float)(elapsedMin / 25.0 * 360.0);
+                float clampedSweep = Math.Max(6f, sweep);
 
-                using SKFontStyle light = new(SKFontStyleWeight.Light, SKFontStyleWidth.Normal, SKFontStyleSlant.Upright);
-                using SKTypeface? cf = SKTypeface.FromFamilyName("Segoe UI Variable Display", light);
-                using SKTypeface? sf = SKTypeface.FromFamilyName("Segoe UI Variable Text", SKFontStyle.Normal);
-                using SKFont clockFont = new(cf ?? SKTypeface.Default, 68f * scale) { Edging = SKFontEdging.Antialias };
-                using SKFont dateFont = new(sf ?? SKTypeface.Default, 16f * scale) { Edging = SKFontEdging.Antialias };
-                using SKPaint fg = new() { Color = new SKColor(241, 245, 249, 235), IsAntialias = true };
-                using SKPaint sub = new() { Color = new SKColor(148, 163, 184, 195), IsAntialias = true };
+                using SKPaint arcGlow = new() { Color = new SKColor(255, 90, 54, 38), Style = SKPaintStyle.Stroke, StrokeCap = SKStrokeCap.Round, StrokeWidth = 10f * scale, IsAntialias = true };
+                using SKPaint arcCore = new() { Color = new SKColor(255, 90, 54, 240), Style = SKPaintStyle.Stroke, StrokeCap = SKStrokeCap.Round, StrokeWidth = 3.6f * scale, IsAntialias = true };
+                canvas.DrawArc(ringRect, -90f, clampedSweep, false, arcGlow);
+                canvas.DrawArc(ringRect, -90f, clampedSweep, false, arcCore);
 
-                canvas.DrawText(now.ToString("HH:mm"), cx, cy + (18f * scale), SKTextAlign.Center, clockFont, fg);
-                canvas.DrawText(now.ToString("dddd, MMM d"), cx, cy + (52f * scale), SKTextAlign.Center, dateFont, sub);
+                // Leading-edge Warm Bone pip at active Pomodoro angle
+                double tipRad = (-90.0 + clampedSweep) * (Math.PI / 180.0);
+                using SKPaint pipPaint = new() { Color = new SKColor(243, 241, 234, 245), Style = SKPaintStyle.Fill, IsAntialias = true };
+                canvas.DrawCircle(cx + (float)Math.Cos(tipRad) * ringR, cy + (float)Math.Sin(tipRad) * ringR, 4f * scale, pipPaint);
+
+                // 3. Dual-Voice Chronometer Typography
+                using SKFontStyle semiBold = new(SKFontStyleWeight.SemiBold, SKFontStyleWidth.Normal, SKFontStyleSlant.Upright);
+                using SKTypeface? monoFace = SKTypeface.FromFamilyName("Cascadia Mono", SKFontStyle.Normal);
+                using SKTypeface? monoBold = SKTypeface.FromFamilyName("Cascadia Mono", semiBold);
+                using SKTypeface? sansFace = SKTypeface.FromFamilyName("Segoe UI Variable Text", SKFontStyle.Normal);
+
+                using SKFont tagFont   = new(monoBold ?? SKTypeface.Default, 11.5f * scale) { Edging = SKFontEdging.Antialias };
+                using SKFont clockFont = new(monoFace ?? SKTypeface.Default, 64f * scale) { Edging = SKFontEdging.Antialias };
+                using SKFont dateFont  = new(sansFace ?? SKTypeface.Default, 15f * scale) { Edging = SKFontEdging.Antialias };
+
+                using SKPaint vermilionInk = new() { Color = new SKColor(255, 90, 54, 235), IsAntialias = true };
+                using SKPaint boneInk      = new() { Color = new SKColor(243, 241, 234, 245), IsAntialias = true };
+                using SKPaint pewterInk    = new() { Color = new SKColor(150, 161, 176, 195), IsAntialias = true };
+
+                int cycleMin = (int)Math.Floor(elapsedMin) + 1;
+                canvas.DrawText($"FOCUS  \u2022  {cycleMin:00}/25M", cx, cy - (44f * scale), SKTextAlign.Center, tagFont, vermilionInk);
+                canvas.DrawText(now.ToString("HH:mm"), cx, cy + (18f * scale), SKTextAlign.Center, clockFont, boneInk);
+                canvas.DrawText(now.ToString("dddd, MMM d").ToUpperInvariant(), cx, cy + (54f * scale), SKTextAlign.Center, dateFont, pewterInk);
 
                 string? media = SmTcComInterop.TryQueryAmbientMediaLabel(ShowNowPlaying);
                 if (!string.IsNullOrWhiteSpace(media))
-                    canvas.DrawText(media, cx, cy + ringR + (40f * scale), SKTextAlign.Center, dateFont, sub);
+                {
+                    float pillW = dateFont.MeasureText(media) + (36f * scale);
+                    float pillTop = cy + ringR + (32f * scale);
+                    SKRect mediaRect = new(cx - pillW * 0.5f, pillTop, cx + pillW * 0.5f, pillTop + (32f * scale));
+                    using SKPaint pillFill   = new() { Color = new SKColor(17, 22, 30, 190), Style = SKPaintStyle.Fill, IsAntialias = true };
+                    using SKPaint pillBorder = new() { Color = new SKColor(42, 51, 66, 180), Style = SKPaintStyle.Stroke, StrokeWidth = 1f * scale, IsAntialias = true };
+                    canvas.DrawRoundRect(mediaRect, 6f * scale, 6f * scale, pillFill);
+                    canvas.DrawRoundRect(mediaRect, 6f * scale, 6f * scale, pillBorder);
+                    canvas.DrawText(media, cx, pillTop + (21f * scale), SKTextAlign.Center, dateFont, boneInk);
+                }
 
                 canvas.Flush();
             }
@@ -234,7 +277,6 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
             bmi.bmiHeader.biHeight = -_height;
             bmi.bmiHeader.biPlanes = 1;
             bmi.bmiHeader.biBitCount = 32;
-
             _ = Win32Native.SetDIBitsToDevice(hdc, 0, 0, (uint)_width, (uint)_height, 0, 0, 0, (uint)_height, pixelBuf, &bmi, Win32Native.DIB_RGB_COLORS);
         }
         finally

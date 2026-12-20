@@ -44,12 +44,10 @@ internal static class SimulationCliRunner
         string outFile = Path.Combine(AppPaths.LogsDir, "honest_audit.txt");
         if (File.Exists(outFile)) File.Delete(outFile);
 
-        // 1. Verify raw-COM SMTC vtable acquisition & confirm zero WinRT.Runtime.dll loaded in Core.exe
         var (smtcMgrOk, track) = SmTcComInterop.ProbeNowSynchronously();
         bool winRtLoaded = AppDomain.CurrentDomain.GetAssemblies()
             .Any(a => a.GetName().Name?.Contains("WinRT.Runtime", StringComparison.OrdinalIgnoreCase) == true);
 
-        // 2. Honest 10x 4K (3840x2160) Paint Benchmark WITHOUT calling EmptyWorkingSet afterwards!
         long beforeBytes = ProcessHardening.GetPrivateWorkingSetBytes();
         nint memDc = Win32Native.CreateCompatibleDC(0);
         try
@@ -64,7 +62,6 @@ internal static class SimulationCliRunner
             if (memDc != 0) _ = Win32Native.DeleteDC(memDc);
         }
 
-        // Only managed GC.Collect — ZERO K32EmptyWorkingSet cheating!
         GC.Collect(2, GCCollectionMode.Aggressive, blocking: true, compacting: true);
         long honestAfterBytes = ProcessHardening.GetPrivateWorkingSetBytes();
 
@@ -72,11 +69,13 @@ internal static class SimulationCliRunner
         double honestAfterMb = honestAfterBytes / (1024.0 * 1024.0);
         string trackInfo = string.IsNullOrWhiteSpace(track) ? "NonePlaying" : track;
 
+        string tmpFile = outFile + ".tmp";
         File.WriteAllText(
-            outFile,
+            tmpFile,
             string.Create(
                 CultureInfo.InvariantCulture,
                 $"PASS|Hermetic={AppPaths.IsHermeticTestProfile}|ZeroWinRtDll={!winRtLoaded}|SmtcComManager={smtcMgrOk}|Track={trackInfo}|BeforeMB={beforeMb:F2}|HonestPost4kMB={honestAfterMb:F2}"));
+        File.Move(tmpFile, outFile, overwrite: true);
     }
 
     public static int Execute(string[] args)
@@ -98,6 +97,17 @@ internal static class SimulationCliRunner
             return 0;
         }
 
+        string? resultFile = cmd switch
+        {
+            "inspect-desktop" => Path.Combine(AppPaths.LogsDir, "desktop_hierarchy.txt"),
+            "verify-job"      => Path.Combine(AppPaths.LogsDir, "verify_job.txt"),
+            "gate4-focus"     => Path.Combine(AppPaths.LogsDir, "gate4_focus.txt"),
+            "honest-audit"    => Path.Combine(AppPaths.LogsDir, "honest_audit.txt"),
+            _                 => null
+        };
+        if (resultFile is not null && File.Exists(resultFile))
+            File.Delete(resultFile);
+
         PipeEnvelope env = cmd == "exit"
             ? new PipeEnvelope { Command = PipeCommandKind.ExitDaemon }
             : new PipeEnvelope { Command = PipeCommandKind.SimulationOverride, SimFlag = cmd, SimEnabled = true };
@@ -107,32 +117,24 @@ internal static class SimulationCliRunner
             Stopwatch sw = Stopwatch.StartNew();
             ControlPipeChannel.SendOnceAsync(ControlPipeNames.ManagerToCore, env, connectTimeoutMs: 2500).GetAwaiter().GetResult();
 
-            if (cmd is "inspect-desktop" or "verify-job" or "gate4-focus" or "honest-audit")
+            if (resultFile is not null)
             {
-                string fileName = cmd switch
-                {
-                    "verify-job" => "verify_job.txt",
-                    "gate4-focus" => "gate4_focus.txt",
-                    "honest-audit" => "honest_audit.txt",
-                    _ => "desktop_hierarchy.txt"
-                };
-                string resultFile = Path.Combine(AppPaths.LogsDir, fileName);
-                for (int i = 0; i < 40; i++)
+                for (int i = 0; i < 120; i++)
                 {
                     Thread.Sleep(100);
                     if (File.Exists(resultFile))
                     {
                         sw.Stop();
                         Console.WriteLine($"[SIM] ({sw.ElapsedMilliseconds}ms) {File.ReadAllText(resultFile).Trim()}");
-                        break;
+                        return 0;
                     }
                 }
+                Console.WriteLine($"[SIM-TIMEOUT] Timed out after {sw.ElapsedMilliseconds}ms waiting for {Path.GetFileName(resultFile)}");
+                return 2;
             }
-            else
-            {
-                sw.Stop();
-                Console.WriteLine($"[SIM] Dispatched '{cmd}' in {sw.ElapsedMilliseconds}ms.");
-            }
+
+            sw.Stop();
+            Console.WriteLine($"[SIM] Dispatched '{cmd}' in {sw.ElapsedMilliseconds}ms.");
             return 0;
         }
         catch (Exception ex)

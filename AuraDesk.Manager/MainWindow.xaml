@@ -3,56 +3,266 @@
                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                  Title="AuraDesk Studio"
-                 Width="1080" Height="660"
-                 MinWidth="880" MinHeight="540"
+                 Width="1180" Height="740"
+                 MinWidth="960" MinHeight="600"
                  WindowStartupLocation="CenterScreen"
+                 Background="{StaticResource ChassisBaseBrush}"
                  ExtendsContentIntoTitleBar="True"
-                 WindowBackdropType="Mica">
+                 WindowBackdropType="Mica"
+                 AllowDrop="True"
+                 PreviewDragOver="OnWindowPreviewDragOver"
+                 DragLeave="OnWindowDragLeave"
+                 Drop="OnWindowDrop">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="60"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
-            <RowDefinition Height="34"/>
         </Grid.RowDefinitions>
 
-        <ui:TitleBar Grid.Row="0" Title="AuraDesk Studio — Adaptive Live Desktop"/>
+        <!-- Row 0: Minimal Machined Window Titlebar -->
+        <ui:TitleBar Grid.Row="0" Title="AURADESK  //  FIELD STUDIO"/>
 
-        <Grid Grid.Row="1">
+        <!-- Row 1: Top Instrument Control Deck -->
+        <Border Grid.Row="1" Background="#151A22" BorderBrush="{StaticResource HairlineDividerBrush}" BorderThickness="0,1,0,1" Padding="18,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Left: Instrument Emblem & Active Bay Readout -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="26" Height="26" CornerRadius="5" Background="{StaticResource SignalVermilionBrush}"
+                            BorderBrush="#40FFFFFF" BorderThickness="0,1,0,0" Margin="0,0,11,0">
+                        <Ellipse Width="8" Height="8" Fill="#FFFDFB" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="AuraDesk" FontFamily="{StaticResource InstrumentDisplayFont}"
+                                   FontSize="15.5" FontWeight="SemiBold" Foreground="{StaticResource InkPrimaryBrush}" Margin="0,-1,0,0"/>
+                        <TextBlock x:Name="ActiveBayTag" Text="01 // WALLPAPER DECK" Style="{StaticResource FieldEtchedLabelStyle}"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Center: Clickable Smoked-Glass OLED Status Readout -->
+                <Button Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Cursor="Hand" Click="OnToggleTelemetryDrawerClick" ToolTip="Click to toggle hardware telemetry">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="StatusCapsule" Style="{StaticResource FieldRecessedWellStyle}" Padding="14,7">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Ellipse x:Name="ModeLed" Width="7" Height="7" Fill="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+                                             VerticalAlignment="Center" Margin="0,0,9,0"/>
+                                    <ContentPresenter VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="StatusCapsule" Property="BorderBrush" Value="#334258"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                    <Button.Tag>
+                        <SolidColorBrush Color="#2AD88E"/>
+                    </Button.Tag>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse x:Name="StatusLedPip" Width="7" Height="7" Fill="{StaticResource PhosphorJadeBrush}"
+                                 VerticalAlignment="Center" Margin="-16,0,9,0"/>
+                        <TextBlock x:Name="DeckStateText" Text="CONNECTING..." Style="{StaticResource FieldMonoReadoutStyle}"/>
+                        <Border Width="1" Height="12" Background="#253041" Margin="10,0"/>
+                        <TextBlock x:Name="DeckSubText" Text="STANDBY" Style="{StaticResource FieldEtchedLabelStyle}" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="DrawerChevron" Text="  &#x25BE;" FontSize="11" Foreground="{StaticResource InkSecondaryBrush}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+
+                <!-- Right: Tactile Mechanical Keycaps -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="Restore OS Wallpaper" Style="{StaticResource FieldSecondaryKeycapStyle}"
+                            Margin="0,0,10,0" Click="OnRestoreWallpaperClick"
+                            ToolTip="Pause live engine and restore your saved Windows desktop image"/>
+                    <Button Content="+ Import Media" Style="{StaticResource FieldPrimaryKeycapStyle}"
+                            Click="OnQuickImportClick"
+                            ToolTip="Import MP4, WebM, GIF, Image, or Wallpaper Package"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Row 2: On-Demand 4-Cell Hardware Telemetry Drawer (Collapsed by default for visual calm) -->
+        <Border x:Name="TelemetryDrawer" Grid.Row="2" Visibility="Collapsed"
+                Background="{StaticResource WellRecessedBrush}" BorderBrush="{StaticResource HairlineDividerBrush}"
+                BorderThickness="0,0,0,1" Padding="20,10">
+            <UniformGrid Rows="1" Columns="4">
+                <StackPanel>
+                    <TextBlock Text="CORE DAEMON RAM" Style="{StaticResource FieldEtchedLabelStyle}"/>
+                    <TextBlock x:Name="TeleRamText" Text="-- MB / 25.0 MB SLA" Style="{StaticResource FieldMonoReadoutStyle}" Margin="0,2,0,0"/>
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Text="WEBVIEW2 ENGINE" Style="{StaticResource FieldEtchedLabelStyle}"/>
+                    <TextBlock x:Name="TeleWebText" Text="0 PROCESSES" Style="{StaticResource FieldMonoReadoutStyle}" Margin="0,2,0,0"/>
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Text="OCCLUSION GRID" Style="{StaticResource FieldEtchedLabelStyle}"/>
+                    <TextBlock x:Name="TeleOcclText" Text="0 / 64 TILES" Style="{StaticResource FieldMonoReadoutStyle}" Margin="0,2,0,0"/>
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Text="HYBRID GPU GUARD" Style="{StaticResource FieldEtchedLabelStyle}"/>
+                    <TextBlock x:Name="TeleGpuText" Text="iGPU ECO LOCKED" Style="{StaticResource FieldMonoReadoutStyle}" Margin="0,2,0,0"/>
+                </StackPanel>
+            </UniformGrid>
+        </Border>
+
+        <!-- Row 3: 3-Column Instrument Workspace -->
+        <Grid Grid.Row="3">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="196"/>
+                <ColumnDefinition Width="212"/>
                 <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="256"/>
+                <ColumnDefinition x:Name="InspectorColumn" Width="278"/>
             </Grid.ColumnDefinitions>
 
-            <!-- Left Navigation Rail -->
-            <Border Grid.Column="0" Background="#141B29" BorderBrush="#22FFFFFF" BorderThickness="0,0,1,0" Padding="10">
-                <StackPanel>
-                    <ui:Button Content="Library Gallery" HorizontalAlignment="Stretch" Margin="0,0,0,6" Click="OnNavLibraryClick"/>
-                    <ui:Button Content="Optimizer &amp; Loops" HorizontalAlignment="Stretch" Margin="0,0,0,6" Click="OnNavOptimizerClick"/>
-                    <ui:Button Content="Battery Overlays" HorizontalAlignment="Stretch" Margin="0,0,0,6" Click="OnNavOverlaysClick"/>
-                    <ui:Button Content="Power &amp; Monitors" HorizontalAlignment="Stretch" Click="OnNavPowerClick"/>
-                </StackPanel>
+            <!-- Col 0: Tactile Left Navigation Rail -->
+            <Border Grid.Column="0" Background="{StaticResource ChassisBaseBrush}"
+                    BorderBrush="{StaticResource HairlineDividerBrush}" BorderThickness="0,0,1,0" Padding="12,14">
+                <DockPanel LastChildFill="False">
+                    <StackPanel DockPanel.Dock="Top">
+                        <TextBlock Text="INSTRUMENT BAYS" Style="{StaticResource FieldEtchedLabelStyle}" Margin="8,0,0,10"/>
+
+                        <Button x:Name="NavBtn0" Tag="0" Click="OnNavBayClick" Cursor="Hand" Margin="0,0,0,6">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="NavCard" CornerRadius="6" Background="{StaticResource ModuleSurfaceBrush}"
+                                            BorderBrush="{StaticResource ModuleTopCatchlightBrush}" BorderThickness="1" Padding="10,9">
+                                        <Grid>
+                                            <Border x:Name="ActiveBar" Width="3" CornerRadius="1.5" HorizontalAlignment="Left"
+                                                    Background="{StaticResource SignalVermilionBrush}" Margin="-4,1,0,1"/>
+                                            <StackPanel Margin="6,0,0,0">
+                                                <TextBlock Text="01 // DECK" Style="{StaticResource FieldEtchedLabelStyle}" FontSize="9.5"/>
+                                                <TextBlock Text="Wallpaper Library" FontFamily="{StaticResource InstrumentSansFont}"
+                                                           FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource InkPrimaryBrush}" Margin="0,1,0,0"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+
+                        <Button x:Name="NavBtn1" Tag="1" Click="OnNavBayClick" Cursor="Hand" Margin="0,0,0,6">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="NavCard" CornerRadius="6" Background="Transparent"
+                                            BorderBrush="Transparent" BorderThickness="1" Padding="10,9">
+                                        <Grid>
+                                            <Border x:Name="ActiveBar" Width="3" CornerRadius="1.5" HorizontalAlignment="Left"
+                                                    Background="Transparent" Margin="-4,1,0,1"/>
+                                            <StackPanel Margin="6,0,0,0">
+                                                <TextBlock Text="02 // TRANSCODER" Style="{StaticResource FieldEtchedLabelStyle}" FontSize="9.5"/>
+                                                <TextBlock Text="Loop &amp; Power Lab" FontFamily="{StaticResource InstrumentSansFont}"
+                                                           FontSize="13" FontWeight="Medium" Foreground="{StaticResource InkSecondaryBrush}" Margin="0,1,0,0"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+
+                        <Button x:Name="NavBtn2" Tag="2" Click="OnNavBayClick" Cursor="Hand" Margin="0,0,0,6">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="NavCard" CornerRadius="6" Background="Transparent"
+                                            BorderBrush="Transparent" BorderThickness="1" Padding="10,9">
+                                        <Grid>
+                                            <Border x:Name="ActiveBar" Width="3" CornerRadius="1.5" HorizontalAlignment="Left"
+                                                    Background="Transparent" Margin="-4,1,0,1"/>
+                                            <StackPanel Margin="6,0,0,0">
+                                                <TextBlock Text="03 // HUD" Style="{StaticResource FieldEtchedLabelStyle}" FontSize="9.5"/>
+                                                <TextBlock Text="Ambient Overlays" FontFamily="{StaticResource InstrumentSansFont}"
+                                                           FontSize="13" FontWeight="Medium" Foreground="{StaticResource InkSecondaryBrush}" Margin="0,1,0,0"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+
+                        <Button x:Name="NavBtn3" Tag="3" Click="OnNavBayClick" Cursor="Hand">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="NavCard" CornerRadius="6" Background="Transparent"
+                                            BorderBrush="Transparent" BorderThickness="1" Padding="10,9">
+                                        <Grid>
+                                            <Border x:Name="ActiveBar" Width="3" CornerRadius="1.5" HorizontalAlignment="Left"
+                                                    Background="Transparent" Margin="-4,1,0,1"/>
+                                            <StackPanel Margin="6,0,0,0">
+                                                <TextBlock Text="04 // ENGINE" Style="{StaticResource FieldEtchedLabelStyle}" FontSize="9.5"/>
+                                                <TextBlock Text="Power &amp; Displays" FontFamily="{StaticResource InstrumentSansFont}"
+                                                           FontSize="13" FontWeight="Medium" Foreground="{StaticResource InkSecondaryBrush}" Margin="0,1,0,0"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </StackPanel>
+
+                    <!-- Bottom Zero-RAM Assurance Badge -->
+                    <Border DockPanel.Dock="Bottom" Style="{StaticResource FieldRecessedWellStyle}" Padding="10,9">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="5" Height="5" Fill="{StaticResource PhosphorJadeBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBlock Text="ZERO-RESIDENCY UI" Style="{StaticResource FieldEtchedLabelStyle}"/>
+                            </StackPanel>
+                            <TextBlock Text="Closing Studio frees 100% of UI RAM while Core runs in tray."
+                                       FontSize="11" Foreground="{StaticResource InkSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </DockPanel>
             </Border>
 
-            <!-- Active Page Content -->
-            <ContentControl x:Name="PageHost" Grid.Column="1"/>
+            <!-- Col 1: Active Bay Viewport with Damped Mechanical Snap Transition -->
+            <Border Grid.Column="1" Background="#0E1218">
+                <ContentControl x:Name="PageHost" RenderTransformOrigin="0.5,0.5">
+                    <ContentControl.RenderTransform>
+                        <TranslateTransform x:Name="PageSlideTransform" Y="0"/>
+                    </ContentControl.RenderTransform>
+                </ContentControl>
+            </Border>
 
-            <!-- Right Live Property Inspector -->
-            <Border Grid.Column="2" Background="#121826" BorderBrush="#22FFFFFF" BorderThickness="1,0,0,0" Padding="14">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <StackPanel x:Name="InspectorStack"/>
-                </ScrollViewer>
+            <!-- Col 2: Right Live Calibration Inspector -->
+            <Border x:Name="InspectorBayBorder" Grid.Column="2" Background="#141922"
+                    BorderBrush="{StaticResource HairlineDividerBrush}" BorderThickness="1,0,0,0" Padding="16,14">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                        <TextBlock Text="CALIBRATION // 60HZ LINK" Style="{StaticResource FieldEtchedLabelStyle}"/>
+                        <TextBlock Text="Live Parameters" FontFamily="{StaticResource InstrumentDisplayFont}"
+                                   FontSize="15.5" FontWeight="SemiBold" Foreground="{StaticResource InkPrimaryBrush}" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel x:Name="InspectorStack">
+                            <Border Style="{StaticResource FieldRecessedWellStyle}" Padding="12">
+                                <TextBlock Text="Select a cartridge in the Wallpaper Library to inspect metadata or stream live 60Hz shader properties."
+                                           Style="{StaticResource FieldBodySecondaryStyle}" FontSize="12" TextWrapping="Wrap"/>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
             </Border>
         </Grid>
 
-        <!-- 4KB SeqLock MMF Live Telemetry Status Bar -->
-        <Border Grid.Row="2" Background="#0D131F" BorderBrush="#22FFFFFF" BorderThickness="0,1,0,0" Padding="14,0">
-            <DockPanel LastChildFill="False">
-                <TextBlock x:Name="StatusStateText" DockPanel.Dock="Left" VerticalAlignment="Center"
-                           Text="Connecting to AuraDesk.Core..." FontSize="12" Foreground="#93C5FD"/>
-                <TextBlock x:Name="StatusMetricsText" DockPanel.Dock="Right" VerticalAlignment="Center"
-                           Text="UI closes to 0 MB RAM" FontSize="12" Foreground="#94A3B8"/>
-            </DockPanel>
+        <!-- Full-Window Tactile Drag-and-Drop Overlay -->
+        <Border x:Name="DropZoneOverlay" Grid.Row="1" Grid.RowSpan="3" Visibility="Collapsed"
+                Background="#E60B0E13" Padding="32" IsHitTestVisible="False">
+            <Border CornerRadius="10" BorderBrush="{StaticResource SignalVermilionBrush}" BorderThickness="2"
+                    Background="#1F2E1814">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock Text="DROP TO LOAD CARTRIDGE" FontFamily="{StaticResource InstrumentMonoFont}"
+                               FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource SignalVermilionBrush}"
+                               HorizontalAlignment="Center"/>
+                    <TextBlock Text="Supports .MP4, .WEBM, .GIF, .JPG, .PNG, .WEBP, or Wallpaper Package Folders"
+                               Style="{StaticResource FieldBodySecondaryStyle}" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                </StackPanel>
+            </Border>
         </Border>
     </Grid>
 </ui:FluentWindow>
