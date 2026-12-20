@@ -32,6 +32,7 @@ internal sealed unsafe class GridOcclusionMonitor : IDisposable
     private MonitorDescriptor[] _evalMonitors = [];
     private ulong[] _evalMasks = [];
 
+    public IReadOnlyDictionary<string, MonitorOcclusionResult> Results => _results;
     public int OccludedMonitorCount { get; private set; }
     public byte MaxTileCount { get; private set; }
     public bool AllMonitorsOccluded => _results.Count > 0 && OccludedMonitorCount == _results.Count;

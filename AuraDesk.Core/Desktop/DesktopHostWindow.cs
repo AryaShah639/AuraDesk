@@ -67,7 +67,7 @@ internal sealed unsafe class DesktopHostWindow : IDisposable
         {
             Win32Native.WNDCLASSEXW wcex = default;
             wcex.cbSize = (uint)sizeof(Win32Native.WNDCLASSEXW);
-            wcex.style = 0; // Zero CS_OWNDC/CS_CLASSDC for WS_EX_LAYERED child compatibility
+            wcex.style = 0;
             wcex.lpfnWndProc = &HostWndProc;
             wcex.hInstance = hInst;
             wcex.lpszClassName = clsPtr;
@@ -99,6 +99,12 @@ internal sealed unsafe class DesktopHostWindow : IDisposable
 
         if (Handle != 0)
         {
+            // Detach implicit cross-process WS_CHILD input queue from Explorer's Progman thread
+            uint parentTid = Win32Native.GetWindowThreadProcessId(parentHwnd, out _);
+            uint myTid = Win32Native.GetCurrentThreadId();
+            if (parentTid != 0 && parentTid != myTid)
+                _ = Win32Native.AttachThreadInput(myTid, parentTid, 0);
+
             s_instances[Handle] = this;
             _ = Win32Native.SetLayeredWindowAttributes(Handle, 0, 255, Win32Native.LWA_ALPHA);
             _ = Win32Native.ShowWindow(Handle, Win32Native.SW_SHOWNOACTIVATE);
@@ -123,13 +129,6 @@ internal sealed unsafe class DesktopHostWindow : IDisposable
                     if (self.Painter is not null)
                     {
                         self.Painter.PaintSurface(hdc, self.DeviceName, w, h);
-                    }
-                    else
-                    {
-                        Win32Native.RECT fill = new() { Left = 0, Top = 0, Right = w, Bottom = h };
-                        nint brush = Win32Native.CreateSolidBrush(0x00241A12);
-                        _ = Win32Native.FillRect(hdc, ref fill, brush);
-                        _ = Win32Native.DeleteObject(brush);
                     }
                 }
                 _ = Win32Native.EndPaint(hwnd, ref ps);

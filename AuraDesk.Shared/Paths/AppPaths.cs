@@ -10,6 +10,7 @@ public static class AppPaths
     public static string TempConfigPath => Path.Combine(RootDir, "config.tmp");
     public static string LibraryDir => Path.Combine(RootDir, "Library");
     public static string CacheDir => Path.Combine(RootDir, "Cache");
+    public static string WebHostCacheDir => Path.Combine(CacheDir, "WebHost");
     public static string LogsDir => Path.Combine(RootDir, "Logs");
     public static string WebViewLiveWorkerDir => Path.Combine(RootDir, "WebViewData", "LiveWorker");
 
@@ -18,25 +19,28 @@ public static class AppPaths
         Directory.CreateDirectory(RootDir);
         Directory.CreateDirectory(LibraryDir);
         Directory.CreateDirectory(CacheDir);
+        Directory.CreateDirectory(WebHostCacheDir);
         Directory.CreateDirectory(LogsDir);
         Directory.CreateDirectory(WebViewLiveWorkerDir);
     }
 
-    public static string GetPosterCachePath(string wallpaperId)
+    public static string SanitizeHostToken(string rawId)
     {
-        Span<char> clean = stackalloc char[Math.Min(wallpaperId.Length, 64)];
+        Span<char> clean = stackalloc char[Math.Min(rawId.Length, 48)];
         int idx = 0;
-        foreach (char c in wallpaperId)
+        foreach (char c in rawId)
         {
-            if (char.IsLetterOrDigit(c) || c is '-' or '_')
+            if (char.IsAsciiLetterOrDigit(c))
             {
-                clean[idx++] = c;
+                clean[idx++] = char.ToLowerInvariant(c);
                 if (idx == clean.Length) break;
             }
         }
-        string safeId = idx > 0 ? new string(clean[..idx]) : "default";
-        return Path.Combine(CacheDir, $"{safeId}_poster.jpg");
+        return idx > 0 ? new string(clean[..idx]) : "default";
     }
+
+    public static string GetPosterCachePath(string wallpaperId) =>
+        Path.Combine(CacheDir, $"{SanitizeHostToken(wallpaperId)}_poster.jpg");
 
     public static bool IsSafeRelativeSubPath(string baseDirectory, string relativePath, out string resolvedFullPath)
     {

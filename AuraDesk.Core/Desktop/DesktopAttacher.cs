@@ -26,6 +26,8 @@ internal sealed unsafe class DesktopAttacher : IDisposable
     public nint CurrentParentHwnd { get; private set; }
     public nint DefViewHwnd { get; private set; }
     public nint BackgroundWorkerWHwnd { get; private set; }
+    public int ParentOriginX { get; private set; }
+    public int ParentOriginY { get; private set; }
     public int ActiveMonitorCount => _hosts.Count;
     public IReadOnlyList<MonitorDescriptor> Monitors => _lastMonitors;
     public IDesktopSurfacePainter? Painter { get; set; }
@@ -39,8 +41,7 @@ internal sealed unsafe class DesktopAttacher : IDisposable
     public bool AttachOrReconcile()
     {
         nint progman = Win32Native.FindWindowW("Progman", null);
-        if (progman == 0)
-            return false;
+        if (progman == 0) return false;
 
         _ = Win32Native.SendMessageTimeoutW(progman, Win32Native.WM_SPAWN_WORKERW, 0xD, 0x1, Win32Native.SMTO_NORMAL, 1000, out _);
         _ = Win32Native.SendMessageTimeoutW(progman, Win32Native.WM_SPAWN_WORKERW, 0, 0, Win32Native.SMTO_NORMAL, 1000, out _);
@@ -62,18 +63,17 @@ internal sealed unsafe class DesktopAttacher : IDisposable
             targetParent = BackgroundWorkerWHwnd;
         }
 
-        if (targetParent == 0 || DefViewHwnd == 0)
-            return false;
+        if (targetParent == 0 || DefViewHwnd == 0) return false;
 
         if (CurrentParentHwnd != 0 && CurrentParentHwnd != targetParent)
+        {
+            _workerWebHwnds.Clear();
             DestroyAllHosts();
-
+        }
         CurrentParentHwnd = targetParent;
 
         List<MonitorDescriptor> monitors = EnumerateMonitors();
-        if (monitors.Count == 0)
-            return false;
-
+        if (monitors.Count == 0) return false;
         _lastMonitors = monitors;
 
         int originX = Win32Native.GetSystemMetrics(Win32Native.SM_XVIRTUALSCREEN);
@@ -83,6 +83,8 @@ internal sealed unsafe class DesktopAttacher : IDisposable
             originX = parentRect.Left;
             originY = parentRect.Top;
         }
+        ParentOriginX = originX;
+        ParentOriginY = originY;
 
         HashSet<string> liveNames = new(monitors.Count, StringComparer.OrdinalIgnoreCase);
         foreach (var m in monitors) liveNames.Add(m.DeviceName);
@@ -106,9 +108,7 @@ internal sealed unsafe class DesktopAttacher : IDisposable
             {
                 if (Win32Native.IsWindow(webHwnd) != 0)
                 {
-                    _ = Win32Native.SetWindowPos(
-                        webHwnd, zAnchor, rel.Left, rel.Top, rel.Width, rel.Height,
-                        Win32Native.SWP_NOACTIVATE | Win32Native.SWP_NOOWNERZORDER | Win32Native.SWP_NOSENDCHANGING | Win32Native.SWP_SHOWWINDOW);
+                    // Worker.Web owns and stacks webHwnd directly under DefView; Core stacks its own host directly under webHwnd!
                     zAnchor = webHwnd;
                 }
                 else
@@ -133,11 +133,10 @@ internal sealed unsafe class DesktopAttacher : IDisposable
         if (ActiveBranch == DesktopBranch.BranchA_Win11LayeredProgman && BackgroundWorkerWHwnd != 0 && zAnchor != 0)
         {
             _ = Win32Native.SetWindowPos(
-                BackgroundWorkerWHwnd, zAnchor, 0, 0, 0, 0,
-                Win32Native.SWP_NOMOVE | Win32Native.SWP_NOSIZE | Win32Native.SWP_NOACTIVATE | Win32Native.SWP_NOOWNERZORDER | Win32Native.SWP_NOSENDCHANGING);
+                BackgroundWorkerWHwnd, 1 /* HWND_BOTTOM */, 0, 0, 0, 0,
+                Win32Native.SWP_ASYNCWINDOWPOS | Win32Native.SWP_NOMOVE | Win32Native.SWP_NOSIZE | Win32Native.SWP_NOACTIVATE | Win32Native.SWP_NOOWNERZORDER | Win32Native.SWP_NOSENDCHANGING);
         }
 
-        _log.Info($"DesktopAttacher reconciled: OSBuild={OsBuildNumber}, Branch={ActiveBranch}, Monitors={_hosts.Count}");
         return true;
     }
 
@@ -204,6 +203,13 @@ internal sealed unsafe class DesktopAttacher : IDisposable
     public void RegisterWorkerWebHwnd(string monitorDeviceName, nint webHwnd)
     {
         _workerWebHwnds[monitorDeviceName] = webHwnd;
+        _ = AttachOrReconcile();
+    }
+
+    public void ClearWorkerWebHwnds()
+    {
+        if (_workerWebHwnds.Count == 0) return;
+        _workerWebHwnds.Clear();
         _ = AttachOrReconcile();
     }
 

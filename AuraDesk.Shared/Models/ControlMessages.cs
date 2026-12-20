@@ -3,7 +3,7 @@ namespace AuraDesk.Shared.Models;
 public enum PipeCommandKind : byte
 {
     Ping = 0,
-    ApplyWallpaper = 1,
+    ConfigureMonitorSurface = 1,
     UpdatePropertyDelta = 2,
     SetOcclusionTier = 3,
     RegisterWorkerHwnd = 4,
@@ -23,10 +23,21 @@ public sealed class PipeEnvelope
 {
     public PipeCommandKind Command { get; set; }
     public string? MonitorDeviceName { get; set; }
+    public int RelX { get; set; }
+    public int RelY { get; set; }
+    public int Width { get; set; }
+    public int Height { get; set; }
+    public int SpanOffsetX { get; set; }
+    public int SpanOffsetY { get; set; }
+    public int SpanTotalWidth { get; set; }
+    public int SpanTotalHeight { get; set; }
+    public WallpaperItem? Wallpaper { get; set; }
     public string? WallpaperId { get; set; }
     public string? PropertyKey { get; set; }
     public string? PropertyValue { get; set; }
     public long HwndValue { get; set; }
+    public long DefViewHwndValue { get; set; }
+    public int BrowserProcessId { get; set; }
     public OcclusionTier Tier { get; set; }
     public string? SimFlag { get; set; }
     public bool SimEnabled { get; set; }
