@@ -2,9 +2,11 @@ namespace AuraDesk.Shared.Paths;
 
 public static class AppPaths
 {
-    public static string RootDir { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "AuraDesk");
+    public const string ProfileEnvVar = "AURADESK_PROFILE_DIR";
+
+    public static string RootDir { get; } = ResolveRootDirectory();
+    public static bool IsHermeticTestProfile { get; } =
+        !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(ProfileEnvVar));
 
     public static string ConfigPath => Path.Combine(RootDir, "config.json");
     public static string TempConfigPath => Path.Combine(RootDir, "config.tmp");
@@ -13,6 +15,17 @@ public static class AppPaths
     public static string WebHostCacheDir => Path.Combine(CacheDir, "WebHost");
     public static string LogsDir => Path.Combine(RootDir, "Logs");
     public static string WebViewLiveWorkerDir => Path.Combine(RootDir, "WebViewData", "LiveWorker");
+
+    private static string ResolveRootDirectory()
+    {
+        string? envOverride = Environment.GetEnvironmentVariable(ProfileEnvVar);
+        if (!string.IsNullOrWhiteSpace(envOverride))
+            return Path.GetFullPath(envOverride);
+
+        return Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "AuraDesk");
+    }
 
     public static void EnsureDirectories()
     {

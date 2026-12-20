@@ -1,12 +1,10 @@
 using System.Diagnostics;
-using System.Globalization;
 using System.IO;
 using System.Windows;
 using Microsoft.Win32;
 using Velopack;
 using AuraDesk.Manager.Services;
 using AuraDesk.Shared.Paths;
-using Windows.Storage;
 
 namespace AuraDesk.Manager;
 
@@ -17,16 +15,23 @@ public partial class App : Application
     private const string RunRegPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string RunValueName = "AuraDesk";
 
+    private static string[] s_startupArgs = [];
     private Mutex? _instanceMutex;
     private EventWaitHandle? _activateEvent;
     private RegisteredWaitHandle? _activateRegistration;
 
-    static App()
+    [STAThread]
+    public static void Main(string[] args)
     {
         VelopackApp.Build()
             .OnAfterInstallFastCallback(_ => OnVelopackInstalled())
             .OnBeforeUninstallFastCallback(_ => OnVelopackUninstalling())
             .Run();
+
+        s_startupArgs = args;
+        App app = new();
+        app.InitializeComponent();
+        app.Run();
     }
 
     private static void OnVelopackInstalled()
@@ -59,7 +64,11 @@ public partial class App : Application
             string coreExe = Path.Combine(AppContext.BaseDirectory, "AuraDesk.Core.exe");
             if (File.Exists(coreExe))
             {
-                using Process? restore = Process.Start(new ProcessStartInfo(coreExe, "--restore-desktop") { CreateNoWindow = true, UseShellExecute = false });
+                using Process? restore = Process.Start(new ProcessStartInfo(coreExe, "--restore-desktop")
+                {
+                    CreateNoWindow = true,
+                    UseShellExecute = false
+                });
                 restore?.WaitForExit(1500);
             }
         }
@@ -97,7 +106,8 @@ public partial class App : Application
             null, Timeout.Infinite, executeOnlyOnce: false);
 
 #if DEBUG
-        string? mode = e.Args.FirstOrDefault();
+        string[] effectiveArgs = e.Args.Length > 0 ? e.Args : s_startupArgs;
+        string? mode = effectiveArgs.FirstOrDefault();
         if (string.Equals(mode, "--gate4-props-verify", StringComparison.OrdinalIgnoreCase))
             await RunGate4PropertiesZeroDiskVerifyAsync(window);
 #endif
@@ -126,11 +136,9 @@ public partial class App : Application
             _ = await window.Service.ActivateWallpaperAsync(wp.Id);
             await Task.Delay(500);
 
-            // Snapshot config.json timestamp BEFORE rapid 60Hz slider drag
             DateTime writeBefore = File.GetLastWriteTimeUtc(AppPaths.ConfigPath);
             await using PropertySchemaRenderer renderer = new(() => window.Service.SaveSettingsAndNotify());
 
-            // Simulate 120 rapid mouse-drag color updates over 1.2s (100Hz input -> conflated to 60Hz pipe, 0 disk writes!)
             for (int step = 0; step < 120; step++)
             {
                 string colorVal = $"hsl({(step * 3) % 360}, 85%, 50%)";
@@ -142,14 +150,13 @@ public partial class App : Application
             DateTime writeDuringDrag = File.GetLastWriteTimeUtc(AppPaths.ConfigPath);
             bool zeroDiskWritesDuringDrag = (writeBefore == writeDuringDrag);
 
-            // Simulate DragCompleted -> single atomic disk persist!
             window.Service.SaveSettingsAndNotify();
             DateTime writeAfterRelease = File.GetLastWriteTimeUtc(AppPaths.ConfigPath);
             bool persistedOnRelease = (writeAfterRelease > writeDuringDrag);
 
             File.WriteAllText(
                 reportPath,
-                $"PASS|PropsLoaded={wp.Properties.Count}|ZeroDiskWritesDuringDrag={zeroDiskWritesDuringDrag}|PersistedOnRelease={persistedOnRelease}");
+                $"PASS|ProfileIsolated={AppPaths.IsHermeticTestProfile}|ZeroDiskWritesDuringDrag={zeroDiskWritesDuringDrag}|PersistedOnRelease={persistedOnRelease}");
         }
         catch (Exception ex)
         {

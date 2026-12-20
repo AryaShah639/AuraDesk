@@ -89,4 +89,5 @@ internal static unsafe partial class Win32Native
     [LibraryImport("combase.dll")] public static partial int RoGetActivationFactory(nint activatableClassId, Guid* iid, out nint factory);
     [LibraryImport("combase.dll", StringMarshalling = StringMarshalling.Utf16)] public static partial int WindowsCreateString(string sourceString, uint length, out nint hstring);
     [LibraryImport("combase.dll")] public static partial int WindowsDeleteString(nint hstring);
+    [LibraryImport("combase.dll")] public static partial char* WindowsGetStringRawBuffer(nint hstring, out uint length);
 }

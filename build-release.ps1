@@ -1,5 +1,5 @@
 param(
-    [string]$Version = "2.2.0"
+    [string]$Version = "2.2.1"
 )
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
@@ -23,8 +23,8 @@ Write-Host "[3/4] Publishing AuraDesk.Manager (Release win-x64, R2R, Untrimmed W
 dotnet publish AuraDesk.Manager\AuraDesk.Manager.csproj -c Release -r win-x64 --self-contained true -p:PublishReadyToRun=true -p:PublishTrimmed=false -o $StageDir
 if ($LASTEXITCODE -ne 0) { throw "Manager publish failed!" }
 
-Write-Host "[4/4] Packing Per-User Setup.exe & Portable.zip via Velopack (vpk)..." -ForegroundColor Cyan
-cmd /c "vpk pack --packId AuraDesk --packVersion $Version --packDir `"$StageDir`" --mainExe AuraDesk.Manager.exe --packTitle `"AuraDesk Live Desktop`" --outputDir `"$ReleaseDir`" --yes --skip-updates"
+Write-Host "[4/4] Packing Per-User x64 Setup.exe & Portable.zip via Velopack (vpk)..." -ForegroundColor Cyan
+cmd /c "vpk pack --packId AuraDesk --packVersion $Version --runtime win-x64 --packDir `"$StageDir`" --mainExe AuraDesk.Manager.exe --packTitle `"AuraDesk Live Desktop`" --outputDir `"$ReleaseDir`" --yes --skip-updates"
 if ($LASTEXITCODE -ne 0) { throw "vpk pack failed!" }
 
 Get-ChildItem $ReleaseDir | Select-Object Name, @{N="SizeMB";E={[math]::Round($_.Length / 1MB, 2)}} | Format-Table -AutoSize

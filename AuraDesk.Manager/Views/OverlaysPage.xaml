@@ -6,6 +6,7 @@
         <TextBlock Text="Battery 'Living Still' Overlays &amp; OLED Guard" FontSize="20" FontWeight="SemiBold" Foreground="White" Margin="0,0,0,14"/>
         <ui:ToggleSwitch x:Name="ClockSwitch" Content="Show Auto-Contrasted Clock &amp; Date on Battery" Margin="0,0,0,12" Click="OnSettingToggled"/>
         <ui:ToggleSwitch x:Name="BatteryPillSwitch" Content="Show Battery Percentage Pill" Margin="0,0,0,12" Click="OnSettingToggled"/>
+        <ui:ToggleSwitch x:Name="NowPlayingSwitch" Content="Show Now Playing Media Info (Zero-WinRT Raw COM)" Margin="0,0,0,12" Click="OnSettingToggled"/>
         <ui:ToggleSwitch x:Name="OledOrbitSwitch" Content="Enable +/- 8px 10-Minute Lissajous OLED Burn-In Shift" Margin="0,0,0,12" Click="OnSettingToggled"/>
         <ui:ToggleSwitch x:Name="FocusHubSwitch" Content="Enable Idle Standby Focus Hub (OLED Ambient Clock)" Margin="0,0,0,12" Click="OnSettingToggled"/>
     </StackPanel>

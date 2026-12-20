@@ -412,6 +412,11 @@ internal static unsafe class Program
 #if DEBUG
         private void HandleSimulationFlag(string? flag)
         {
+            if (string.Equals(flag, "honest-audit", StringComparison.OrdinalIgnoreCase))
+            {
+                SimulationCliRunner.RunHonestDebtAudit(_painter);
+                return;
+            }
             if (string.Equals(flag, "inspect-desktop", StringComparison.OrdinalIgnoreCase))
             {
                 File.WriteAllText(Path.Combine(AppPaths.LogsDir, "desktop_hierarchy.txt"), _attacher.InspectHierarchySummary());
@@ -494,6 +499,7 @@ internal static unsafe class Program
             _painter.BatteryPercent = _powerMonitor?.BatteryPercent ?? 100;
             _painter.ShowClockOverlay = _config.ShowBatteryClockOverlay;
             _painter.ShowBatteryPill = _config.ShowBatteryPillOverlay;
+            _painter.ShowNowPlaying = _config.ShowNowPlayingOverlay;
             _painter.EnableOledShift = _config.EnableOledOrbitShift;
         }
 
