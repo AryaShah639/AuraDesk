@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.IO;
 using System.Windows;
 using System.Windows.Threading;
 using Wpf.Ui.Controls;
@@ -25,10 +27,11 @@ public partial class MainWindow : FluentWindow
     public MainWindow()
     {
         InitializeComponent();
+        EnsureCoreDaemonRunning();
 
         _inspectorRenderer = new PropertySchemaRenderer(() => _libraryService.SaveSettingsAndNotify());
         _libraryPage = new LibraryPage(_libraryService, item => _inspectorRenderer.PopulateInspectorControls(InspectorStack, item));
-        _optimizerPage = new OptimizeImportPage();
+        _optimizerPage = new OptimizeImportPage(_libraryService, () => _libraryPage.RefreshGalleryAsync());
         _overlaysPage = new OverlaysPage(_libraryService);
         _powerPage = new PowerRulesPage(_libraryService);
 
@@ -43,6 +46,29 @@ public partial class MainWindow : FluentWindow
         RefreshTelemetryFooter();
 
         Closed += OnWindowClosed;
+    }
+
+    private static void EnsureCoreDaemonRunning()
+    {
+        if (Mutex.TryOpenExisting(@"Local\AuraDesk_Core_SingleInstance", out Mutex? existing))
+        {
+            existing.Dispose();
+            return;
+        }
+
+        string corePath = Path.Combine(AppContext.BaseDirectory, "AuraDesk.Core.exe");
+        if (!File.Exists(corePath))
+        {
+            string cfg = AppContext.BaseDirectory.Contains("Release", StringComparison.OrdinalIgnoreCase) ? "Release" : "Debug";
+            corePath = Path.GetFullPath(Path.Combine(
+                AppContext.BaseDirectory, "..", "..", "..", "..",
+                "AuraDesk.Core", "bin", cfg, "net10.0-windows", "AuraDesk.Core.exe"));
+        }
+
+        if (File.Exists(corePath))
+        {
+            _ = Process.Start(new ProcessStartInfo(corePath) { UseShellExecute = false });
+        }
     }
 
     private void RefreshTelemetryFooter()

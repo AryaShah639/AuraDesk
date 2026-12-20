@@ -227,7 +227,7 @@ internal static unsafe class Program
                     else if (wParam == BatteryMinuteTimerId)
                     {
                         var (_, allOccl, _) = GetEffectiveOcclusionSummary();
-                        if (_operatingState == OperatingState.BatteryLivingStill && !allOccl)
+                        if (_operatingState == OperatingState.BatteryLivingStill)
                         {
                             SyncPainterSettings();
                             _attacher.RepaintAll(synchronous: false);
@@ -300,7 +300,7 @@ internal static unsafe class Program
             if (_occlusionMonitor is null) return;
             if (_occlusionMonitor.Evaluate(_attacher.Monitors))
             {
-                RecomputeOperatingState(forceSyncPaintOnBattery: false);
+                RecomputeOperatingState(forceSyncPaintOnBattery: true);
                 PublishTelemetry();
             }
         }
@@ -401,7 +401,10 @@ internal static unsafe class Program
                     case PipeCommandKind.ConfigureMonitorSurface:
                         _config = ConfigStore.LoadOrDefault();
                         _painter.RefreshBackdropSource(ResolveDefaultWallpaper());
+                        RecomputeOperatingState(forceSyncPaintOnBattery: true);
+                        _attacher.RepaintAll(synchronous: true);
                         _webController.PushAllMonitorWallpapers(_config, GetEffectiveOcclusionMap());
+                        PublishTelemetry();
                         break;
 
                     case PipeCommandKind.ExitDaemon:
@@ -588,7 +591,7 @@ internal static unsafe class Program
 
             // CRITICAL ZERO-BLACK-FLASH ORDERING:
             // Paint fresh Battery backdrop synchronously on Core HWND BEFORE killing Worker.Web!
-            if (_operatingState == OperatingState.BatteryLivingStill && !allOccl)
+            if (_operatingState == OperatingState.BatteryLivingStill)
             {
                 if (forceSyncPaintOnBattery || modeChanged)
                     _attacher.RepaintAll(synchronous: true);

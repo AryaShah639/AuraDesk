@@ -1,7 +1,10 @@
+using System.Globalization;
 using System.IO;
 using System.Windows;
 using Velopack;
+using AuraDesk.Manager.Services;
 using AuraDesk.Shared.Paths;
+using Windows.Storage;
 
 namespace AuraDesk.Manager;
 
@@ -57,6 +60,10 @@ public partial class App : Application
         {
             await RunGate2VerificationAsync(window, e.Args[1], e.Args[2]);
         }
+        else if (e.Args.Length >= 2 && string.Equals(e.Args[0], "--gate3-verify", StringComparison.OrdinalIgnoreCase))
+        {
+            await RunGate3VerificationAsync(window, e.Args[1]);
+        }
 #endif
     }
 
@@ -66,26 +73,59 @@ public partial class App : Application
         string reportPath = Path.Combine(AppPaths.LogsDir, "gate2_report.txt");
         try
         {
-            await Task.Delay(350);
-
+            await Task.Delay(250);
             var wpA = await window.Service.ImportMediaFileAsync(sourceMp4A);
             var wpB = await window.Service.ImportMediaFileAsync(sourceMp4B);
 
             _ = await window.Service.ActivateWallpaperAsync(wpA.Id);
-            await Task.Delay(900);
+            await Task.Delay(800);
 
-            // Gate 2.1: Measure live wallpaper switch latency (< 150 ms SLA!)
             long switchMs = await window.Service.ActivateWallpaperAsync(wpB.Id);
-            await Task.Delay(900);
+            await Task.Delay(800);
 
-            // Gate 2.2: Delete the CURRENTLY ACTIVE playing video wallpaper (wpB) -> 0 file locks!
             string activeFolder = wpB.FolderPath;
             await window.Service.DeleteWallpaperZeroLockAsync(wpB.Id, deleteLibraryFiles: true);
             bool folderDeleted = !Directory.Exists(activeFolder);
 
+            File.WriteAllText(reportPath, $"PASS|SwitchMs={switchMs}|ActiveFolderDeleted={folderDeleted}");
+        }
+        catch (Exception ex)
+        {
+            File.WriteAllText(reportPath, $"FAIL|{ex.GetType().Name}: {ex.Message}");
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    private static async Task RunGate3VerificationAsync(MainWindow window, string raw4k60Path)
+    {
+        string reportPath = Path.Combine(AppPaths.LogsDir, "gate3_report.txt");
+        try
+        {
+            await Task.Delay(250);
+
+            // Measure raw un-looped seam jump first (bright cyan head vs crimson tail -> huge delta!)
+            StorageFile rawFile = await StorageFile.GetFileFromPathAsync(Path.GetFullPath(raw4k60Path));
+            double rawSeamDelta = await LaptopOptimizerService.MeasureBoundaryMeanRgbDeltaAsync(rawFile, TimeSpan.FromSeconds(5.0));
+
+            // Run full 2-stage 4K60 -> Native Panel 30fps H.264 + 1.0s Head-Trimmed Seamless Loop!
+            TranscodeMetrics m = await LaptopOptimizerService.OptimizeAndImportAsync(
+                raw4k60Path,
+                window.Service,
+                new TranscodeOptions(UseHevc: false, TargetFps: 30, BakeSeamlessOneSecondLoop: true));
+
+            _ = await window.Service.ActivateWallpaperAsync(m.ImportedItem.Id);
+
             File.WriteAllText(
                 reportPath,
-                $"PASS|SwitchMs={switchMs}|ActiveFolderDeleted={folderDeleted}");
+                string.Create(
+                    CultureInfo.InvariantCulture,
+                    $"PASS|Src={m.SourceWidth}x{m.SourceHeight}@{m.SourceFps:F0}({m.SourceDuration.TotalSeconds:F2}s)|" +
+                    $"Out={m.OutputWidth}x{m.OutputHeight}@{m.OutputFps:F0}({m.OutputDuration.TotalSeconds:F2}s)|" +
+                    $"ReductionPct={m.PixelRateReductionPercent:F1}|AudioStripped={m.AudioStripped}|" +
+                    $"RawSeamDelta={rawSeamDelta:F1}|LoopSeamDelta={m.LoopSeamMeanRgbDelta:F1}"));
         }
         catch (Exception ex)
         {

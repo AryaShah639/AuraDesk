@@ -54,6 +54,17 @@ public sealed class LibraryManagerService : IDisposable
     {
         ConfigStore.SaveAtomic(Config);
         _reloadSignal.Pulse();
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await ControlPipeChannel.SendOnceAsync(
+                    ControlPipeNames.ManagerToCore,
+                    new PipeEnvelope { Command = PipeCommandKind.ConfigureMonitorSurface },
+                    connectTimeoutMs: 120).ConfigureAwait(false);
+            }
+            catch { }
+        });
     }
 
     public async Task<WallpaperItem> ImportMediaFileAsync(string sourceFilePath)
