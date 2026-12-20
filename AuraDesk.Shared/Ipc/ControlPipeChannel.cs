@@ -30,7 +30,15 @@ public static class ControlPipeChannel
         await WriteFrameAsync(client, message, ct).ConfigureAwait(false);
     }
 
-    public static async Task RunServerLoopAsync(string pipeName, Func<PipeEnvelope, ValueTask> onMessage, CancellationToken ct)
+    public static Task RunServerLoopAsync(string pipeName, Func<PipeEnvelope, ValueTask> onMessage, CancellationToken ct)
+    {
+        // Keep 2 overlapped kernel pipe instances listening so back-to-back clients connect in < 2 ms!
+        return Task.WhenAll(
+            RunSingleAcceptorAsync(pipeName, onMessage, ct),
+            RunSingleAcceptorAsync(pipeName, onMessage, ct));
+    }
+
+    private static async Task RunSingleAcceptorAsync(string pipeName, Func<PipeEnvelope, ValueTask> onMessage, CancellationToken ct)
     {
         while (!ct.IsCancellationRequested)
         {

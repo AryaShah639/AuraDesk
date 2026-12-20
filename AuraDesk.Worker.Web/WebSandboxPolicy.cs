@@ -9,13 +9,7 @@ internal static class WebSandboxPolicy
 {
     private const string HostPlayerDomain = "player.auradesk.local";
 
-    public static async Task<string> ConfigureAndResolveStartUrlAsync(
-        CoreWebView2 webView,
-        WallpaperItem? item,
-        int spanOffsetX,
-        int spanOffsetY,
-        int spanTotalW,
-        int spanTotalH)
+    public static async Task InitializeControllerSandboxOnceAsync(CoreWebView2 webView)
     {
         webView.Settings.AreDefaultContextMenusEnabled = false;
         webView.Settings.AreDevToolsEnabled = false;
@@ -24,47 +18,34 @@ internal static class WebSandboxPolicy
         webView.Settings.AreBrowserAcceleratorKeysEnabled = false;
         webView.Settings.IsBuiltInErrorPageEnabled = false;
 
-        // Mute strictly before Navigate() unless AC audio explicitly opted in
-        webView.IsMuted = !(item?.EnableAcAudio ?? false);
-
-        // Block popups & permission prompts unconditionally
         webView.NewWindowRequested += static (_, e) => e.Handled = true;
         webView.PermissionRequested += static (_, e) => e.State = CoreWebView2PermissionState.Deny;
 
-        bool allowExternal = item?.AllowExternalNetwork ?? false;
-        webView.AddWebResourceRequestedFilter(
-            "http://*",
-            CoreWebView2WebResourceContext.All,
-            CoreWebView2WebResourceRequestSourceKinds.All);
-        webView.AddWebResourceRequestedFilter(
-            "https://*",
-            CoreWebView2WebResourceContext.All,
-            CoreWebView2WebResourceRequestSourceKinds.All);
+        webView.AddWebResourceRequestedFilter("http://*", CoreWebView2WebResourceContext.All, CoreWebView2WebResourceRequestSourceKinds.All);
+        webView.AddWebResourceRequestedFilter("https://*", CoreWebView2WebResourceContext.All, CoreWebView2WebResourceRequestSourceKinds.All);
 
-        webView.NavigationStarting += (_, e) =>
-        {
-            if (!allowExternal && !IsAllowedOfflineUri(e.Uri))
-                e.Cancel = true;
-        };
+        _ = await webView.AddScriptToExecuteOnDocumentCreatedAsync(BuildBootstrapScript());
 
-        webView.WebResourceRequested += (_, e) =>
-        {
-            if (!allowExternal && !IsAllowedOfflineUri(e.Request.Uri))
-            {
-                e.Response = webView.Environment.CreateWebResourceResponse(Stream.Null, 403, "BlockedByAuraDeskSandbox", "");
-            }
-        };
-
-        int fpsCap = (item?.TargetFps is 60) ? 60 : 30;
-        string bootstrapJs = BuildBootstrapScript(fpsCap, spanOffsetX, spanOffsetY, spanTotalW, spanTotalH);
-        _ = await webView.AddScriptToExecuteOnDocumentCreatedAsync(bootstrapJs);
-
-        // Map internal cache host for generated video/gif/default aurora wrapper pages
         AppPaths.EnsureDirectories();
         webView.SetVirtualHostNameToFolderMapping(
             HostPlayerDomain,
             AppPaths.WebHostCacheDir,
             CoreWebView2HostResourceAccessKind.Allow);
+    }
+
+    public static string PrepareWallpaperUrl(
+        CoreWebView2 webView,
+        WallpaperItem? item,
+        ref bool allowExternalNetwork,
+        int spanOffsetX,
+        int spanOffsetY,
+        int spanTotalW,
+        int spanTotalH)
+    {
+        allowExternalNetwork = item?.AllowExternalNetwork ?? false;
+        webView.IsMuted = !(item?.EnableAcAudio ?? false);
+
+        int fpsCap = (item?.TargetFps is 60) ? 60 : 30;
 
         if (item is not null &&
             Directory.Exists(item.FolderPath) &&
@@ -80,26 +61,24 @@ internal static class WebSandboxPolicy
             string relUrlPath = item.EntryFile.Replace('\\', '/').TrimStart('/');
             if (item.Kind == WallpaperKind.Web)
             {
-                return $"https://{assetHost}/{relUrlPath}";
+                return $"https://{assetHost}/{relUrlPath}?fps={fpsCap}&ox={spanOffsetX}&oy={spanOffsetY}&cw={spanTotalW}&ch={spanTotalH}";
             }
 
-            // Video / GIF / Image wrapper using zero-copy HTTP 206 byte-range virtual host
             string wrapperName = $"wrap_{AppPaths.SanitizeHostToken(item.Id)}.html";
             string wrapperPath = Path.Combine(AppPaths.WebHostCacheDir, wrapperName);
             string mediaUrl = $"https://{assetHost}/{Uri.EscapeDataString(relUrlPath).Replace("%2F", "/")}";
             File.WriteAllText(wrapperPath, BuildMediaWrapperHtml(mediaUrl, item.Kind), Encoding.UTF8);
-            return $"https://{HostPlayerDomain}/{wrapperName}";
+            return $"https://{HostPlayerDomain}/{wrapperName}?fps={fpsCap}";
         }
 
-        // Built-in fallback live ambient Aurora canvas (hardware-composited 30 FPS)
         string defaultPath = Path.Combine(AppPaths.WebHostCacheDir, "default_aurora.html");
         if (!File.Exists(defaultPath))
             File.WriteAllText(defaultPath, BuildDefaultAuroraHtml(), Encoding.UTF8);
 
-        return $"https://{HostPlayerDomain}/default_aurora.html";
+        return $"https://{HostPlayerDomain}/default_aurora.html?fps={fpsCap}";
     }
 
-    private static bool IsAllowedOfflineUri(string? uri)
+    public static bool IsAllowedOfflineUri(string? uri)
     {
         if (string.IsNullOrWhiteSpace(uri)) return false;
         if (uri.StartsWith("about:", StringComparison.OrdinalIgnoreCase) ||
@@ -109,20 +88,23 @@ internal static class WebSandboxPolicy
             return true;
         }
 
-        if (Uri.TryCreate(uri, UriKind.Absolute, out Uri? parsed))
-            return parsed.Host.EndsWith(".auradesk.local", StringComparison.OrdinalIgnoreCase);
-
-        return false;
+        return Uri.TryCreate(uri, UriKind.Absolute, out Uri? parsed) &&
+               parsed.Host.EndsWith(".auradesk.local", StringComparison.OrdinalIgnoreCase);
     }
 
-    private static string BuildBootstrapScript(int fpsCap, int offX, int offY, int totalW, int totalH) => $$"""
+    private static string BuildBootstrapScript() => """
         (() => {
+            const params = new URLSearchParams(window.location.search);
+            const fpsCap = parseInt(params.get('fps') || '30', 10);
             window.__auraSoftFrozen = false;
-            window.__auraTargetInterval = 1000 / {{fpsCap}};
-            document.documentElement.style.setProperty('--auradesk-offset-x', '{{offX}}px');
-            document.documentElement.style.setProperty('--auradesk-offset-y', '{{offY}}px');
-            document.documentElement.style.setProperty('--auradesk-canvas-w', '{{totalW}}px');
-            document.documentElement.style.setProperty('--auradesk-canvas-h', '{{totalH}}px');
+            window.__auraTargetInterval = 1000 / (fpsCap === 60 ? 60 : 30);
+
+            if (params.has('ox')) {
+                document.documentElement.style.setProperty('--auradesk-offset-x', params.get('ox') + 'px');
+                document.documentElement.style.setProperty('--auradesk-offset-y', (params.get('oy') || '0') + 'px');
+                document.documentElement.style.setProperty('--auradesk-canvas-w', (params.get('cw') || '1920') + 'px');
+                document.documentElement.style.setProperty('--auradesk-canvas-h', (params.get('ch') || '1080') + 'px');
+            }
 
             const nativeRaf = window.requestAnimationFrame.bind(window);
             let pendingCbs = [];
@@ -168,6 +150,12 @@ internal static class WebSandboxPolicy
                             loopScheduled = true;
                             nativeRaf(pumpRaf);
                         }
+                    } else if (msg.type === 'releaseMedia') {
+                        document.querySelectorAll('video').forEach(v => {
+                            v.pause();
+                            v.removeAttribute('src');
+                            v.load();
+                        });
                     } else if (msg.type === 'prop' && typeof window.auraPropertyListener === 'function') {
                         window.auraPropertyListener(msg.key, msg.value);
                     }

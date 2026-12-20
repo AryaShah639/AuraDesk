@@ -6,6 +6,7 @@ using Microsoft.Web.WebView2.Core;
 using AuraDesk.Shared.Diagnostics;
 using AuraDesk.Shared.Ipc;
 using AuraDesk.Shared.Models;
+using AuraDesk.Shared.Paths;
 using AuraDesk.Worker.Web.Interop;
 
 namespace AuraDesk.Worker.Web;
@@ -20,6 +21,8 @@ internal sealed class WebSurfaceWindow : IDisposable
     private CoreWebView2Controller? _controller;
     private OcclusionTier _currentTier = OcclusionTier.Unoccluded;
     private string? _loadedWallpaperSignature;
+    private string? _lastMappedHost;
+    private bool _allowExternalNetwork;
     private bool _disposed;
 
     public string DeviceName { get; }
@@ -47,7 +50,20 @@ internal sealed class WebSurfaceWindow : IDisposable
             _controller.DefaultBackgroundColor = Color.FromArgb(255, 14, 21, 38);
             _controller.Bounds = new Rectangle(0, 0, cfg.Width, cfg.Height);
 
-            _controller.CoreWebView2.ProcessFailed += (_, e) =>
+            CoreWebView2 wv = _controller.CoreWebView2;
+            await WebSandboxPolicy.InitializeControllerSandboxOnceAsync(wv);
+
+            wv.NavigationStarting += (_, e) =>
+            {
+                if (!_allowExternalNetwork && !WebSandboxPolicy.IsAllowedOfflineUri(e.Uri))
+                    e.Cancel = true;
+            };
+            wv.WebResourceRequested += (_, e) =>
+            {
+                if (!_allowExternalNetwork && !WebSandboxPolicy.IsAllowedOfflineUri(e.Request.Uri))
+                    e.Response = wv.Environment.CreateWebResourceResponse(Stream.Null, 403, "BlockedByAuraDeskSandbox", "");
+            };
+            wv.ProcessFailed += (_, e) =>
             {
                 _log.Error($"WebView2 ProcessFailed on {DeviceName}: {e.ProcessFailedKind}");
                 if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.BrowserProcessExited)
@@ -59,23 +75,28 @@ internal sealed class WebSurfaceWindow : IDisposable
             _controller.Bounds = new Rectangle(0, 0, cfg.Width, cfg.Height);
         }
 
-        string sig = $"{cfg.Wallpaper?.Id ?? "builtin"}|{cfg.Wallpaper?.EntryFile}|{cfg.SpanOffsetX},{cfg.SpanOffsetY},{cfg.SpanTotalWidth},{cfg.SpanTotalHeight}";
+        string sig = $"{cfg.Wallpaper?.Id ?? "builtin"}|{cfg.Wallpaper?.EntryFile}|{cfg.Wallpaper?.TargetFps}|{cfg.SpanOffsetX},{cfg.SpanOffsetY},{cfg.SpanTotalWidth},{cfg.SpanTotalHeight}";
         if (!string.Equals(_loadedWallpaperSignature, sig, StringComparison.Ordinal))
         {
-            _loadedWallpaperSignature = sig;
-            TaskCompletionSource navReady = new(TaskCreationOptions.RunContinuationsAsynchronously);
-            void OnNavDone(object? s, CoreWebView2NavigationCompletedEventArgs e) => navReady.TrySetResult();
-
-            _controller.CoreWebView2.NavigationCompleted += OnNavDone;
-            try
+            // Explicitly force previous <video> tag to drop its OS file handle immediately!
+            _controller.CoreWebView2.PostWebMessageAsJson("""{"type":"releaseMedia"}""");
+            if (_lastMappedHost is not null)
             {
-                string startUrl = await WebSandboxPolicy.ConfigureAndResolveStartUrlAsync(
-                    _controller.CoreWebView2, cfg.Wallpaper,
-                    cfg.SpanOffsetX, cfg.SpanOffsetY, cfg.SpanTotalWidth, cfg.SpanTotalHeight);
-                _controller.CoreWebView2.Navigate(startUrl);
-                _ = await Task.WhenAny(navReady.Task, Task.Delay(1500));
+                try { _controller.CoreWebView2.ClearVirtualHostNameToFolderMapping(_lastMappedHost); } catch { }
+                _lastMappedHost = null;
             }
-            finally { _controller.CoreWebView2.NavigationCompleted -= OnNavDone; }
+
+            _loadedWallpaperSignature = sig;
+            if (cfg.Wallpaper is not null)
+                _lastMappedHost = $"{AppPaths.SanitizeHostToken(cfg.Wallpaper.Id)}.auradesk.local";
+
+            string startUrl = WebSandboxPolicy.PrepareWallpaperUrl(
+                _controller.CoreWebView2,
+                cfg.Wallpaper,
+                ref _allowExternalNetwork,
+                cfg.SpanOffsetX, cfg.SpanOffsetY, cfg.SpanTotalWidth, cfg.SpanTotalHeight);
+
+            _controller.CoreWebView2.Navigate(startUrl);
         }
 
         nint zAfter = (nint)cfg.DefViewHwndValue;

@@ -265,6 +265,7 @@ internal static unsafe class Program
 
                 case Win32Native.WM_APP_TRAY:
                     uint mouseMsg = (uint)(lParam & 0xFFFF);
+                    if (mouseMsg == Win32TrayIcon.WM_LBUTTONDBLCLK) { Win32TrayIcon.LaunchManagerUi(); return 0; }
                     if (mouseMsg is Win32Native.WM_RBUTTONUP or Win32Native.WM_CONTEXTMENU && _tray is not null)
                         HandleTrayMenuSelection(_tray.ShowContextMenu(_operatingState, _config.PowerMode, _circuitBreaker.IsTripped));
                     return 0;
@@ -349,6 +350,10 @@ internal static unsafe class Program
         {
             switch (action)
             {
+                case TrayMenuAction.OpenStudio:
+                    Win32TrayIcon.LaunchManagerUi();
+                    break;
+
                 case TrayMenuAction.ToggleIcons:
                     _ = HotkeyController.ToggleDesktopIcons();
                     break;

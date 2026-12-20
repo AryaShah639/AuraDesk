@@ -1,0 +1,28 @@
+<UserControl x:Class="AuraDesk.Manager.Views.PowerRulesPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel Margin="18" MaxWidth="460" HorizontalAlignment="Left">
+        <TextBlock Text="Power Rules &amp; Multi-Monitor Layout" FontSize="20" FontWeight="SemiBold" Foreground="White" Margin="0,0,0,16"/>
+
+        <TextBlock Text="Power Operating Mode" Foreground="#CBD5E1" Margin="0,0,0,6"/>
+        <ComboBox x:Name="PowerModeBox" Margin="0,0,0,16" SelectionChanged="OnRuleChanged">
+            <ComboBoxItem Content="Automatic (Live on AC, 0% GPU Living Still on Battery)"/>
+            <ComboBoxItem Content="Force Battery 'Living Still' Mode Always"/>
+            <ComboBoxItem Content="Force Paused"/>
+        </ComboBox>
+
+        <TextBlock Text="Multi-Monitor Layout Mode" Foreground="#CBD5E1" Margin="0,0,0,6"/>
+        <ComboBox x:Name="LayoutModeBox" Margin="0,0,0,16" SelectionChanged="OnRuleChanged">
+            <ComboBoxItem Content="Independent Per-Monitor"/>
+            <ComboBoxItem Content="Clone Primary Across All Monitors"/>
+            <ComboBoxItem Content="Span Single Ultrawide Canvas"/>
+        </ComboBox>
+
+        <TextBlock Text="All-Monitor Occlusion Worker Reap Timeout (Minutes)" Foreground="#CBD5E1" Margin="0,0,0,6"/>
+        <ComboBox x:Name="ReapMinutesBox" SelectionChanged="OnRuleChanged">
+            <ComboBoxItem Content="2 Minutes"/>
+            <ComboBoxItem Content="5 Minutes (Recommended SLA)"/>
+            <ComboBoxItem Content="10 Minutes"/>
+        </ComboBox>
+    </StackPanel>
+</UserControl>

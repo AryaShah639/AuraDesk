@@ -55,10 +55,9 @@ public static class ConfigStore
                     FileAccess.Write,
                     FileShare.None,
                     bufferSize: 4096,
-                    FileOptions.WriteThrough))
+                    FileOptions.None))
                 {
                     JsonSerializer.Serialize(tmpStream, config, AuraDeskJsonContext.Default.AppConfig);
-                    tmpStream.Flush(flushToDisk: true);
                 }
 
                 File.Move(AppPaths.TempConfigPath, AppPaths.ConfigPath, overwrite: true);
