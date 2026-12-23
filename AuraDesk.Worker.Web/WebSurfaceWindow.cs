@@ -23,6 +23,7 @@ internal sealed class WebSurfaceWindow : IDisposable
     private string? _loadedWallpaperSignature;
     private string? _lastMappedHost;
     private bool _allowExternalNetwork;
+    private int _fadeGeneration;
     private bool _disposed;
 
     public string DeviceName { get; }
@@ -47,7 +48,7 @@ internal sealed class WebSurfaceWindow : IDisposable
         if (_controller is null)
         {
             _controller = await env.CreateCoreWebView2ControllerAsync(Handle);
-            _controller.DefaultBackgroundColor = Color.FromArgb(255, 14, 21, 38);
+            _controller.DefaultBackgroundColor = Color.FromArgb(255, 11, 14, 19);
             _controller.Bounds = new Rectangle(0, 0, cfg.Width, cfg.Height);
 
             CoreWebView2 wv = _controller.CoreWebView2;
@@ -58,11 +59,15 @@ internal sealed class WebSurfaceWindow : IDisposable
                 if (!_allowExternalNetwork && !WebSandboxPolicy.IsAllowedOfflineUri(e.Uri))
                     e.Cancel = true;
             };
+
             wv.WebResourceRequested += (_, e) =>
             {
                 if (!_allowExternalNetwork && !WebSandboxPolicy.IsAllowedOfflineUri(e.Request.Uri))
                     e.Response = wv.Environment.CreateWebResourceResponse(Stream.Null, 403, "BlockedByAuraDeskSandbox", "");
             };
+
+            wv.NavigationCompleted += (_, _) => StartSmoothCrossfadeIn();
+
             wv.ProcessFailed += (_, e) =>
             {
                 _log.Error($"WebView2 ProcessFailed on {DeviceName}: {e.ProcessFailedKind}");
@@ -75,10 +80,13 @@ internal sealed class WebSurfaceWindow : IDisposable
             _controller.Bounds = new Rectangle(0, 0, cfg.Width, cfg.Height);
         }
 
-        string sig = $"{cfg.Wallpaper?.Id ?? "builtin"}|{cfg.Wallpaper?.EntryFile}|{cfg.Wallpaper?.TargetFps}|{cfg.SpanOffsetX},{cfg.SpanOffsetY},{cfg.SpanTotalWidth},{cfg.SpanTotalHeight}";
+        string sig = $"{cfg.Wallpaper?.Id ?? "builtin"}|{cfg.Wallpaper?.EntryFile}|{cfg.Wallpaper?.TargetFps}|{cfg.Wallpaper?.EnableAcAudio}|{cfg.Wallpaper?.AcVolume:F2}|{cfg.SpanOffsetX},{cfg.SpanOffsetY},{cfg.SpanTotalWidth},{cfg.SpanTotalHeight}";
         if (!string.Equals(_loadedWallpaperSignature, sig, StringComparison.Ordinal))
         {
-            // Explicitly force previous <video> tag to drop its OS file handle immediately!
+            // Reveal Core's pre-painted poster underneath cleanly while WebView2 loads the next scene
+            int gen = Interlocked.Increment(ref _fadeGeneration);
+            _ = WorkerNative.SetLayeredWindowAttributes(Handle, 0, 0, WorkerNative.LWA_ALPHA);
+
             _controller.CoreWebView2.PostWebMessageAsJson("""{"type":"releaseMedia"}""");
             if (_lastMappedHost is not null)
             {
@@ -97,6 +105,14 @@ internal sealed class WebSurfaceWindow : IDisposable
                 cfg.SpanOffsetX, cfg.SpanOffsetY, cfg.SpanTotalWidth, cfg.SpanTotalHeight);
 
             _controller.CoreWebView2.Navigate(startUrl);
+
+            // Safety fallback so local/cached pages always reach full opacity even if NavigationCompleted fires early
+            _ = Task.Run(async () =>
+            {
+                await Task.Delay(380).ConfigureAwait(false);
+                if (Volatile.Read(ref _fadeGeneration) == gen)
+                    StartSmoothCrossfadeIn();
+            });
         }
 
         nint zAfter = (nint)cfg.DefViewHwndValue;
@@ -106,6 +122,7 @@ internal sealed class WebSurfaceWindow : IDisposable
                 Handle, zAfter, cfg.RelX, cfg.RelY, cfg.Width, cfg.Height,
                 WorkerNative.SWP_NOACTIVATE | WorkerNative.SWP_NOOWNERZORDER | WorkerNative.SWP_NOSENDCHANGING);
         }
+
         _ = WorkerNative.ShowWindow(Handle, WorkerNative.SW_SHOWNOACTIVATE);
 
         await ControlPipeChannel.SendOnceAsync(ControlPipeNames.WorkerToCore, new PipeEnvelope
@@ -117,6 +134,25 @@ internal sealed class WebSurfaceWindow : IDisposable
         }, connectTimeoutMs: 500);
 
         await ApplyOcclusionTierAsync(cfg.Tier);
+    }
+
+    private void StartSmoothCrossfadeIn()
+    {
+        if (_disposed || Handle == 0) return;
+        int gen = Interlocked.Increment(ref _fadeGeneration);
+        nint hwnd = Handle;
+
+        _ = Task.Run(async () =>
+        {
+            const int steps = 12;
+            for (int i = 1; i <= steps; i++)
+            {
+                if (_disposed || Volatile.Read(ref _fadeGeneration) != gen) return;
+                byte alpha = (byte)Math.Clamp((i * 255) / steps, 0, 255);
+                _ = WorkerNative.SetLayeredWindowAttributes(hwnd, 0, alpha, WorkerNative.LWA_ALPHA);
+                if (i < steps) await Task.Delay(18).ConfigureAwait(false);
+            }
+        });
     }
 
     public async Task ApplyOcclusionTierAsync(OcclusionTier tier)
@@ -215,6 +251,7 @@ internal sealed class WebSurfaceWindow : IDisposable
     {
         if (_disposed) return;
         _disposed = true;
+        Interlocked.Increment(ref _fadeGeneration);
         try { _controller?.Close(); } catch { }
         _controller = null;
         if (Handle != 0) { s_surfaces.TryRemove(Handle, out _); _ = WorkerNative.DestroyWindow(Handle); Handle = 0; }

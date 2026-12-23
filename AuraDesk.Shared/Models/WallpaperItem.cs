@@ -22,6 +22,23 @@ public enum PowerOverrideMode : byte
     ForcePaused = 2
 }
 
+public enum BatteryMotionPolicy : byte
+{
+    EcoStillOnBattery = 0,
+    PlayUntilBatterySaver = 1,
+    AlwaysPlayLive = 2
+}
+
+public enum DesktopHudAnchor : byte
+{
+    BottomLeft = 0,
+    BottomCenter = 1,
+    BottomRight = 2,
+    TopLeft = 3,
+    TopCenter = 4,
+    TopRight = 5
+}
+
 public enum WallpaperPropertyKind : byte
 {
     Slider = 0,
@@ -57,5 +74,7 @@ public sealed class WallpaperItem
     public bool EnableAcAudio { get; set; }
     public float AcVolume { get; set; } = 0.5f;
     public int TargetFps { get; set; } = 30;
+    public bool IsFavorite { get; set; }
+    public bool IsLaptopOptimized { get; set; }
     public Dictionary<string, WallpaperPropertyDef> Properties { get; set; } = new();
 }

@@ -20,6 +20,7 @@ internal static unsafe class Program
     private const string MutexName = @"Local\AuraDesk_Core_SingleInstance";
     private const string WindowClassName = "AuraDesk_DaemonControllerWnd";
     private const nuint BatteryMinuteTimerId = 0xD004;
+    private const nuint BatteryPreviewTimerId = 0xD009;
 
     private static DaemonRuntime? s_runtime;
 
@@ -87,11 +88,14 @@ internal static unsafe class Program
         private IdleActivityGuard? _idleGuard;
         private OperatingState _operatingState = OperatingState.Booting;
         private bool _minuteTimerArmed;
+        private long _lastHandledFocusReqTicks;
 
         public DaemonRuntime(BoundedLogWriter log)
         {
             _log = log;
             _config = ConfigStore.LoadOrDefault();
+            _lastHandledFocusReqTicks = _config.ForceFocusSessionUntilUtcTicks;
+
             if (string.IsNullOrWhiteSpace(_config.SavedOsWallpaperPath))
             {
                 _config.SavedOsWallpaperPath = DesktopAttacher.CaptureCurrentOsWallpaperPath();
@@ -182,11 +186,29 @@ internal static unsafe class Program
             PublishTelemetry();
         }
 
+        private void ToggleManualFocusSession(bool forceOpenOnly = false)
+        {
+            if (_focusOverlay.IsVisible)
+            {
+                if (!forceOpenOnly) OnFocusOverlayDismissRequested();
+                return;
+            }
+
+            _focusOverlay.ShowNowPlaying = _config.ShowNowPlayingOverlay;
+            _focusOverlay.EnableOledShift = _config.EnableOledOrbitShift;
+            _focusOverlay.Use12HourClock = _config.Use12HourClock;
+            if (_focusOverlay.ShowOnPrimaryMonitor(_hwnd, manualLaunch: true))
+            {
+                RecomputeOperatingState(forceSyncPaintOnBattery: false);
+                PublishTelemetry();
+            }
+        }
+
         public nint HandleMessage(nint hwnd, uint msg, nuint wParam, nint lParam)
         {
             if (_taskbarCreatedMsg != 0 && msg == _taskbarCreatedMsg)
             {
-                _tray?.AddOrRestoreIcon("AuraDesk Daemon (Double-click for Studio)");
+                _tray?.AddOrRestoreIcon("AuraDesk (Click for Quick Menu)");
                 _webController.TerminateWorkerImmediate();
                 _watchdog?.ScheduleDisplaySettle();
                 return 0;
@@ -215,6 +237,12 @@ internal static unsafe class Program
                     {
                         _occlusionMonitor?.HandleDebounceTimer();
                     }
+                    else if (wParam == BatteryPreviewTimerId)
+                    {
+                        _ = Win32Native.KillTimer(_hwnd, BatteryPreviewTimerId);
+                        RecomputeOperatingState(forceSyncPaintOnBattery: true);
+                        PublishTelemetry();
+                    }
                     else if (wParam == BatteryMinuteTimerId)
                     {
                         if (_operatingState == OperatingState.BatteryLivingStill)
@@ -233,7 +261,8 @@ internal static unsafe class Program
                         {
                             _focusOverlay.ShowNowPlaying = _config.ShowNowPlayingOverlay;
                             _focusOverlay.EnableOledShift = _config.EnableOledOrbitShift;
-                            if (_focusOverlay.ShowOnPrimaryMonitor(_hwnd))
+                            _focusOverlay.Use12HourClock = _config.Use12HourClock;
+                            if (_focusOverlay.ShowOnPrimaryMonitor(_hwnd, manualLaunch: false))
                             {
                                 RecomputeOperatingState(forceSyncPaintOnBattery: false);
                                 PublishTelemetry();
@@ -270,14 +299,16 @@ internal static unsafe class Program
                     return 0;
 
                 case Win32Native.WM_HOTKEY:
-                    if ((int)wParam == HotkeyController.ToggleIconsHotkeyId) _ = HotkeyController.ToggleDesktopIcons();
+                    int hkId = (int)wParam;
+                    if (hkId == HotkeyController.ToggleIconsHotkeyId) _ = HotkeyController.ToggleDesktopIcons();
+                    else if (hkId == HotkeyController.ToggleFocusHotkeyId) ToggleManualFocusSession();
                     return 0;
 
                 case Win32Native.WM_APP_TRAY:
                     uint mouseMsg = (uint)(lParam & 0xFFFF);
                     if (mouseMsg == Win32TrayIcon.WM_LBUTTONDBLCLK) { Win32TrayIcon.LaunchManagerUi(); return 0; }
-                    if (mouseMsg is Win32Native.WM_RBUTTONUP or Win32Native.WM_CONTEXTMENU && _tray is not null)
-                        HandleTrayMenuSelection(_tray.ShowContextMenu(_operatingState, _config.PowerMode, _circuitBreaker.IsTripped));
+                    if (mouseMsg is Win32TrayIcon.WM_LBUTTONUP or Win32Native.WM_RBUTTONUP or Win32Native.WM_CONTEXTMENU && _tray is not null)
+                        HandleTrayMenuSelection(_tray.ShowContextMenu(_operatingState, _config.PowerMode, _circuitBreaker.IsTripped, _config.BatteryPolicy));
                     return 0;
 
                 case Win32Native.WM_APP_RELOAD_CFG:
@@ -306,6 +337,17 @@ internal static unsafe class Program
         private void ReloadAndApplyConfig()
         {
             _config = ConfigStore.LoadOrDefault();
+
+            if (_config.ForceFocusSessionUntilUtcTicks != _lastHandledFocusReqTicks)
+            {
+                _lastHandledFocusReqTicks = _config.ForceFocusSessionUntilUtcTicks;
+                if (_config.ForceFocusSessionUntilUtcTicks > DateTime.UtcNow.Ticks)
+                {
+                    ToggleManualFocusSession(forceOpenOnly: true);
+                    return;
+                }
+            }
+
             if (_config.PowerMode == PowerOverrideMode.ForcePaused)
             {
                 _webController.TerminateWorkerImmediate();
@@ -353,7 +395,7 @@ internal static unsafe class Program
             if (_circuitBreaker.RecordFailureAndCheckTrip())
             {
                 _webController.TerminateWorkerImmediate();
-                _tray?.ShowWarningToast("AuraDesk Safe Mode", $"{reason} Right-click tray icon to retry.");
+                _tray?.ShowWarningToast("AuraDesk Safe Mode", $"{reason} Click tray icon to resume.");
                 RecomputeOperatingState(forceSyncPaintOnBattery: true);
             }
         }
@@ -362,10 +404,26 @@ internal static unsafe class Program
         {
             switch (action)
             {
-                case TrayMenuAction.OpenStudio: Win32TrayIcon.LaunchManagerUi(); break;
-                case TrayMenuAction.ToggleIcons: _ = HotkeyController.ToggleDesktopIcons(); break;
+                case TrayMenuAction.OpenStudio:
+                    Win32TrayIcon.LaunchManagerUi();
+                    break;
+                case TrayMenuAction.StartFocusNow:
+                    ToggleManualFocusSession(forceOpenOnly: true);
+                    break;
+                case TrayMenuAction.ToggleIcons:
+                    _ = HotkeyController.ToggleDesktopIcons();
+                    break;
+                case TrayMenuAction.ToggleAllowOnBattery:
+                    _config.BatteryPolicy = _config.BatteryPolicy == BatteryMotionPolicy.EcoStillOnBattery
+                        ? BatteryMotionPolicy.PlayUntilBatterySaver
+                        : BatteryMotionPolicy.EcoStillOnBattery;
+                    ConfigStore.SaveAtomic(_config);
+                    ReloadAndApplyConfig();
+                    break;
                 case TrayMenuAction.ToggleBatteryOverride:
-                    _config.PowerMode = _config.PowerMode == PowerOverrideMode.ForceBatteryStill ? PowerOverrideMode.Automatic : PowerOverrideMode.ForceBatteryStill;
+                    _config.PowerMode = _config.PowerMode == PowerOverrideMode.ForceBatteryStill
+                        ? PowerOverrideMode.Automatic
+                        : PowerOverrideMode.ForceBatteryStill;
                     ConfigStore.SaveAtomic(_config);
                     ReloadAndApplyConfig();
                     break;
@@ -439,7 +497,7 @@ internal static unsafe class Program
                 finally { _ = Win32Native.SetThreadExecutionState(Win32Native.ES_CONTINUOUS); }
 
                 nint fgBefore = Win32Native.GetForegroundWindow();
-                _ = _focusOverlay.ShowOnPrimaryMonitor(_hwnd);
+                _ = _focusOverlay.ShowOnPrimaryMonitor(_hwnd, manualLaunch: false);
                 bool focusPreserved = (fgBefore == Win32Native.GetForegroundWindow());
                 double wakeMs = _focusOverlay.DismissImmediate(_hwnd);
 
@@ -501,6 +559,10 @@ internal static unsafe class Program
             _painter.ShowBatteryPill = _config.ShowBatteryPillOverlay;
             _painter.ShowNowPlaying = _config.ShowNowPlayingOverlay;
             _painter.EnableOledShift = _config.EnableOledOrbitShift;
+            _painter.Anchor = _config.HudAnchor;
+            _painter.Use12HourClock = _config.Use12HourClock;
+            _painter.ScalePercent = _config.HudScalePercent;
+            _painter.OpacityPercent = _config.HudOpacityPercent;
         }
 
         private (bool OnBat, bool BatSaver, bool DispOn, bool Locked) GetEffectiveSignals()
@@ -523,11 +585,36 @@ internal static unsafe class Program
             var (_, allOccl, maxTiles) = GetEffectiveOcclusionSummary();
             OperatingState prevState = _operatingState;
 
+            long nowUtc = DateTime.UtcNow.Ticks;
+            bool previewActive = false;
+#if DEBUG
+            bool simForcingBat = _simState.ForceBattery == true;
+#else
+            const bool simForcingBat = false;
+#endif
+            if (!simForcingBat && _config.PreviewLiveUntilUtcTicks > nowUtc)
+            {
+                previewActive = true;
+                uint remainMs = (uint)Math.Clamp((_config.PreviewLiveUntilUtcTicks - nowUtc) / TimeSpan.TicksPerMillisecond + 50, 200, 60_000);
+                _ = Win32Native.SetTimer(_hwnd, BatteryPreviewTimerId, remainMs, 0);
+            }
+            else
+            {
+                _ = Win32Native.KillTimer(_hwnd, BatteryPreviewTimerId);
+            }
+
+            bool batteryPrefersStill = onBat && !previewActive && (simForcingBat || _config.BatteryPolicy switch
+            {
+                BatteryMotionPolicy.AlwaysPlayLive => false,
+                BatteryMotionPolicy.PlayUntilBatterySaver => saver,
+                _ => true
+            });
+
             if (_circuitBreaker.IsTripped) _operatingState = OperatingState.SafeMode;
             else if (!dispOn || locked) _operatingState = OperatingState.SleepOrLocked;
             else if (_focusOverlay.IsVisible) _operatingState = OperatingState.FocusHubActive;
             else if (_config.PowerMode == PowerOverrideMode.ForcePaused) _operatingState = OperatingState.BatteryLivingStill;
-            else if (onBat || saver || _config.PowerMode == PowerOverrideMode.ForceBatteryStill) _operatingState = OperatingState.BatteryLivingStill;
+            else if (batteryPrefersStill || _config.PowerMode == PowerOverrideMode.ForceBatteryStill) _operatingState = OperatingState.BatteryLivingStill;
             else if (allOccl && maxTiles == 64) _operatingState = OperatingState.AcOccludedDeepSuspend;
             else if (allOccl) _operatingState = OperatingState.AcOccludedSoftFreeze;
             else _operatingState = OperatingState.AcLive;
@@ -605,6 +692,7 @@ internal static unsafe class Program
         {
             _ipcCts.Cancel();
             DisarmMinuteTick();
+            _ = Win32Native.KillTimer(_hwnd, BatteryPreviewTimerId);
             _focusOverlay.Dispose();
             _idleGuard?.Dispose();
             _webController.Dispose();

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.Win32;
 using SkiaSharp;
 using AuraDesk.Core.Desktop;
@@ -32,6 +33,10 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
     public bool ShowBatteryPill { get; set; } = true;
     public bool ShowNowPlaying { get; set; }
     public bool EnableOledShift { get; set; } = true;
+    public DesktopHudAnchor Anchor { get; set; } = DesktopHudAnchor.BottomLeft;
+    public bool Use12HourClock { get; set; }
+    public int ScalePercent { get; set; } = 100;
+    public int OpacityPercent { get; set; } = 86;
     public int BatteryPercent { get; set; } = 100;
     public bool IsOnBattery { get; set; } = true;
 
@@ -213,22 +218,24 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
         string? mediaLabel = SmTcComInterop.TryQueryAmbientMediaLabel(ShowNowPlaying);
         bool hasMedia = !string.IsNullOrWhiteSpace(mediaLabel);
 
-        float scale = Math.Clamp(height / 1080f, 0.76f, 2.25f);
-        float marginX = (46f * scale) + dx;
-        float bottomY = height - (82f * scale) + dy;
+        float panelScale = Math.Clamp(height / 1080f, 0.76f, 2.25f);
+        float userScale  = Math.Clamp(ScalePercent, 80, 135) / 100f;
+        float scale      = panelScale * userScale;
 
         bool lowBat = IsOnBattery && BatteryPercent <= 20;
         SKColor signalColor = lowBat
             ? new SKColor(245, 165, 36, 245)
             : (IsOnBattery ? new SKColor(42, 216, 142, 245) : new SKColor(56, 152, 255, 245));
 
-        byte glassAlpha = backdropLum > 0.42 ? (byte)228 : (byte)204;
-        using SKFont clockFont = new(_monoBoldFace, 40f * scale) { Edging = SKFontEdging.Antialias, Subpixel = true };
+        int clampedOpacity = Math.Clamp(OpacityPercent, 50, 98);
+        byte glassAlpha = (byte)Math.Clamp((int)Math.Round(255.0 * clampedOpacity / 100.0) + (backdropLum > 0.42 ? 12 : 0), 120, 250);
+
+        using SKFont clockFont = new(_monoBoldFace, 38f * scale) { Edging = SKFontEdging.Antialias, Subpixel = true };
         using SKFont metaFont  = new(_monoMedFace, 11.5f * scale) { Edging = SKFontEdging.Antialias, Subpixel = true };
         using SKFont mediaFont = new(_sansRegFace, 13f * scale) { Edging = SKFontEdging.Antialias, Subpixel = true };
 
-        string timeStr = now.ToString("HH:mm");
-        string datePart = ShowClockOverlay ? now.ToString("ddd, MMM d").ToUpperInvariant() : string.Empty;
+        string timeStr  = Use12HourClock ? now.ToString("h:mm tt", CultureInfo.InvariantCulture) : now.ToString("HH:mm", CultureInfo.InvariantCulture);
+        string datePart = ShowClockOverlay ? now.ToString("ddd, MMM d", CultureInfo.InvariantCulture).ToUpperInvariant() : string.Empty;
         string batPart  = ShowBatteryPill ? $"{(IsOnBattery ? "BAT" : "ECO")} {BatteryPercent}%" : string.Empty;
         string metaLine = (ShowClockOverlay && ShowBatteryPill) ? $"{datePart}  \u2022  {batPart}" : (ShowClockOverlay ? datePart : batPart);
 
@@ -241,25 +248,39 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
         float cardW = Math.Max(190f * scale, contentW + (48f * scale));
         float baseH = ShowClockOverlay ? 88f : 44f;
         float cardH = (baseH + (hasMedia ? 30f : 0f)) * scale;
-        float cardTop = bottomY - cardH;
-        float radius = 8f * scale;
 
-        SKRect cardRect = new(marginX, cardTop, marginX + cardW, bottomY);
+        float padX = 46f * panelScale;
+        float cardLeft = Anchor switch
+        {
+            DesktopHudAnchor.BottomCenter or DesktopHudAnchor.TopCenter => ((width - cardW) * 0.5f) + dx,
+            DesktopHudAnchor.BottomRight or DesktopHudAnchor.TopRight   => width - cardW - padX + dx,
+            _                                                           => padX + dx
+        };
+        float cardTop = Anchor switch
+        {
+            DesktopHudAnchor.TopLeft or DesktopHudAnchor.TopCenter or DesktopHudAnchor.TopRight => (44f * panelScale) + dy,
+            _ => height - (82f * panelScale) - cardH + dy
+        };
+
+        float bottomY = cardTop + cardH;
+        float radius  = 8f * scale;
+
+        SKRect cardRect = new(cardLeft, cardTop, cardLeft + cardW, bottomY);
         using SKPaint fillPaint   = new() { Color = new SKColor(11, 14, 19, glassAlpha), IsAntialias = true, Style = SKPaintStyle.Fill };
         using SKPaint borderPaint = new() { Color = new SKColor(42, 51, 66, 210), IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = 1.2f * scale };
         using SKPaint specPaint   = new() { Color = new SKColor(255, 255, 255, 42), IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = 1f * scale };
         using SKPaint signalPaint = new() { Color = signalColor, IsAntialias = true, Style = SKPaintStyle.Fill };
         using SKPaint bonePaint   = new() { Color = new SKColor(243, 241, 234, 248), IsAntialias = true };
-        using SKPaint pewterPaint = new() { Color = new SKColor(150, 161, 176, 230), IsAntialias = true };
+        using SKPaint pewterPaint = new() { Color = new SKColor(176, 186, 201, 235), IsAntialias = true };
 
         canvas.DrawRoundRect(cardRect, radius, radius, fillPaint);
         canvas.DrawRoundRect(cardRect, radius, radius, borderPaint);
-        canvas.DrawLine(marginX + radius, cardTop + (0.8f * scale), marginX + cardW - radius, cardTop + (0.8f * scale), specPaint);
+        canvas.DrawLine(cardLeft + radius, cardTop + (0.8f * scale), cardLeft + cardW - radius, cardTop + (0.8f * scale), specPaint);
 
-        SKRect accentBar = new(marginX + (8f * scale), cardTop + (10f * scale), marginX + (11.5f * scale), bottomY - (10f * scale));
+        SKRect accentBar = new(cardLeft + (8f * scale), cardTop + (10f * scale), cardLeft + (11.5f * scale), bottomY - (10f * scale));
         canvas.DrawRoundRect(accentBar, 1.8f * scale, 1.8f * scale, signalPaint);
 
-        float textX = marginX + (22f * scale);
+        float textX = cardLeft + (22f * scale);
         float metaY = ShowClockOverlay ? cardTop + (72f * scale) : cardTop + (27f * scale);
 
         if (ShowClockOverlay)
@@ -287,7 +308,7 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
         {
             float sepY = metaY + (9f * scale);
             using SKPaint divPaint = new() { Color = new SKColor(42, 51, 66, 155), StrokeWidth = 1f * scale };
-            canvas.DrawLine(textX, sepY, marginX + cardW - (16f * scale), sepY, divPaint);
+            canvas.DrawLine(textX, sepY, cardLeft + cardW - (16f * scale), sepY, divPaint);
             canvas.DrawText(mediaLabel!, textX, sepY + (17f * scale), SKTextAlign.Left, mediaFont, bonePaint);
         }
     }

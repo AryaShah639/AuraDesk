@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using SkiaSharp;
@@ -23,26 +24,36 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
 
     private readonly BoundedLogWriter _log;
     private readonly Action _onDismissed;
+    private readonly SKTypeface _monoFace;
+    private readonly SKTypeface _monoBold;
+    private readonly SKTypeface _sansFace;
+
     private nint _hwnd;
     private bool _isShowing;
     private int _width, _height;
     private bool _rawInputRegistered;
     private DateTime _sessionStartedLocal;
+    private long _ignoreInputUntilTick;
     private long _accumResetTick;
     private int _accumMouseDelta;
 
     public bool IsVisible => _isShowing && _hwnd != 0;
     public bool ShowNowPlaying { get; set; }
     public bool EnableOledShift { get; set; } = true;
+    public bool Use12HourClock { get; set; }
 
     public StandbyFocusOverlay(BoundedLogWriter log, Action onDismissed)
     {
         _log = log;
         _onDismissed = onDismissed;
+        using SKFontStyle semiBold = new(SKFontStyleWeight.SemiBold, SKFontStyleWidth.Normal, SKFontStyleSlant.Upright);
+        _monoFace = SKTypeface.FromFamilyName("Cascadia Mono", SKFontStyle.Normal) ?? SKTypeface.Default;
+        _monoBold = SKTypeface.FromFamilyName("Cascadia Mono", semiBold) ?? SKTypeface.Default;
+        _sansFace = SKTypeface.FromFamilyName("Segoe UI Variable Text", SKFontStyle.Normal) ?? SKTypeface.Default;
         s_instance = this;
     }
 
-    public bool ShowOnPrimaryMonitor(nint timerOwnerHwnd)
+    public bool ShowOnPrimaryMonitor(nint timerOwnerHwnd, bool manualLaunch = false)
     {
         if (_isShowing && _hwnd != 0) return true;
 
@@ -54,6 +65,7 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
         _sessionStartedLocal = DateTime.Now;
         _accumMouseDelta = 0;
         _accumResetTick = Environment.TickCount64;
+        _ignoreInputUntilTick = manualLaunch ? Environment.TickCount64 + 750 : 0;
 
         EnsureClassRegistered();
 
@@ -143,7 +155,7 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
 
     private void HandleRawInput(nint hRawInput)
     {
-        if (!IsVisible) return;
+        if (!IsVisible || Environment.TickCount64 < _ignoreInputUntilTick) return;
 
         uint size = 0;
         uint headerSize = (uint)sizeof(Win32Native.RAWINPUTHEADER);
@@ -204,7 +216,6 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
                 float scale = Math.Clamp(_height / 1080f, 0.74f, 2.25f);
                 float ringR = 166f * scale;
 
-                // 1. Precision 60-Tick Radial Scale Dial
                 using SKPaint majorTick = new() { Color = new SKColor(150, 161, 176, 120), StrokeWidth = 1.8f * scale, IsAntialias = true, StrokeCap = SKStrokeCap.Round };
                 using SKPaint minorTick = new() { Color = new SKColor(60, 72, 90, 95), StrokeWidth = 1.1f * scale, IsAntialias = true };
                 float outerTickR = ringR + (14f * scale);
@@ -217,43 +228,37 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
                     canvas.DrawLine(cx + cos * innerR, cy + sin * innerR, cx + cos * outerTickR, cy + sin * outerTickR, isMajor ? majorTick : minorTick);
                 }
 
-                // 2. Recessed Dial Track + Signal Vermilion (#FF5A36) Pomodoro Sweep Arc
                 SKRect ringRect = new(cx - ringR, cy - ringR, cx + ringR, cy + ringR);
                 using SKPaint track = new() { Color = new SKColor(30, 38, 51, 145), Style = SKPaintStyle.Stroke, StrokeWidth = 3f * scale, IsAntialias = true };
                 canvas.DrawOval(ringRect, track);
 
                 double elapsedMin = (now - _sessionStartedLocal).TotalMinutes % 25.0;
-                float sweep = (float)(elapsedMin / 25.0 * 360.0);
-                float clampedSweep = Math.Max(6f, sweep);
+                float clampedSweep = Math.Max(6f, (float)(elapsedMin / 25.0 * 360.0));
 
                 using SKPaint arcGlow = new() { Color = new SKColor(255, 90, 54, 38), Style = SKPaintStyle.Stroke, StrokeCap = SKStrokeCap.Round, StrokeWidth = 10f * scale, IsAntialias = true };
                 using SKPaint arcCore = new() { Color = new SKColor(255, 90, 54, 240), Style = SKPaintStyle.Stroke, StrokeCap = SKStrokeCap.Round, StrokeWidth = 3.6f * scale, IsAntialias = true };
                 canvas.DrawArc(ringRect, -90f, clampedSweep, false, arcGlow);
                 canvas.DrawArc(ringRect, -90f, clampedSweep, false, arcCore);
 
-                // Leading-edge Warm Bone pip at active Pomodoro angle
                 double tipRad = (-90.0 + clampedSweep) * (Math.PI / 180.0);
                 using SKPaint pipPaint = new() { Color = new SKColor(243, 241, 234, 245), Style = SKPaintStyle.Fill, IsAntialias = true };
                 canvas.DrawCircle(cx + (float)Math.Cos(tipRad) * ringR, cy + (float)Math.Sin(tipRad) * ringR, 4f * scale, pipPaint);
 
-                // 3. Dual-Voice Chronometer Typography
-                using SKFontStyle semiBold = new(SKFontStyleWeight.SemiBold, SKFontStyleWidth.Normal, SKFontStyleSlant.Upright);
-                using SKTypeface? monoFace = SKTypeface.FromFamilyName("Cascadia Mono", SKFontStyle.Normal);
-                using SKTypeface? monoBold = SKTypeface.FromFamilyName("Cascadia Mono", semiBold);
-                using SKTypeface? sansFace = SKTypeface.FromFamilyName("Segoe UI Variable Text", SKFontStyle.Normal);
-
-                using SKFont tagFont   = new(monoBold ?? SKTypeface.Default, 11.5f * scale) { Edging = SKFontEdging.Antialias };
-                using SKFont clockFont = new(monoFace ?? SKTypeface.Default, 64f * scale) { Edging = SKFontEdging.Antialias };
-                using SKFont dateFont  = new(sansFace ?? SKTypeface.Default, 15f * scale) { Edging = SKFontEdging.Antialias };
+                using SKFont tagFont   = new(_monoBold, 11.5f * scale) { Edging = SKFontEdging.Antialias };
+                using SKFont clockFont = new(_monoFace, 64f * scale) { Edging = SKFontEdging.Antialias };
+                using SKFont dateFont  = new(_sansFace, 15f * scale) { Edging = SKFontEdging.Antialias };
 
                 using SKPaint vermilionInk = new() { Color = new SKColor(255, 90, 54, 235), IsAntialias = true };
                 using SKPaint boneInk      = new() { Color = new SKColor(243, 241, 234, 245), IsAntialias = true };
-                using SKPaint pewterInk    = new() { Color = new SKColor(150, 161, 176, 195), IsAntialias = true };
+                using SKPaint pewterInk    = new() { Color = new SKColor(176, 186, 201, 205), IsAntialias = true };
 
                 int cycleMin = (int)Math.Floor(elapsedMin) + 1;
-                canvas.DrawText($"FOCUS  \u2022  {cycleMin:00}/25M", cx, cy - (44f * scale), SKTextAlign.Center, tagFont, vermilionInk);
-                canvas.DrawText(now.ToString("HH:mm"), cx, cy + (18f * scale), SKTextAlign.Center, clockFont, boneInk);
-                canvas.DrawText(now.ToString("dddd, MMM d").ToUpperInvariant(), cx, cy + (54f * scale), SKTextAlign.Center, dateFont, pewterInk);
+                string amPmSuffix = Use12HourClock ? $"  \u2022  {now.ToString("tt", CultureInfo.InvariantCulture)}" : string.Empty;
+                string timeDigits = Use12HourClock ? now.ToString("h:mm", CultureInfo.InvariantCulture) : now.ToString("HH:mm", CultureInfo.InvariantCulture);
+
+                canvas.DrawText($"FOCUS  \u2022  {cycleMin:00}/25M{amPmSuffix}", cx, cy - (44f * scale), SKTextAlign.Center, tagFont, vermilionInk);
+                canvas.DrawText(timeDigits, cx, cy + (18f * scale), SKTextAlign.Center, clockFont, boneInk);
+                canvas.DrawText(now.ToString("dddd, MMM d", CultureInfo.InvariantCulture).ToUpperInvariant(), cx, cy + (54f * scale), SKTextAlign.Center, dateFont, pewterInk);
 
                 string? media = SmTcComInterop.TryQueryAmbientMediaLabel(ShowNowPlaying);
                 if (!string.IsNullOrWhiteSpace(media))
@@ -325,6 +330,9 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
             _ = Win32Native.DestroyWindow(_hwnd);
             _hwnd = 0;
         }
+        if (!ReferenceEquals(_monoFace, SKTypeface.Default)) _monoFace.Dispose();
+        if (!ReferenceEquals(_monoBold, SKTypeface.Default)) _monoBold.Dispose();
+        if (!ReferenceEquals(_sansFace, SKTypeface.Default)) _sansFace.Dispose();
         if (ReferenceEquals(s_instance, this)) s_instance = null;
     }
 }

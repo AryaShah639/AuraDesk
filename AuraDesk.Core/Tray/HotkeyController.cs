@@ -6,25 +6,28 @@ namespace AuraDesk.Core.Tray;
 internal sealed class HotkeyController : IDisposable
 {
     public const int ToggleIconsHotkeyId = 0xA001;
+    public const int ToggleFocusHotkeyId = 0xA002;
+
     private const uint CmdToggleDesktopIcons = 0x7402;
     private const uint VkD = 0x44;
+    private const uint VkF = 0x46;
 
     private readonly nint _hwnd;
-    private readonly BoundedLogWriter _log;
-    private bool _registered;
+    private readonly bool _iconsRegistered;
+    private readonly bool _focusRegistered;
 
     public HotkeyController(nint hwnd, BoundedLogWriter log)
     {
         _hwnd = hwnd;
-        _log = log;
-        _registered = Win32Native.RegisterHotKey(
-            _hwnd,
-            ToggleIconsHotkeyId,
-            Win32Native.MOD_WIN | Win32Native.MOD_ALT | Win32Native.MOD_NOREPEAT,
-            VkD) != 0;
+        uint mods = Win32Native.MOD_WIN | Win32Native.MOD_ALT | Win32Native.MOD_NOREPEAT;
 
-        if (!_registered)
-            _log.Warn("Win+Alt+D hotkey already claimed by another process.");
+        _iconsRegistered = Win32Native.RegisterHotKey(_hwnd, ToggleIconsHotkeyId, mods, VkD) != 0;
+        if (!_iconsRegistered)
+            log.Warn("Win+Alt+D hotkey already claimed by another process.");
+
+        _focusRegistered = Win32Native.RegisterHotKey(_hwnd, ToggleFocusHotkeyId, mods, VkF) != 0;
+        if (!_focusRegistered)
+            log.Warn("Win+Alt+F hotkey already claimed by another process.");
     }
 
     public static bool ToggleDesktopIcons()
@@ -51,23 +54,18 @@ internal sealed class HotkeyController : IDisposable
             if (defView != 0) return defView;
         }
 
-        // Fallback for <=23H2 Branch B where SHELLDLL_DefView was reparented under WorkerW
         nint workerW = 0;
         while ((workerW = Win32Native.FindWindowExW(0, workerW, "WorkerW", null)) != 0)
         {
             nint defView = Win32Native.FindWindowExW(workerW, 0, "SHELLDLL_DefView", null);
             if (defView != 0) return defView;
         }
-
         return 0;
     }
 
     public void Dispose()
     {
-        if (_registered)
-        {
-            _ = Win32Native.UnregisterHotKey(_hwnd, ToggleIconsHotkeyId);
-            _registered = false;
-        }
+        if (_iconsRegistered) _ = Win32Native.UnregisterHotKey(_hwnd, ToggleIconsHotkeyId);
+        if (_focusRegistered) _ = Win32Native.UnregisterHotKey(_hwnd, ToggleFocusHotkeyId);
     }
 }

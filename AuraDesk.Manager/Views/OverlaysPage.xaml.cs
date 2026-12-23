@@ -1,5 +1,8 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 using System.Windows.Media;
 using AuraDesk.Manager.Services;
 using AuraDesk.Shared.Models;
@@ -10,6 +13,8 @@ public partial class OverlaysPage : UserControl
 {
     private readonly LibraryManagerService _service;
     private bool _previewingFocusHub;
+    private bool _isDraggingAnchor;
+    private bool _loading = true;
 
     public OverlaysPage(LibraryManagerService service)
     {
@@ -20,33 +25,91 @@ public partial class OverlaysPage : UserControl
 
     private async void OnPageLoaded(object sender, RoutedEventArgs e)
     {
+        _loading = true;
         _service.ReloadFromDisk();
         ClockSwitch.IsChecked       = _service.Config.ShowBatteryClockOverlay;
         BatteryPillSwitch.IsChecked = _service.Config.ShowBatteryPillOverlay;
         NowPlayingSwitch.IsChecked  = _service.Config.ShowNowPlayingOverlay;
         OledOrbitSwitch.IsChecked   = _service.Config.EnableOledOrbitShift;
         FocusHubSwitch.IsChecked    = _service.Config.EnableStandbyFocusHub;
+        ScaleSlider.Value           = Math.Clamp(_service.Config.HudScalePercent, 80, 130);
+        OpacitySlider.Value         = Math.Clamp(_service.Config.HudOpacityPercent, 55, 96);
+        _loading = false;
 
-        WallpaperItem? active = _service.Config.Wallpapers.FirstOrDefault(
-            w => string.Equals(w.Id, _service.Config.DefaultWallpaperId, StringComparison.OrdinalIgnoreCase))
-            ?? _service.Config.Wallpapers.FirstOrDefault();
-
+        WallpaperItem? active = _service.Config.Wallpapers.FirstOrDefault(w => w.Id == _service.Config.DefaultWallpaperId)
+                                ?? _service.Config.Wallpapers.FirstOrDefault();
         if (active is not null)
-            PreviewBackdropImg.Source = await ThumbnailService.LoadZeroLockThumbnailAsync(active, 340);
+            PreviewBackdropImg.Source = await ThumbnailService.LoadZeroLockThumbnailAsync(active, 380);
 
         RefreshLivePreview();
     }
 
-    private void OnPreviewStillClick(object sender, RoutedEventArgs e)
+    private void OnPreviewMonitorPointerDown(object sender, MouseButtonEventArgs e)
     {
-        _previewingFocusHub = false;
+        _isDraggingAnchor = true;
+        StillPreviewSurface.CaptureMouse();
+        SnapAnchorFromPoint(e.GetPosition(StillPreviewSurface));
+    }
+
+    private void OnPreviewMonitorPointerMove(object sender, MouseEventArgs e)
+    {
+        if (_isDraggingAnchor && e.LeftButton == MouseButtonState.Pressed)
+            SnapAnchorFromPoint(e.GetPosition(StillPreviewSurface));
+    }
+
+    private void OnPreviewMonitorPointerUp(object sender, MouseButtonEventArgs e)
+    {
+        if (!_isDraggingAnchor) return;
+        _isDraggingAnchor = false;
+        StillPreviewSurface.ReleaseMouseCapture();
+        _service.SaveSettingsAndNotify();
+    }
+
+    private void SnapAnchorFromPoint(Point pt)
+    {
+        double nx = pt.X / Math.Max(1.0, StillPreviewSurface.ActualWidth);
+        double ny = pt.Y / Math.Max(1.0, StillPreviewSurface.ActualHeight);
+
+        bool top = ny < 0.48;
+        DesktopHudAnchor chosen = nx switch
+        {
+            < 0.34 => top ? DesktopHudAnchor.TopLeft : DesktopHudAnchor.BottomLeft,
+            > 0.66 => top ? DesktopHudAnchor.TopRight : DesktopHudAnchor.BottomRight,
+            _      => top ? DesktopHudAnchor.TopCenter : DesktopHudAnchor.BottomCenter
+        };
+
+        if (_service.Config.HudAnchor != chosen)
+        {
+            _service.Config.HudAnchor = chosen;
+            RefreshLivePreview();
+            if (!_isDraggingAnchor) _service.SaveSettingsAndNotify();
+        }
+    }
+
+    private void OnFormat24Click(object sender, RoutedEventArgs e) { _service.Config.Use12HourClock = false; _service.SaveSettingsAndNotify(); RefreshLivePreview(); }
+    private void OnFormat12Click(object sender, RoutedEventArgs e) { _service.Config.Use12HourClock = true;  _service.SaveSettingsAndNotify(); RefreshLivePreview(); }
+    private void OnPreviewStillClick(object sender, RoutedEventArgs e) { _previewingFocusHub = false; RefreshLivePreview(); }
+    private void OnPreviewFocusClick(object sender, RoutedEventArgs e) { _previewingFocusHub = true;  RefreshLivePreview(); }
+
+    private void OnLaunchFocusNowClick(object sender, RoutedEventArgs e)
+    {
+        _service.ReloadFromDisk();
+        _service.Config.ForceFocusSessionUntilUtcTicks = DateTime.UtcNow.AddMinutes(25).Ticks;
+        _service.SaveSettingsAndNotify();
+    }
+
+    private void OnAppearanceSliderChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (_loading || !IsLoaded || ScaleSlider is null || OpacitySlider is null) return;
+        _service.Config.HudScalePercent   = (int)Math.Round(ScaleSlider.Value);
+        _service.Config.HudOpacityPercent = (int)Math.Round(OpacitySlider.Value);
         RefreshLivePreview();
     }
 
-    private void OnPreviewFocusClick(object sender, RoutedEventArgs e)
+    private void OnAppearanceDragCompleted(object sender, DragCompletedEventArgs e)
     {
-        _previewingFocusHub = true;
-        RefreshLivePreview();
+        if (_loading || !IsLoaded) return;
+        _service.SaveSettingsAndNotify();
     }
 
     private void OnIdleMinutesClick(object sender, RoutedEventArgs e)
@@ -61,70 +124,78 @@ public partial class OverlaysPage : UserControl
 
     private void OnSettingToggled(object sender, RoutedEventArgs e)
     {
+        if (_loading || !IsLoaded) return;
         _service.Config.ShowBatteryClockOverlay = ClockSwitch.IsChecked == true;
         _service.Config.ShowBatteryPillOverlay  = BatteryPillSwitch.IsChecked == true;
         _service.Config.ShowNowPlayingOverlay   = NowPlayingSwitch.IsChecked == true;
         _service.Config.EnableOledOrbitShift    = OledOrbitSwitch.IsChecked == true;
         _service.Config.EnableStandbyFocusHub   = FocusHubSwitch.IsChecked == true;
         _service.SaveSettingsAndNotify();
-
-        if (ReferenceEquals(sender, FocusHubSwitch) && FocusHubSwitch.IsChecked == true)
-            _previewingFocusHub = true;
-        else if (!ReferenceEquals(sender, FocusHubSwitch))
-            _previewingFocusHub = false;
-
         RefreshLivePreview();
     }
 
     private void RefreshLivePreview()
     {
+        if (!IsLoaded) return;
         Brush jade    = (Brush)FindResource("PhosphorJadeBrush");
+        Brush cobalt  = (Brush)FindResource("CobaltPulseBrush");
         Brush vermil  = (Brush)FindResource("SignalVermilionBrush");
         Brush restCap = (Brush)FindResource("KeycapRestBrush");
         DateTime now  = DateTime.Now;
 
-        PreviewStillBtn.Background = !_previewingFocusHub ? jade : restCap;
-        PreviewFocusBtn.Background = _previewingFocusHub ? vermil : restCap;
-        StillPreviewLayer.Visibility = !_previewingFocusHub ? Visibility.Visible : Visibility.Collapsed;
-        FocusPreviewLayer.Visibility = _previewingFocusHub ? Visibility.Visible : Visibility.Collapsed;
+        PreviewStillBtn.Background     = !_previewingFocusHub ? jade : restCap;
+        PreviewFocusBtn.Background     = _previewingFocusHub ? vermil : restCap;
+        StillPreviewSurface.Visibility = !_previewingFocusHub ? Visibility.Visible : Visibility.Collapsed;
+        FocusPreviewLayer.Visibility   = _previewingFocusHub ? Visibility.Visible : Visibility.Collapsed;
 
-        // Update Living Still Badge Preview
+        Fmt24Btn.Background = !_service.Config.Use12HourClock ? cobalt : restCap;
+        Fmt12Btn.Background = _service.Config.Use12HourClock ? cobalt : restCap;
+
+        ScaleValueText.Text   = $"{_service.Config.HudScalePercent}%";
+        OpacityValueText.Text = $"{_service.Config.HudOpacityPercent}%";
+
+        double previewScale = _service.Config.HudScalePercent / 100.0;
+        SimBadgeScale.ScaleX = previewScale;
+        SimBadgeScale.ScaleY = previewScale;
+
+        byte alpha = (byte)Math.Clamp((int)Math.Round(255.0 * _service.Config.HudOpacityPercent / 100.0), 120, 248);
+        SimFieldBadge.Background = new SolidColorBrush(Color.FromArgb(alpha, 11, 14, 19));
+
+        (SimFieldBadge.HorizontalAlignment, SimFieldBadge.VerticalAlignment, string anchorName) = _service.Config.HudAnchor switch
+        {
+            DesktopHudAnchor.BottomCenter => (HorizontalAlignment.Center, VerticalAlignment.Bottom, "Bottom Center"),
+            DesktopHudAnchor.BottomRight  => (HorizontalAlignment.Right,  VerticalAlignment.Bottom, "Bottom Right"),
+            DesktopHudAnchor.TopLeft      => (HorizontalAlignment.Left,   VerticalAlignment.Top,    "Top Left"),
+            DesktopHudAnchor.TopCenter    => (HorizontalAlignment.Center, VerticalAlignment.Top,    "Top Center"),
+            DesktopHudAnchor.TopRight     => (HorizontalAlignment.Right,  VerticalAlignment.Top,    "Top Right"),
+            _                             => (HorizontalAlignment.Left,   VerticalAlignment.Bottom, "Bottom Left")
+        };
+        AnchorReadoutText.Text = $"Clock Position: {anchorName}";
+
         bool showClock = ClockSwitch.IsChecked == true;
         bool showBat   = BatteryPillSwitch.IsChecked == true;
         bool showMedia = NowPlayingSwitch.IsChecked == true;
-        bool orbit     = OledOrbitSwitch.IsChecked == true;
 
         SimFieldBadge.Visibility = (showClock || showBat || showMedia) ? Visibility.Visible : Visibility.Collapsed;
-        SimFieldBadge.Margin = orbit ? new Thickness(20, 0, 0, 17) : new Thickness(15, 0, 0, 13);
-        SimClockText.Text = now.ToString("HH:mm");
-        SimClockText.Visibility = showClock ? Visibility.Visible : Visibility.Collapsed;
+        string timeFmt = _service.Config.Use12HourClock
+            ? now.ToString("h:mm tt", CultureInfo.InvariantCulture)
+            : now.ToString("HH:mm", CultureInfo.InvariantCulture);
 
-        string datePart = showClock ? $"{now:ddd, MMM d}".ToUpperInvariant() : string.Empty;
-        string batPart  = showBat ? "BAT 86% ECO" : string.Empty;
-        string combined = (showClock && showBat) ? $"{datePart}  \u2022  {batPart}" : (showClock ? datePart : batPart);
-        SimMetaText.Text = combined;
-        SimMetaText.Visibility = string.IsNullOrEmpty(combined) ? Visibility.Collapsed : Visibility.Visible;
+        SimClockText.Text = timeFmt;
+        SimClockText.Visibility = showClock ? Visibility.Visible : Visibility.Collapsed;
+        SimFocusTimeText.Text = _service.Config.Use12HourClock
+            ? now.ToString("h:mm", CultureInfo.InvariantCulture)
+            : now.ToString("HH:mm", CultureInfo.InvariantCulture);
+
+        string datePart = showClock ? now.ToString("ddd, MMM d", CultureInfo.InvariantCulture).ToUpperInvariant() : string.Empty;
+        string batPart  = showBat ? "BAT 86%" : string.Empty;
+        string meta     = (showClock && showBat) ? $"{datePart}  \u2022  {batPart}" : (showClock ? datePart : batPart);
+        SimMetaText.Text = meta;
+        SimMetaText.Visibility  = string.IsNullOrEmpty(meta) ? Visibility.Collapsed : Visibility.Visible;
         SimMediaText.Visibility = showMedia ? Visibility.Visible : Visibility.Collapsed;
 
-        // Update Focus Chronometer Preview & Threshold Keycaps
-        SimFocusTimeText.Text = now.ToString("HH:mm");
         int curIdle = _service.Config.FocusHubIdleMinutes;
         foreach (Button ib in new[] { Idle5Btn, Idle10Btn, Idle15Btn })
             ib.Background = (int.TryParse(ib.Tag?.ToString(), out int m) && m == curIdle) ? vermil : restCap;
-
-        if (_previewingFocusHub)
-        {
-            PreviewTitleText.Text = "STANDBY FOCUS CHRONOMETER";
-            PreviewTitleText.Foreground = vermil;
-            PreviewDescText.Text = $"After {curIdle} minutes of desktop idle, AuraDesk projects an OLED-safe chronometer dial. Moving the mouse or pressing any key wakes your workspace in < 6 ms without stealing window focus.";
-            PreviewSlaBadge.Text = "WAKE LATENCY: 5.3 MS  \u2022  FOCUS THEFT: ZERO";
-        }
-        else
-        {
-            PreviewTitleText.Text = "ZERO-GPU 'LIVING STILL' MODE";
-            PreviewTitleText.Foreground = jade;
-            PreviewDescText.Text = "When unplugged or in Battery Saver, AuraDesk reaps all browser processes (0 MB Edge RAM) and paints this crisp field badge on demand—waking only once per minute.";
-            PreviewSlaBadge.Text = "MEASURED OVERHEAD: 0.0% GPU  \u2022  1 TICK / MIN";
-        }
     }
 }

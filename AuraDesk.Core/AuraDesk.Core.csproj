@@ -7,6 +7,7 @@
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\Assets\AuraDesk.ico</ApplicationIcon>
     <PublishReadyToRun>true</PublishReadyToRun>
     <PublishTrimmed Condition="'$(SelfContained)' == 'true'">true</PublishTrimmed>
     <TrimMode Condition="'$(SelfContained)' == 'true'">partial</TrimMode>

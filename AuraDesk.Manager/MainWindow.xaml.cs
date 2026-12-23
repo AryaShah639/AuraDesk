@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO;
+using System.IO.Compression;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -11,26 +12,31 @@ using AuraDesk.Manager.Views;
 using AuraDesk.Shared.Ipc;
 using AuraDesk.Shared.Models;
 using FluentWindow = Wpf.Ui.Controls.FluentWindow;
+using ShapePath = System.Windows.Shapes.Path;
 
 namespace AuraDesk.Manager;
 
 public partial class MainWindow : FluentWindow
 {
-    private static readonly HashSet<string> SupportedExtensions = new(StringComparer.OrdinalIgnoreCase)
+    private static readonly HashSet<string> DirectMediaExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
-        ".mp4", ".webm", ".mkv", ".mov", ".gif", ".jpg", ".jpeg", ".png", ".webp", ".bmp", ".html", ".htm"
+        ".mp4", ".webm", ".mkv", ".mov", ".gif", ".jpg", ".jpeg", ".png", ".webp", ".bmp"
     };
 
     private readonly LibraryManagerService _libraryService = new();
     private readonly TelemetryMmfStore _telemetryStore = new();
     private readonly PropertySchemaRenderer _inspectorRenderer;
     private readonly DispatcherTimer _telemetryTimer;
+    private readonly DispatcherTimer _toastTimer;
 
     private LibraryPage _libraryPage;
-    private readonly OptimizeImportPage _optimizerPage;
     private readonly OverlaysPage _overlaysPage;
     private readonly PowerRulesPage _powerPage;
+
     private int _activeBayIndex;
+    private bool _inspectorOpen;
+    private Action? _pendingToastUndo;
+    private Func<Task>? _pendingToastCommit;
 
     public LibraryManagerService Service => _libraryService;
 
@@ -41,26 +47,98 @@ public partial class MainWindow : FluentWindow
 
         _inspectorRenderer = new PropertySchemaRenderer(() => _libraryService.SaveSettingsAndNotify());
         _libraryPage = new LibraryPage(_libraryService, OnWallpaperSelectedForInspector);
-        _optimizerPage = new OptimizeImportPage(_libraryService, () => _libraryPage.RefreshGalleryAsync());
         _overlaysPage = new OverlaysPage(_libraryService);
         _powerPage = new PowerRulesPage(_libraryService);
 
         PageHost.Content = _libraryPage;
         ApplyNavVisualState(0);
 
+        _toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(6) };
+        _toastTimer.Tick += async (_, _) => await CommitAndHideToastAsync();
+
         _telemetryTimer = new DispatcherTimer(DispatcherPriority.Background)
         {
             Interval = TimeSpan.FromMilliseconds(500)
         };
-        _telemetryTimer.Tick += (_, _) => RefreshInstrumentDeck();
+        _telemetryTimer.Tick += (_, _) => RefreshShellStatus();
         _telemetryTimer.Start();
-        RefreshInstrumentDeck();
+        RefreshShellStatus();
 
         Closed += OnWindowClosed;
     }
 
-    private void OnWallpaperSelectedForInspector(WallpaperItem? item) =>
+    public async void ShowToast(string message, string? actionLabel = null, Action? onAction = null, Func<Task>? onExpireCommit = null, bool isWarning = false)
+    {
+        await CommitAndHideToastAsync();
+
+        _pendingToastUndo = onAction;
+        _pendingToastCommit = onExpireCommit;
+
+        ToastDot.Fill = (Brush)FindResource(isWarning ? "OchreAmberBrush" : "PhosphorJadeBrush");
+        ToastMessageText.Text = message;
+
+        if (!string.IsNullOrWhiteSpace(actionLabel) && onAction is not null)
+        {
+            ToastActionBtn.Content = actionLabel;
+            ToastActionBtn.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            ToastActionBtn.Visibility = Visibility.Collapsed;
+        }
+
+        ToastBanner.Visibility = Visibility.Visible;
+        _toastTimer.Stop();
+        _toastTimer.Start();
+    }
+
+    private async void OnToastActionClick(object sender, RoutedEventArgs e)
+    {
+        _toastTimer.Stop();
+        Action? undo = _pendingToastUndo;
+        _pendingToastUndo = null;
+        _pendingToastCommit = null;
+        ToastBanner.Visibility = Visibility.Collapsed;
+        undo?.Invoke();
+        await _libraryPage.RefreshGalleryAsync();
+    }
+
+    private async Task CommitAndHideToastAsync()
+    {
+        _toastTimer.Stop();
+        ToastBanner.Visibility = Visibility.Collapsed;
+        _pendingToastUndo = null;
+        Func<Task>? commit = _pendingToastCommit;
+        _pendingToastCommit = null;
+        if (commit is not null)
+        {
+            try { await commit(); } catch { }
+        }
+    }
+
+    private void OnWallpaperSelectedForInspector(WallpaperItem? item)
+    {
         _inspectorRenderer.PopulateInspectorControls(InspectorStack, item);
+        if (item is not null && item.Properties.Count > 0 && _activeBayIndex == 0 && !_inspectorOpen)
+            SetInspectorDrawerOpen(true);
+    }
+
+    private void SetInspectorDrawerOpen(bool open)
+    {
+        _inspectorOpen = open;
+        bool visible = open && _activeBayIndex == 0;
+        InspectorColumn.Width = visible ? new GridLength(292) : new GridLength(0);
+        InspectorBayBorder.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        ToggleInspectorBtn.Background = (Brush)FindResource(visible ? "CobaltPulseBrush" : "KeycapRestBrush");
+    }
+
+    private void OnToggleInspectorClick(object sender, RoutedEventArgs e)
+    {
+        if (_activeBayIndex != 0) SwitchToBay(0);
+        SetInspectorDrawerOpen(!_inspectorOpen);
+    }
+
+    private void OnCloseInspectorClick(object sender, RoutedEventArgs e) => SetInspectorDrawerOpen(false);
 
     private static void EnsureCoreDaemonRunning()
     {
@@ -83,7 +161,7 @@ public partial class MainWindow : FluentWindow
             _ = Process.Start(new ProcessStartInfo(corePath) { UseShellExecute = false });
     }
 
-    private void RefreshInstrumentDeck()
+    private void RefreshShellStatus()
     {
         Brush jade   = (Brush)FindResource("PhosphorJadeBrush");
         Brush cobalt = (Brush)FindResource("CobaltPulseBrush");
@@ -97,33 +175,66 @@ public partial class MainWindow : FluentWindow
             if (paused)
             {
                 StatusLedPip.Fill = amber;
-                DeckStateText.Text = "ENGINE PAUSED";
-                DeckSubText.Text = "OS WALLPAPER ACTIVE";
+                DeckStateText.Text = "Paused \u2014 Showing Windows Wallpaper";
+                BatteryNoticeBar.Visibility = Visibility.Collapsed;
             }
             else
             {
-                (StatusLedPip.Fill, DeckStateText.Text, DeckSubText.Text) = snap.State switch
+                (StatusLedPip.Fill, DeckStateText.Text) = snap.State switch
                 {
-                    OperatingState.AcLive => (cobalt, "AC LIVE  \u2022  HARDWARE", "iGPU ACCELERATED"),
-                    OperatingState.BatteryLivingStill => (jade, "LIVING STILL  \u2022  0% GPU", snap.IsOnBattery != 0 ? "BATTERY ECO" : "ECO LOCKED"),
-                    OperatingState.AcOccludedSoftFreeze or OperatingState.AcOccludedDeepSuspend => (jade, "OCCLUDED  \u2022  0% GPU", "DESKTOP COVERED"),
-                    OperatingState.FocusHubActive => (amber, "FOCUS HUB  \u2022  OLED", "CHRONOMETER ACTIVE"),
-                    OperatingState.SafeMode => (amber, "SAFE MODE", "GUARD TRIPPED"),
-                    _ => (jade, "STANDBY", "ZERO WAKE")
+                    OperatingState.AcLive => (cobalt, snap.IsOnBattery != 0 ? "Playing Live on Battery" : "Live Motion Active"),
+                    OperatingState.BatteryLivingStill => (jade, snap.IsOnBattery != 0 ? "Battery Saver \u2014 Static Clock" : "Static Clock Mode"),
+                    OperatingState.AcOccludedSoftFreeze or OperatingState.AcOccludedDeepSuspend => (jade, "Paused Behind Open Windows"),
+                    OperatingState.FocusHubActive => (amber, "25m Focus Timer Active"),
+                    OperatingState.SafeMode => (amber, "Safe Mode \u2014 Click Tray to Resume"),
+                    _ => (jade, "Ready")
                 };
+
+                bool showBatteryChoiceBar = snap.IsOnBattery != 0
+                                            && snap.State == OperatingState.BatteryLivingStill
+                                            && _libraryService.Config.PowerMode == PowerOverrideMode.Automatic;
+                BatteryNoticeBar.Visibility = showBatteryChoiceBar ? Visibility.Visible : Visibility.Collapsed;
             }
 
-            TeleRamText.Text  = $"{coreMb:F2} MB / 25.0 MB";
-            TeleWebText.Text  = snap.WebWorkerProcessId > 0 ? $"ACTIVE (PID {snap.WebWorkerProcessId})" : "TERMINATED (0 MB)";
-            TeleOcclText.Text = $"{snap.MaxOcclusionTileCount} / 64 TILES";
-            TeleGpuText.Text  = snap.IsDgpuMuxOnly != 0 ? "dGPU MUX ONLY" : "iGPU ECO PINNED";
+            TeleRamText.Text  = $"{coreMb:F1} MB (Target < 25 MB)";
+            TeleWebText.Text  = snap.WebWorkerProcessId > 0 ? $"Running (PID {snap.WebWorkerProcessId})" : "Off (0 MB RAM)";
+            TeleOcclText.Text = snap.MaxOcclusionTileCount >= 61 ? "Covered (0% GPU)" : $"Visible ({snap.MaxOcclusionTileCount}/64)";
+            TeleGpuText.Text  = snap.IsDgpuMuxOnly != 0 ? "Discrete GPU Only" : "Integrated Eco GPU";
         }
         else
         {
             StatusLedPip.Fill = amber;
-            DeckStateText.Text = "DAEMON OFFLINE";
-            DeckSubText.Text = "RECONNECTING";
+            DeckStateText.Text = "Starting Background Service...";
+            BatteryNoticeBar.Visibility = Visibility.Collapsed;
         }
+    }
+
+    private void OnPreviewLive20sClick(object sender, RoutedEventArgs e)
+    {
+        _libraryService.ReloadFromDisk();
+        _libraryService.Config.PreviewLiveUntilUtcTicks = DateTime.UtcNow.AddSeconds(20).Ticks;
+        _libraryService.SaveSettingsAndNotify();
+        ShowToast("Previewing live motion on your desktop for 20 seconds...");
+    }
+
+    private void OnAllowOnBatteryClick(object sender, RoutedEventArgs e)
+    {
+        _libraryService.ReloadFromDisk();
+        _libraryService.Config.BatteryPolicy = BatteryMotionPolicy.PlayUntilBatterySaver;
+        _libraryService.SaveSettingsAndNotify();
+        ShowToast("Live wallpapers enabled on battery (auto-pauses in Battery Saver).", "Undo", () =>
+        {
+            _libraryService.ReloadFromDisk();
+            _libraryService.Config.BatteryPolicy = BatteryMotionPolicy.EcoStillOnBattery;
+            _libraryService.SaveSettingsAndNotify();
+        });
+    }
+
+    private void OnStartFocusNowClick(object sender, RoutedEventArgs e)
+    {
+        _libraryService.ReloadFromDisk();
+        _libraryService.Config.ForceFocusSessionUntilUtcTicks = DateTime.UtcNow.AddMinutes(25).Ticks;
+        _libraryService.SaveSettingsAndNotify();
     }
 
     private void OnToggleTelemetryDrawerClick(object sender, RoutedEventArgs e)
@@ -135,10 +246,8 @@ public partial class MainWindow : FluentWindow
 
     private void OnNavBayClick(object sender, RoutedEventArgs e)
     {
-        if (sender is not Button btn || !int.TryParse(btn.Tag?.ToString(), out int bayIndex))
-            return;
-
-        SwitchToBay(bayIndex);
+        if (sender is Button btn && int.TryParse(btn.Tag?.ToString(), out int bayIndex))
+            SwitchToBay(bayIndex);
     }
 
     public void SwitchToBay(int bayIndex)
@@ -146,18 +255,18 @@ public partial class MainWindow : FluentWindow
         _activeBayIndex = bayIndex;
         ApplyNavVisualState(bayIndex);
 
-        (ActiveBayTag.Text, PageHost.Content, InspectorColumn.Width) = bayIndex switch
+        PageHost.Content = bayIndex switch
         {
-            1 => ("02 // LOOP & POWER LAB", (object)_optimizerPage, new GridLength(0)),
-            2 => ("03 // AMBIENT OVERLAYS", _overlaysPage, new GridLength(0)),
-            3 => ("04 // POWER & DISPLAYS", _powerPage, new GridLength(0)),
-            _ => ("01 // WALLPAPER DECK", _libraryPage, new GridLength(278))
+            1 => _overlaysPage,
+            2 => _powerPage,
+            _ => _libraryPage
         };
 
-        InspectorBayBorder.Visibility = bayIndex == 0 ? Visibility.Visible : Visibility.Collapsed;
+        ToggleInspectorBtn.Visibility = bayIndex == 0 ? Visibility.Visible : Visibility.Collapsed;
+        SetInspectorDrawerOpen(_inspectorOpen && bayIndex == 0);
 
-        DoubleAnimation fade = new(0.35, 1.0, TimeSpan.FromMilliseconds(140));
-        DoubleAnimation slide = new(7.0, 0.0, TimeSpan.FromMilliseconds(140))
+        DoubleAnimation fade = new(0.4, 1.0, TimeSpan.FromMilliseconds(130));
+        DoubleAnimation slide = new(6.0, 0.0, TimeSpan.FromMilliseconds(130))
         {
             EasingFunction = new QuinticEase { EasingMode = EasingMode.EaseOut }
         };
@@ -167,7 +276,7 @@ public partial class MainWindow : FluentWindow
 
     private void ApplyNavVisualState(int selectedIndex)
     {
-        Button[] buttons = [NavBtn0, NavBtn1, NavBtn2, NavBtn3];
+        Button[] buttons = [NavBtn0, NavBtn1, NavBtn2];
         Brush surface    = (Brush)FindResource("ModuleSurfaceBrush");
         Brush catchlight = (Brush)FindResource("ModuleTopCatchlightBrush");
         Brush vermilion  = (Brush)FindResource("SignalVermilionBrush");
@@ -180,36 +289,50 @@ public partial class MainWindow : FluentWindow
             b.ApplyTemplate();
             if (b.Template.FindName("NavCard", b) is Border card &&
                 b.Template.FindName("ActiveBar", b) is Border bar &&
-                card.Child is Grid g && g.Children.OfType<StackPanel>().FirstOrDefault() is StackPanel sp &&
-                sp.Children.OfType<TextBlock>().LastOrDefault() is TextBlock title)
+                b.Template.FindName("NavIcon", b) is ShapePath icon &&
+                b.Template.FindName("NavLabel", b) is TextBlock label)
             {
                 bool active = (i == selectedIndex);
-                card.Background = active ? surface : Brushes.Transparent;
+                card.Background  = active ? surface : Brushes.Transparent;
                 card.BorderBrush = active ? catchlight : Brushes.Transparent;
-                bar.Background = active ? vermilion : Brushes.Transparent;
-                title.Foreground = active ? inkPrimary : inkSec;
-                title.FontWeight = active ? FontWeights.SemiBold : FontWeights.Medium;
+                bar.Background   = active ? vermilion : Brushes.Transparent;
+                icon.Stroke      = active ? vermilion : inkSec;
+                label.Foreground = active ? inkPrimary : inkSec;
+                label.FontWeight = active ? FontWeights.SemiBold : FontWeights.Medium;
             }
         }
     }
 
-    private async void OnQuickImportClick(object sender, RoutedEventArgs e)
+    public async void PromptUnifiedImportDialog()
     {
         OpenFileDialog dlg = new()
         {
-            Title = "Import Wallpaper Cartridge",
-            Filter = "Supported Media|*.mp4;*.webm;*.mkv;*.mov;*.gif;*.jpg;*.jpeg;*.png;*.webp;*.bmp|All Files|*.*"
+            Title = "Add Wallpaper (Video, Image, or .ZIP Pack)",
+            Multiselect = true,
+            Filter = "All Supported Wallpapers|*.mp4;*.webm;*.mkv;*.mov;*.gif;*.jpg;*.jpeg;*.png;*.webp;*.bmp;*.zip;*.html|Videos (*.mp4;*.webm;*.mov;*.mkv)|*.mp4;*.webm;*.mov;*.mkv|Images & GIFs (*.jpg;*.png;*.webp;*.gif)|*.jpg;*.jpeg;*.png;*.webp;*.gif;*.bmp|Wallpaper Packs (*.zip)|*.zip"
         };
 
         if (dlg.ShowDialog(this) == true)
-            await ImportAndActivatePathsAsync([dlg.FileName]);
+            await ImportUniversalPathsAsync(dlg.FileNames);
     }
+
+    private void OnQuickImportClick(object sender, RoutedEventArgs e) => PromptUnifiedImportDialog();
 
     private void OnRestoreWallpaperClick(object sender, RoutedEventArgs e)
     {
+        _libraryService.ReloadFromDisk();
+        PowerOverrideMode prev = _libraryService.Config.PowerMode;
         _libraryService.Config.PowerMode = PowerOverrideMode.ForcePaused;
         _libraryService.SaveSettingsAndNotify();
-        RefreshInstrumentDeck();
+        RefreshShellStatus();
+
+        ShowToast("Paused AuraDesk and restored your Windows wallpaper.", "Resume", () =>
+        {
+            _libraryService.ReloadFromDisk();
+            _libraryService.Config.PowerMode = prev == PowerOverrideMode.ForcePaused ? PowerOverrideMode.Automatic : prev;
+            _libraryService.SaveSettingsAndNotify();
+            RefreshShellStatus();
+        });
     }
 
     private void OnWindowPreviewDragOver(object sender, DragEventArgs e)
@@ -229,35 +352,116 @@ public partial class MainWindow : FluentWindow
     {
         DropZoneOverlay.Visibility = Visibility.Collapsed;
         if (e.Data.GetData(DataFormats.FileDrop) is string[] dropped && dropped.Length > 0)
-            await ImportAndActivatePathsAsync(dropped);
+            await ImportUniversalPathsAsync(dropped);
     }
 
-    private async Task ImportAndActivatePathsAsync(IEnumerable<string> paths)
+    public async Task ImportUniversalPathsAsync(IEnumerable<string> paths)
     {
+        _libraryService.ReloadFromDisk();
         if (_libraryService.Config.PowerMode == PowerOverrideMode.ForcePaused)
             _libraryService.Config.PowerMode = PowerOverrideMode.Automatic;
 
         WallpaperItem? lastImported = null;
+        int unsupportedCount = 0;
+
         foreach (string p in paths)
         {
             if (Directory.Exists(p))
-                lastImported = await _libraryService.ImportPackageDirectoryAsync(p) ?? lastImported;
-            else if (File.Exists(p) && SupportedExtensions.Contains(Path.GetExtension(p)))
-                lastImported = await _libraryService.ImportMediaFileAsync(p);
+            {
+                WallpaperItem? pkg = await _libraryService.ImportPackageDirectoryAsync(p);
+                if (pkg is not null) lastImported = pkg;
+                else unsupportedCount++;
+            }
+            else if (File.Exists(p))
+            {
+                string ext = Path.GetExtension(p);
+                if (string.Equals(ext, ".zip", StringComparison.OrdinalIgnoreCase))
+                {
+                    WallpaperItem? zipped = await ImportZipArchiveAsync(p);
+                    if (zipped is not null) lastImported = zipped;
+                    else unsupportedCount++;
+                }
+                else if (string.Equals(ext, ".html", StringComparison.OrdinalIgnoreCase) || string.Equals(ext, ".htm", StringComparison.OrdinalIgnoreCase))
+                {
+                    string? parentDir = Path.GetDirectoryName(p);
+                    if (parentDir is not null)
+                        lastImported = await _libraryService.ImportPackageDirectoryAsync(parentDir) ?? lastImported;
+                }
+                else if (DirectMediaExtensions.Contains(ext))
+                {
+                    lastImported = await _libraryService.ImportMediaFileAsync(p);
+                }
+                else
+                {
+                    unsupportedCount++;
+                }
+            }
         }
 
         if (lastImported is not null)
         {
             _ = await _libraryService.ActivateWallpaperAsync(lastImported.Id);
-            _libraryPage = new LibraryPage(_libraryService, OnWallpaperSelectedForInspector);
+            await _libraryPage.RefreshGalleryAsync();
             SwitchToBay(0);
             OnWallpaperSelectedForInspector(lastImported);
+            ShowToast($"Applied '{lastImported.Title}' to your desktop.");
+        }
+        else if (unsupportedCount > 0)
+        {
+            ShowToast("Unsupported file format — try MP4, WebM, GIF, PNG, JPG, or a .ZIP wallpaper pack.", isWarning: true);
+        }
+    }
+
+    private async Task<WallpaperItem?> ImportZipArchiveAsync(string zipPath)
+    {
+        string extractDir = Path.Combine(Path.GetTempPath(), $"auradesk_zip_{Guid.NewGuid():N}");
+        Directory.CreateDirectory(extractDir);
+        try
+        {
+            ZipFile.ExtractToDirectory(zipPath, extractDir);
+
+            // Check root or single nested subfolder for scene package
+            WallpaperItem? pkg = await _libraryService.ImportPackageDirectoryAsync(extractDir);
+            if (pkg is not null)
+            {
+                if (pkg.Title == "Untitled Wallpaper") pkg.Title = Path.GetFileNameWithoutExtension(zipPath);
+                _libraryService.SaveSettingsAndNotify();
+                return pkg;
+            }
+
+            string[] subDirs = Directory.GetDirectories(extractDir);
+            if (subDirs.Length == 1)
+            {
+                pkg = await _libraryService.ImportPackageDirectoryAsync(subDirs.First());
+                if (pkg is not null) return pkg;
+            }
+
+            // Otherwise import first valid video/image inside the archive
+            string? media = Directory.EnumerateFiles(extractDir, "*.*", SearchOption.AllDirectories)
+                .FirstOrDefault(f => DirectMediaExtensions.Contains(Path.GetExtension(f)));
+            if (media is not null)
+            {
+                WallpaperItem item = await _libraryService.ImportMediaFileAsync(media);
+                item.Title = Path.GetFileNameWithoutExtension(zipPath);
+                _libraryService.SaveSettingsAndNotify();
+                return item;
+            }
+            return null;
+        }
+        catch
+        {
+            return null;
+        }
+        finally
+        {
+            try { Directory.Delete(extractDir, recursive: true); } catch { }
         }
     }
 
     private async void OnWindowClosed(object? sender, EventArgs e)
     {
         _telemetryTimer.Stop();
+        await CommitAndHideToastAsync();
         await _inspectorRenderer.DisposeAsync();
         _telemetryStore.Dispose();
         _libraryService.Dispose();

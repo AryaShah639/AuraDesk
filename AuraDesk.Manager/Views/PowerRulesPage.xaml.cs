@@ -1,7 +1,9 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Shapes;
+using Microsoft.Win32;
 using AuraDesk.Manager.Services;
 using AuraDesk.Shared.Models;
 
@@ -9,6 +11,9 @@ namespace AuraDesk.Manager.Views;
 
 public partial class PowerRulesPage : UserControl
 {
+    private const string RunRegPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
+    private const string RunValueName = "AuraDesk";
+
     private readonly LibraryManagerService _service;
 
     public PowerRulesPage(LibraryManagerService service)
@@ -18,29 +23,56 @@ public partial class PowerRulesPage : UserControl
         Loaded += (_, _) =>
         {
             _service.ReloadFromDisk();
-            RefreshGovernanceVisuals();
+            AutoOptimizeSwitch.IsChecked = _service.Config.AutoOptimizeImportedVideos;
+            StartupSwitch.IsChecked = IsWindowsStartupEnabled();
+            RefreshPreferenceVisuals();
         };
     }
 
-    private void OnModeAutoClick(object sender, MouseButtonEventArgs e) => SetPowerMode(PowerOverrideMode.Automatic);
-    private void OnModeEcoClick(object sender, MouseButtonEventArgs e) => SetPowerMode(PowerOverrideMode.ForceBatteryStill);
-    private void OnModePauseClick(object sender, MouseButtonEventArgs e) => SetPowerMode(PowerOverrideMode.ForcePaused);
-
-    private void SetPowerMode(PowerOverrideMode mode)
+    private static bool IsWindowsStartupEnabled()
     {
-        _service.Config.PowerMode = mode;
-        _service.SaveSettingsAndNotify();
-        RefreshGovernanceVisuals();
+        try
+        {
+            using RegistryKey? key = Registry.CurrentUser.OpenSubKey(RunRegPath, writable: false);
+            return key?.GetValue(RunValueName) is string s && !string.IsNullOrWhiteSpace(s);
+        }
+        catch { return false; }
     }
 
-    private void OnReapMinutesClick(object sender, RoutedEventArgs e)
+    private void OnStartupToggled(object sender, RoutedEventArgs e)
     {
-        if (sender is Button b && int.TryParse(b.Tag?.ToString(), out int mins))
+        try
         {
-            _service.Config.OcclusionKillMinutes = mins;
-            _service.SaveSettingsAndNotify();
-            RefreshGovernanceVisuals();
+            using RegistryKey? key = Registry.CurrentUser.CreateSubKey(RunRegPath, writable: true);
+            if (StartupSwitch.IsChecked == true)
+            {
+                string coreExe = System.IO.Path.Combine(AppContext.BaseDirectory, "AuraDesk.Core.exe");
+                key?.SetValue(RunValueName, $"\"{coreExe}\" --silent", RegistryValueKind.String);
+            }
+            else
+            {
+                key?.DeleteValue(RunValueName, throwOnMissingValue: false);
+            }
         }
+        catch { }
+    }
+
+    private void OnAutoOptimizeToggled(object sender, RoutedEventArgs e)
+    {
+        _service.Config.AutoOptimizeImportedVideos = AutoOptimizeSwitch.IsChecked == true;
+        _service.SaveSettingsAndNotify();
+    }
+
+    private void OnBatteryEcoClick(object sender, RoutedEventArgs e)       => SetBatteryPolicy(BatteryMotionPolicy.EcoStillOnBattery);
+    private void OnBatterySmartPlayClick(object sender, RoutedEventArgs e) => SetBatteryPolicy(BatteryMotionPolicy.PlayUntilBatterySaver);
+    private void OnBatteryAlwaysPlayClick(object sender, RoutedEventArgs e)=> SetBatteryPolicy(BatteryMotionPolicy.AlwaysPlayLive);
+
+    private void SetBatteryPolicy(BatteryMotionPolicy policy)
+    {
+        _service.Config.PowerMode = PowerOverrideMode.Automatic;
+        _service.Config.BatteryPolicy = policy;
+        _service.SaveSettingsAndNotify();
+        RefreshPreferenceVisuals();
     }
 
     private void OnDefaultFpsClick(object sender, RoutedEventArgs e)
@@ -49,57 +81,51 @@ public partial class PowerRulesPage : UserControl
         {
             _service.Config.DefaultAcFpsCap = fps;
             _service.SaveSettingsAndNotify();
-            RefreshGovernanceVisuals();
+            RefreshPreferenceVisuals();
         }
     }
 
-    private void OnLayoutBroadcastClick(object sender, RoutedEventArgs e)
+    private void OnReapMinutesClick(object sender, RoutedEventArgs e)
     {
-        _service.Config.MonitorLayout = (MultiMonitorMode)0;
-        _service.SaveSettingsAndNotify();
-        RefreshGovernanceVisuals();
+        if (sender is Button b && int.TryParse(b.Tag?.ToString(), out int mins))
+        {
+            _service.Config.OcclusionKillMinutes = mins;
+            _service.SaveSettingsAndNotify();
+            RefreshPreferenceVisuals();
+        }
     }
 
-    private void OnLayoutPerMonitorClick(object sender, RoutedEventArgs e)
+    private void RefreshPreferenceVisuals()
     {
-        _service.Config.MonitorLayout = MultiMonitorMode.PerMonitor;
-        _service.SaveSettingsAndNotify();
-        RefreshGovernanceVisuals();
-    }
-
-    private void RefreshGovernanceVisuals()
-    {
-        Brush cobalt     = (Brush)FindResource("CobaltPulseBrush");
         Brush jade       = (Brush)FindResource("PhosphorJadeBrush");
-        Brush amber      = (Brush)FindResource("OchreAmberBrush");
+        Brush cobalt     = (Brush)FindResource("CobaltPulseBrush");
         Brush vermil     = (Brush)FindResource("SignalVermilionBrush");
         Brush catchlight = (Brush)FindResource("ModuleTopCatchlightBrush");
         Brush restCap    = (Brush)FindResource("KeycapRestBrush");
-        Brush unlitLed   = new SolidColorBrush(Color.FromRgb(74, 85, 101));
+        Brush dimPip     = new SolidColorBrush(Color.FromRgb(90, 102, 120));
 
-        PowerOverrideMode pm = _service.Config.PowerMode;
-        ModeAutoCard.BorderBrush  = pm == PowerOverrideMode.Automatic ? cobalt : catchlight;
-        ModeAutoCard.BorderThickness = new Thickness(pm == PowerOverrideMode.Automatic ? 1.5 : 1.0);
-        ModeAutoLed.Fill = pm == PowerOverrideMode.Automatic ? cobalt : unlitLed;
+        BatteryMotionPolicy bp = _service.Config.BatteryPolicy;
+        StyleCardButton(BatEcoBtn,    bp == BatteryMotionPolicy.EcoStillOnBattery,     jade,   catchlight, dimPip);
+        StyleCardButton(BatSmartBtn,  bp == BatteryMotionPolicy.PlayUntilBatterySaver, cobalt, catchlight, dimPip);
+        StyleCardButton(BatAlwaysBtn, bp == BatteryMotionPolicy.AlwaysPlayLive,        vermil, catchlight, dimPip);
 
-        ModeEcoCard.BorderBrush   = pm == PowerOverrideMode.ForceBatteryStill ? jade : catchlight;
-        ModeEcoCard.BorderThickness = new Thickness(pm == PowerOverrideMode.ForceBatteryStill ? 1.5 : 1.0);
-        ModeEcoLed.Fill = pm == PowerOverrideMode.ForceBatteryStill ? jade : unlitLed;
-
-        ModePauseCard.BorderBrush = pm == PowerOverrideMode.ForcePaused ? amber : catchlight;
-        ModePauseCard.BorderThickness = new Thickness(pm == PowerOverrideMode.ForcePaused ? 1.5 : 1.0);
-        ModePauseLed.Fill = pm == PowerOverrideMode.ForcePaused ? amber : unlitLed;
+        DefFps30Btn.Background = _service.Config.DefaultAcFpsCap != 60 ? cobalt : restCap;
+        DefFps60Btn.Background = _service.Config.DefaultAcFpsCap == 60 ? cobalt : restCap;
 
         int reap = _service.Config.OcclusionKillMinutes;
         foreach (Button rb in new[] { Reap2Btn, Reap5Btn, Reap10Btn })
             rb.Background = (int.TryParse(rb.Tag?.ToString(), out int m) && m == reap) ? vermil : restCap;
+    }
 
-        int defFps = _service.Config.DefaultAcFpsCap;
-        DefFps30Btn.Background = defFps != 60 ? cobalt : restCap;
-        DefFps60Btn.Background = defFps == 60 ? cobalt : restCap;
-
-        bool perMon = _service.Config.MonitorLayout == MultiMonitorMode.PerMonitor;
-        LayoutAllBtn.Background = !perMon ? cobalt : restCap;
-        LayoutPerBtn.Background = perMon ? cobalt : restCap;
+    private static void StyleCardButton(Button btn, bool active, Brush accent, Brush idleBorder, Brush idlePip)
+    {
+        btn.ApplyTemplate();
+        if (btn.Template.FindName("Card", btn) is Border card)
+        {
+            card.BorderBrush = active ? accent : idleBorder;
+            card.BorderThickness = new Thickness(active ? 1.8 : 1.0);
+        }
+        if (btn.Template.FindName("Pip", btn) is Ellipse pip)
+            pip.Fill = active ? accent : idlePip;
     }
 }
