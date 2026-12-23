@@ -13,6 +13,7 @@
                  PreviewDragOver="OnWindowPreviewDragOver"
                  DragLeave="OnWindowDragLeave"
                  Drop="OnWindowDrop">
+
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -22,10 +23,8 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <!-- Row 0: Native Window Caption -->
         <ui:TitleBar Grid.Row="0" Title="AuraDesk"/>
 
-        <!-- Row 1: Clean Human Header Bar -->
         <Border Grid.Row="1" Background="#151A22" BorderBrush="{StaticResource HairlineDividerBrush}" BorderThickness="0,1,0,1" Padding="18,0">
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -34,7 +33,6 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- Left: Emblem & Calm Human Status Pill -->
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                     <Border Width="28" Height="28" CornerRadius="6" Background="#181E27"
                             BorderBrush="#364458" BorderThickness="1" Margin="0,0,12,0">
@@ -67,8 +65,17 @@
                     </Button>
                 </StackPanel>
 
-                <!-- Right: Intuitive Everyday Actions -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="ToggleClockBtn" Style="{StaticResource FieldSecondaryKeycapStyle}" Margin="0,0,8,0"
+                            Click="OnToggleDesktopClockClick"
+                            ToolTip="Show or hide the Smoked-Glass Desktop Clock overlay (open Clock &amp; Focus to move or resize)">
+                        <StackPanel Orientation="Horizontal">
+                            <Path x:Name="ToggleClockIcon" Data="{StaticResource IconClockFocus}" Stroke="{StaticResource PhosphorJadeBrush}" StrokeThickness="1.7"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="15" Height="15" Stretch="Uniform" Margin="0,0,7,0"/>
+                            <TextBlock x:Name="ToggleClockLabel" Text="Clock: On"/>
+                        </StackPanel>
+                    </Button>
+
                     <Button Style="{StaticResource FieldSecondaryKeycapStyle}" Margin="0,0,8,0"
                             Click="OnStartFocusNowClick" ToolTip="Launch fullscreen 25-minute OLED Focus Timer (Win+Alt+F)">
                         <StackPanel Orientation="Horizontal">
@@ -108,7 +115,6 @@
             </Grid>
         </Border>
 
-        <!-- Row 2: Contextual Unplugged Battery Choice Banner (Only shown when motion is paused on battery!) -->
         <Border x:Name="BatteryNoticeBar" Grid.Row="2" Visibility="Collapsed"
                 Background="{StaticResource PhosphorJadeWellBrush}" BorderBrush="{StaticResource PhosphorJadeBorderBrush}"
                 BorderThickness="0,0,0,1" Padding="20,9">
@@ -121,7 +127,6 @@
                         <Run Foreground="{StaticResource InkSecondaryBrush}" Text=" Your desktop is using 0% GPU right now."/>
                     </TextBlock>
                 </StackPanel>
-
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button Content="Preview Live (20s)" Style="{StaticResource FieldSecondaryKeycapStyle}"
                             Padding="11,5" Margin="0,0,8,0" Click="OnPreviewLive20sClick"/>
@@ -131,7 +136,6 @@
             </DockPanel>
         </Border>
 
-        <!-- Row 3: Optional Expandable Technical Details Strip (Hidden by default) -->
         <Border x:Name="TelemetryDrawer" Grid.Row="3" Visibility="Collapsed"
                 Background="{StaticResource WellRecessedBrush}" BorderBrush="{StaticResource HairlineDividerBrush}"
                 BorderThickness="0,0,0,1" Padding="20,9">
@@ -155,7 +159,6 @@
             </UniformGrid>
         </Border>
 
-        <!-- Row 4: Spacious 3-Destination Workspace + Collapsible Customize Drawer -->
         <Grid Grid.Row="4">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="184"/>
@@ -163,7 +166,6 @@
                 <ColumnDefinition x:Name="InspectorColumn" Width="0"/>
             </Grid.ColumnDefinitions>
 
-            <!-- Col 0: Clean 3-Item Human Navigation Rail -->
             <Border Grid.Column="0" Background="{StaticResource ChassisBaseBrush}"
                     BorderBrush="{StaticResource HairlineDividerBrush}" BorderThickness="0,0,1,0" Padding="10,14">
                 <DockPanel LastChildFill="False">
@@ -236,7 +238,6 @@
                 </DockPanel>
             </Border>
 
-            <!-- Col 1: Main Spacious Viewport + Non-Destructive Bottom Toast Bar -->
             <Grid Grid.Column="1" Background="#0E1218">
                 <ContentControl x:Name="PageHost" RenderTransformOrigin="0.5,0.5">
                     <ContentControl.RenderTransform>
@@ -244,7 +245,6 @@
                     </ContentControl.RenderTransform>
                 </ContentControl>
 
-                <!-- Floating Non-Destructive Action & Undo Toast -->
                 <Border x:Name="ToastBanner" Visibility="Collapsed"
                         HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="24,0,24,20"
                         Background="#F518202B" BorderBrush="#3A4960" BorderThickness="1" CornerRadius="8" Padding="16,10">
@@ -259,7 +259,6 @@
                 </Border>
             </Grid>
 
-            <!-- Col 2: Collapsible Wallpaper Customize Drawer (Opens only when needed!) -->
             <Border x:Name="InspectorBayBorder" Grid.Column="2" Visibility="Collapsed" Background="#141922"
                     BorderBrush="{StaticResource HairlineDividerBrush}" BorderThickness="1,0,0,0" Padding="16,14">
                 <DockPanel>
@@ -277,7 +276,6 @@
             </Border>
         </Grid>
 
-        <!-- Universal Drag-and-Drop Invite Overlay -->
         <Border x:Name="DropZoneOverlay" Grid.Row="1" Grid.RowSpan="4" Visibility="Collapsed"
                 Background="#E80B0E13" Padding="32" IsHitTestVisible="False">
             <Border CornerRadius="10" BorderBrush="{StaticResource SignalVermilionBrush}" BorderThickness="2" Background="#1F2E1814">

@@ -18,16 +18,15 @@ internal sealed class WebSurfaceWindow : IDisposable
     private static readonly ConcurrentDictionary<nint, WebSurfaceWindow> s_surfaces = new();
 
     private readonly BoundedLogWriter _log;
+    private readonly SemaphoreSlim _initLock = new(1, 1);
     private CoreWebView2Controller? _controller;
     private OcclusionTier _currentTier = OcclusionTier.Unoccluded;
     private WallpaperItem? _activeItem;
     private string? _loadedWallpaperSignature;
     private string? _lastMappedHost;
+    private string? _lastHudJson;
     private bool _allowExternalNetwork;
     private bool _navigationReady;
-    private int _navEpoch;
-    private int _fadeStartedForEpoch;
-    private int _fadeGeneration;
     private bool _disposed;
 
     public string DeviceName { get; }
@@ -46,116 +45,116 @@ internal sealed class WebSurfaceWindow : IDisposable
     {
         if (_disposed || Handle == 0) return;
 
-        _activeItem = cfg.Wallpaper;
-        nint zAfter = (nint)cfg.DefViewHwndValue;
-
-        _ = WorkerNative.SetWindowPos(
-            Handle,
-            zAfter,
-            cfg.RelX, cfg.RelY, cfg.Width, cfg.Height,
-            (zAfter != 0 ? 0u : WorkerNative.SWP_NOZORDER) | WorkerNative.SWP_NOACTIVATE | WorkerNative.SWP_NOOWNERZORDER | WorkerNative.SWP_NOSENDCHANGING);
-
-        if (_controller is null)
+        await _initLock.WaitAsync();
+        try
         {
-            _controller = await env.CreateCoreWebView2ControllerAsync(Handle);
-            _controller.DefaultBackgroundColor = Color.FromArgb(255, 11, 14, 19);
-            _controller.Bounds = new Rectangle(0, 0, cfg.Width, cfg.Height);
+            if (_disposed || Handle == 0) return;
 
-            CoreWebView2 wv = _controller.CoreWebView2;
-            await WebSandboxPolicy.InitializeControllerSandboxOnceAsync(wv);
+            _activeItem = cfg.Wallpaper;
+            nint zAfter = (nint)cfg.DefViewHwndValue; // 0 = HWND_TOP in Branch B, DefViewHwnd in Branch A
 
-            wv.NavigationStarting += (_, e) =>
-            {
-                if (!_allowExternalNetwork && !WebSandboxPolicy.IsAllowedOfflineUri(e.Uri))
-                    e.Cancel = true;
-            };
-
-            wv.WebResourceRequested += (_, e) =>
-            {
-                if (!_allowExternalNetwork && !WebSandboxPolicy.IsAllowedOfflineUri(e.Request.Uri))
-                    e.Response = wv.Environment.CreateWebResourceResponse(Stream.Null, 403, "BlockedByAuraDeskSandbox", "");
-            };
-
-            wv.NavigationCompleted += async (_, _) =>
-            {
-                if (_disposed || _controller is null) return;
-                string src = wv.Source ?? string.Empty;
-                if (src.StartsWith("about:", StringComparison.OrdinalIgnoreCase)) return;
-
-                SyncActiveItemStateToPage();
-                await Task.Delay(35);
-                _navigationReady = true;
-                TryStartFadeOnceForEpoch(Volatile.Read(ref _navEpoch));
-            };
-
-            wv.ProcessFailed += (_, e) =>
-            {
-                _log.Error($"WebView2 ProcessFailed on {DeviceName}: {e.ProcessFailedKind}");
-                if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.BrowserProcessExited)
-                    Environment.Exit(2);
-            };
-        }
-        else
-        {
-            _controller.Bounds = new Rectangle(0, 0, cfg.Width, cfg.Height);
-        }
-
-        string sig = $"{cfg.Wallpaper?.Id ?? "builtin"}|{cfg.Wallpaper?.FolderPath}|{cfg.Wallpaper?.EntryFile}|{cfg.Wallpaper?.TargetFps}|{cfg.SpanOffsetX},{cfg.SpanOffsetY},{cfg.SpanTotalWidth},{cfg.SpanTotalHeight}";
-        if (!string.Equals(_loadedWallpaperSignature, sig, StringComparison.Ordinal))
-        {
-            _navigationReady = false;
-            int epoch = Interlocked.Increment(ref _navEpoch);
-            Interlocked.Increment(ref _fadeGeneration);
-            _ = WorkerNative.SetLayeredWindowAttributes(Handle, 0, 0, WorkerNative.LWA_ALPHA);
-            _controller.CoreWebView2.PostWebMessageAsJson("""{"type":"releaseMedia"}""");
-
-            if (_lastMappedHost is not null)
-            {
-                try { _controller.CoreWebView2.ClearVirtualHostNameToFolderMapping(_lastMappedHost); } catch { }
-                _lastMappedHost = null;
-            }
-
-            _loadedWallpaperSignature = sig;
-            if (cfg.Wallpaper is not null)
-                _lastMappedHost = $"{AppPaths.SanitizeHostToken(cfg.Wallpaper.Id)}.auradesk.local";
-
-            string startUrl = WebSandboxPolicy.PrepareWallpaperUrl(
-                _controller.CoreWebView2,
-                cfg.Wallpaper,
-                DeviceName,
-                ref _allowExternalNetwork,
-                cfg.SpanOffsetX, cfg.SpanOffsetY, cfg.SpanTotalWidth, cfg.SpanTotalHeight);
-
-            _controller.CoreWebView2.Navigate(startUrl);
-
-            _ = Task.Run(async () =>
-            {
-                await Task.Delay(550).ConfigureAwait(false);
-                TryStartFadeOnceForEpoch(epoch);
-            });
-        }
-        else
-        {
-            SyncActiveItemStateToPage();
-        }
-
-        _ = WorkerNative.ShowWindow(Handle, WorkerNative.SW_SHOWNOACTIVATE);
-        if (zAfter != 0)
-        {
             _ = WorkerNative.SetWindowPos(
                 Handle, zAfter, cfg.RelX, cfg.RelY, cfg.Width, cfg.Height,
                 WorkerNative.SWP_NOACTIVATE | WorkerNative.SWP_NOOWNERZORDER | WorkerNative.SWP_NOSENDCHANGING);
+
+            if (_controller is null)
+            {
+                _controller = await env.CreateCoreWebView2ControllerAsync(Handle);
+                _controller.DefaultBackgroundColor = Color.FromArgb(255, 11, 14, 19);
+                _controller.Bounds = new Rectangle(0, 0, cfg.Width, cfg.Height);
+                _controller.IsVisible = true;
+
+                CoreWebView2 wv = _controller.CoreWebView2;
+                await WebSandboxPolicy.InitializeControllerSandboxOnceAsync(wv);
+
+                wv.NavigationStarting += (_, e) =>
+                {
+                    if (!_allowExternalNetwork && !WebSandboxPolicy.IsAllowedOfflineUri(e.Uri))
+                        e.Cancel = true;
+                };
+
+                wv.WebResourceRequested += (_, e) =>
+                {
+                    if (!_allowExternalNetwork && !WebSandboxPolicy.IsAllowedOfflineUri(e.Request.Uri))
+                        e.Response = wv.Environment.CreateWebResourceResponse(Stream.Null, 403, "BlockedByAuraDeskSandbox", "");
+                };
+
+                wv.NavigationCompleted += async (_, _) =>
+                {
+                    if (_disposed || _controller is null) return;
+                    string src = wv.Source ?? string.Empty;
+                    if (src.StartsWith("about:", StringComparison.OrdinalIgnoreCase)) return;
+
+                    SyncActiveItemStateToPage();
+                    await Task.Delay(30);
+                    _navigationReady = true;
+                };
+
+                wv.ProcessFailed += (_, e) =>
+                {
+                    _log.Error($"WebView2 ProcessFailed on {DeviceName}: {e.ProcessFailedKind}");
+                    if (e.ProcessFailedKind == CoreWebView2ProcessFailedKind.BrowserProcessExited)
+                        Environment.Exit(2);
+                };
+            }
+            else
+            {
+                _controller.Bounds = new Rectangle(0, 0, cfg.Width, cfg.Height);
+                _controller.IsVisible = true;
+                _controller.CoreWebView2.Resume();
+            }
+
+            string sig = $"{cfg.Wallpaper?.Id ?? "builtin"}|{cfg.Wallpaper?.FolderPath}|{cfg.Wallpaper?.EntryFile}|{cfg.Wallpaper?.TargetFps}|{cfg.SpanOffsetX},{cfg.SpanOffsetY},{cfg.SpanTotalWidth},{cfg.SpanTotalHeight}";
+            if (!string.Equals(_loadedWallpaperSignature, sig, StringComparison.Ordinal))
+            {
+                _navigationReady = false;
+                _currentTier = OcclusionTier.Unoccluded;
+                _controller.CoreWebView2.PostWebMessageAsJson("""{"type":"releaseMedia"}""");
+
+                if (_lastMappedHost is not null)
+                {
+                    try { _controller.CoreWebView2.ClearVirtualHostNameToFolderMapping(_lastMappedHost); } catch { }
+                    _lastMappedHost = null;
+                }
+
+                _loadedWallpaperSignature = sig;
+                if (cfg.Wallpaper is not null)
+                    _lastMappedHost = $"{AppPaths.SanitizeHostToken(cfg.Wallpaper.Id)}.auradesk.local";
+
+                string startUrl = WebSandboxPolicy.PrepareWallpaperUrl(
+                    _controller.CoreWebView2,
+                    cfg.Wallpaper,
+                    DeviceName,
+                    ref _allowExternalNetwork,
+                    cfg.SpanOffsetX, cfg.SpanOffsetY, cfg.SpanTotalWidth, cfg.SpanTotalHeight);
+
+                _controller.CoreWebView2.Navigate(startUrl);
+            }
+            else
+            {
+                SyncActiveItemStateToPage();
+            }
+
+            _ = WorkerNative.SetLayeredWindowAttributes(Handle, 0, 255, WorkerNative.LWA_ALPHA);
+            _ = WorkerNative.ShowWindow(Handle, WorkerNative.SW_SHOWNOACTIVATE);
+            _ = WorkerNative.SetWindowPos(
+                Handle, zAfter, cfg.RelX, cfg.RelY, cfg.Width, cfg.Height,
+                WorkerNative.SWP_NOACTIVATE | WorkerNative.SWP_NOOWNERZORDER | WorkerNative.SWP_NOSENDCHANGING);
+
+            await ControlPipeChannel.SendOnceAsync(ControlPipeNames.WorkerToCore, new PipeEnvelope
+            {
+                Command = PipeCommandKind.RegisterWorkerHwnd,
+                MonitorDeviceName = DeviceName,
+                HwndValue = Handle,
+                BrowserProcessId = (int)_controller.CoreWebView2.BrowserProcessId
+            }, connectTimeoutMs: 500);
+
+            await ApplyOcclusionTierAsync(cfg.Tier);
         }
-
-        await ControlPipeChannel.SendOnceAsync(ControlPipeNames.WorkerToCore, new PipeEnvelope
+        finally
         {
-            Command = PipeCommandKind.RegisterWorkerHwnd,
-            MonitorDeviceName = DeviceName,
-            HwndValue = Handle,
-            BrowserProcessId = (int)_controller.CoreWebView2.BrowserProcessId
-        }, connectTimeoutMs: 500);
-
-        await ApplyOcclusionTierAsync(cfg.Tier);
+            _initLock.Release();
+        }
     }
 
     private void SyncActiveItemStateToPage()
@@ -164,38 +163,16 @@ internal sealed class WebSurfaceWindow : IDisposable
         CoreWebView2 wv = _controller.CoreWebView2;
         bool playSound = _activeItem is { Kind: WallpaperKind.Video, EnableAcAudio: true, IsLaptopOptimized: false };
         wv.IsMuted = !playSound;
-        wv.PostWebMessageAsJson(WebSandboxPolicy.BuildSyncStateJson(_activeItem));
-    }
-
-    private void TryStartFadeOnceForEpoch(int epoch)
-    {
-        if (_disposed || Handle == 0 || Volatile.Read(ref _navEpoch) != epoch) return;
-        if (Interlocked.Exchange(ref _fadeStartedForEpoch, epoch) == epoch) return;
-        StartSmoothCrossfadeIn();
-    }
-
-    private void StartSmoothCrossfadeIn()
-    {
-        if (_disposed || Handle == 0) return;
-        int gen = Interlocked.Increment(ref _fadeGeneration);
-        nint hwnd = Handle;
-
-        _ = Task.Run(async () =>
-        {
-            const int steps = 12;
-            for (int i = 1; i <= steps; i++)
-            {
-                if (_disposed || Volatile.Read(ref _fadeGeneration) != gen) return;
-                byte alpha = (byte)Math.Clamp((i * 255) / steps, 0, 255);
-                _ = WorkerNative.SetLayeredWindowAttributes(hwnd, 0, alpha, WorkerNative.LWA_ALPHA);
-                if (i < steps) await Task.Delay(18).ConfigureAwait(false);
-            }
-        });
+        wv.PostWebMessageAsJson(WebSandboxPolicy.BuildSyncStateJson(_activeItem, _lastHudJson));
     }
 
     public async Task ApplyOcclusionTierAsync(OcclusionTier tier)
     {
-        if (_disposed || _controller is null || _currentTier == tier) return;
+        if (_disposed || _controller is null) return;
+        if (tier == OcclusionTier.DeepSuspend && !_navigationReady)
+            tier = OcclusionTier.SoftFreeze;
+
+        if (_currentTier == tier) return;
         _currentTier = tier;
         CoreWebView2 wv = _controller.CoreWebView2;
 
@@ -214,7 +191,6 @@ internal sealed class WebSurfaceWindow : IDisposable
                 break;
             case OcclusionTier.DeepSuspend:
                 wv.PostWebMessageAsJson("""{"type":"freeze","frozen":true}""");
-                _controller.IsVisible = false;
                 wv.MemoryUsageTargetLevel = CoreWebView2MemoryUsageTargetLevel.Low;
                 try { _log.Info($"WebView2 TrySuspendAsync on {DeviceName}: {await wv.TrySuspendAsync()}"); }
                 catch (COMException ex) { _log.Warn($"TrySuspendAsync COM state 0x{ex.HResult:X8}"); }
@@ -224,7 +200,11 @@ internal sealed class WebSurfaceWindow : IDisposable
 
     public void PostPropertyDelta(string key, string value)
     {
-        if (_disposed || _controller is null) return;
+        if (_disposed) return;
+        if (string.Equals(key, "__aura_hud", StringComparison.Ordinal))
+            _lastHudJson = value;
+
+        if (_controller is null) return;
         CoreWebView2 wv = _controller.CoreWebView2;
 
         if (string.Equals(key, "__aura_audio_enabled", StringComparison.Ordinal))
@@ -259,14 +239,18 @@ internal sealed class WebSurfaceWindow : IDisposable
         const string probeJs = """
             (() => {
                 const root = document.documentElement;
+                const body = document.body;
                 const veil = document.getElementById('__aura_dim_veil');
+                const hud = document.getElementById('__aura_hud_host');
+                const hudVis = hud ? (hud.getAttribute('data-hud-visible') || 'false') : 'false';
                 const vid = document.querySelector('video');
                 const img = document.querySelector('img.__aura_media');
                 const mediaEl = vid || img;
                 const fit = mediaEl ? (mediaEl.style.objectFit || getComputedStyle(mediaEl).objectFit || '') : (root.style.getPropertyValue('--auradesk-fit') || '');
                 const vInfo = vid ? (`muted=${vid.muted};vol=${vid.volume.toFixed(2)}`) : 'no-video';
+                const flt = (body && body.style.filter) ? body.style.filter : root.style.filter;
                 const pInfo = window.__regProbe ? JSON.stringify(window.__regProbe) : '';
-                return `fps=${window.__auraTargetInterval.toFixed(1)}|frozen=${!!window.__auraSoftFrozen}|filter=${root.style.filter}|dim=${veil ? veil.style.opacity : '0'}|fit=${fit}|${vInfo}|probe=${pInfo}`;
+                return `fps=${window.__auraTargetInterval.toFixed(1)}|frozen=${!!window.__auraSoftFrozen}|hudVis=${hudVis}|filter=${flt}|dim=${veil ? veil.style.opacity : '0'}|fit=${fit}|${vInfo}|probe=${pInfo}`;
             })()
             """;
         string raw = await wv.ExecuteScriptAsync(probeJs);
@@ -331,10 +315,9 @@ internal sealed class WebSurfaceWindow : IDisposable
     {
         if (_disposed) return;
         _disposed = true;
-        Interlocked.Increment(ref _navEpoch);
-        Interlocked.Increment(ref _fadeGeneration);
         try { _controller?.Close(); } catch { }
         _controller = null;
+        _initLock.Dispose();
         if (Handle != 0) { s_surfaces.TryRemove(Handle, out _); _ = WorkerNative.DestroyWindow(Handle); Handle = 0; }
     }
 }

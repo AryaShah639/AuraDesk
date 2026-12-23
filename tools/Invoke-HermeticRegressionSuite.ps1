@@ -62,7 +62,7 @@ try {
     Get-Process AuraDesk.Core, AuraDesk.Worker.Web -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
     Start-Sleep -Milliseconds 250
 
-    Write-Host '[Gate 3/4] Verifying Live WebView2 DOM Property Replay, FPS Switch, Battery Reap/Wake & Video Audio...' -ForegroundColor Cyan
+    Write-Host '[Gate 3/4] Verifying Live WebView2 DOM Property Replay, Smoked-Glass HUD Clock, FPS Switch, Battery Reap & Video Audio...' -ForegroundColor Cyan
     $libDir = Join-Path $hermeticDir 'Library'
     New-Item -ItemType Directory -Path $libDir -Force | Out-Null
 
@@ -83,6 +83,7 @@ try {
         batteryPolicy = 'EcoStillOnBattery'
         defaultWallpaperId = 'probe01'
         showBatteryClockOverlay = $true
+        showBatteryPillOverlay = $true
         wallpapers = @(
             @{
                 id = 'probe01'
@@ -129,8 +130,8 @@ try {
 
     $domInitial = Wait-ReadyDomState 'probe01'
     Write-Host "  -> Initial Load DOM: $domInitial" -ForegroundColor Green
-    if ($domInitial -notmatch '#3898FF' -or $domInitial -notmatch 'Ultra' -or $domInitial -notmatch 'brightness\(120%\)' -or $domInitial -notmatch 'dim=0\.4') {
-        throw "Saved custom properties or visual filters did not replay on initial load! DOM=$domInitial"
+    if ($domInitial -notmatch '#3898FF' -or $domInitial -notmatch 'Ultra' -or $domInitial -notmatch 'hudVis=true' -or $domInitial -notmatch 'brightness\(120%\)' -or $domInitial -notmatch 'dim=0\.4') {
+        throw "Saved custom properties, HUD clock, or visual filters failed on initial load! DOM=$domInitial"
     }
 
     $cfgReload = Get-Content $cfgPath -Raw | ConvertFrom-Json -Depth 15
@@ -147,8 +148,8 @@ try {
         Start-Sleep -Milliseconds 250
     }
     Write-Host "  -> Post 60FPS Switch DOM: $dom60" -ForegroundColor Green
-    if ($dom60 -notmatch 'fps=16\.7' -or $dom60 -notmatch '#3898FF' -or $dom60 -notmatch 'Ultra') {
-        throw "Custom properties reset after 30->60 FPS reload! DOM=$dom60"
+    if ($dom60 -notmatch 'fps=16\.7' -or $dom60 -notmatch '#3898FF' -or $dom60 -notmatch 'Ultra' -or $dom60 -notmatch 'hudVis=true') {
+        throw "Custom properties or HUD clock reset after 30->60 FPS reload! DOM=$dom60"
     }
 
     $reapSw = [Diagnostics.Stopwatch]::StartNew()
@@ -168,18 +169,17 @@ try {
     & $coreExe --sim ac | Out-Null
 
     $domVid = Wait-ReadyDomState 'vid01'
-    Write-Host "  -> Video Audio & Contain Fit DOM: $domVid" -ForegroundColor Green
-    if ($domVid -notmatch 'WvMuted=False' -or $domVid -notmatch 'muted=false;vol=0\.75' -or $domVid -notmatch 'fit=contain') {
-        throw "Video audio/volume or FitMode failed! DOM=$domVid"
+    Write-Host "  -> Video Audio, HUD Clock & Contain Fit DOM: $domVid" -ForegroundColor Green
+    if ($domVid -notmatch 'WvMuted=False' -or $domVid -notmatch 'muted=false;vol=0\.75' -or $domVid -notmatch 'fit=contain' -or $domVid -notmatch 'hudVis=true') {
+        throw "Video audio/volume, FitMode, or HUD clock failed! DOM=$domVid"
     }
 
     Write-Host '[Gate 4/4] Verifying Desktop Z-Order, Occlusion Freeze, Honest 4K RAM & Focus Wake SLA...' -ForegroundColor Cyan
     $hierCheck = (& $coreExe --sim inspect-desktop | Out-String).Trim()
-    $hudPos = $hierCheck.IndexOf('AuraDesk_DesktopHudWnd')
     $webPos = $hierCheck.IndexOf('AuraDesk_WebSurfaceWnd')
     $hstPos = $hierCheck.IndexOf('AuraDesk_DesktopHostWnd')
-    if ($hudPos -lt 0 -or $webPos -lt 0 -or $hstPos -lt 0 -or -not ($hudPos -lt $webPos -and $webPos -lt $hstPos)) {
-        throw "Z-Order check failed: $hierCheck"
+    if ($webPos -lt 0 -or $hstPos -lt 0 -or -not ($webPos -lt $hstPos)) {
+        throw "Z-Order check failed (WebSurface must sit above DesktopHost): $hierCheck"
     }
 
     & $coreExe --sim occluded-soft | Out-Null

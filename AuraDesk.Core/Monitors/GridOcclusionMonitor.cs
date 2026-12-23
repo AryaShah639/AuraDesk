@@ -28,10 +28,10 @@ internal sealed unsafe class GridOcclusionMonitor : IDisposable
     private bool _paused;
     private bool _debouncePending;
 
-    // Transient evaluation state (single-threaded main UI pump)
     private MonitorDescriptor[] _evalMonitors = [];
     private ulong[] _evalMasks = [];
 
+    public nint DesktopShellParentHwnd { get; set; }
     public IReadOnlyDictionary<string, MonitorOcclusionResult> Results => _results;
     public int OccludedMonitorCount { get; private set; }
     public byte MaxTileCount { get; private set; }
@@ -50,7 +50,6 @@ internal sealed unsafe class GridOcclusionMonitor : IDisposable
     {
         if (_paused == paused) return;
         _paused = paused;
-
         if (_paused)
         {
             _ = Win32Native.KillTimer(_controllerHwnd, DebounceTimerId);
@@ -148,12 +147,9 @@ internal sealed unsafe class GridOcclusionMonitor : IDisposable
                 long tileArea = (long)(tileR - tileL) * (tileB - tileT);
                 long ovArea = (long)ovW * ovH;
                 if (ovArea * 2 >= tileArea)
-                {
                     mask |= (1UL << (row * 8 + col));
-                }
             }
         }
-
         return mask;
     }
 
@@ -167,7 +163,6 @@ internal sealed unsafe class GridOcclusionMonitor : IDisposable
             _onOcclusionChanged();
             return;
         }
-
         if (!_debouncePending)
         {
             _debouncePending = true;
@@ -179,26 +174,11 @@ internal sealed unsafe class GridOcclusionMonitor : IDisposable
     {
         uint flags = Win32Native.WINEVENT_OUTOFCONTEXT | Win32Native.WINEVENT_SKIPOWNPROCESS;
         if (_hookSystem == 0)
-        {
-            _hookSystem = Win32Native.SetWinEventHook(
-                Win32Native.EVENT_SYSTEM_FOREGROUND,
-                Win32Native.EVENT_SYSTEM_MINIMIZEEND,
-                0, &WinEventCallback, 0, 0, flags);
-        }
+            _hookSystem = Win32Native.SetWinEventHook(Win32Native.EVENT_SYSTEM_FOREGROUND, Win32Native.EVENT_SYSTEM_MINIMIZEEND, 0, &WinEventCallback, 0, 0, flags);
         if (_hookObject == 0)
-        {
-            _hookObject = Win32Native.SetWinEventHook(
-                Win32Native.EVENT_OBJECT_DESTROY,
-                Win32Native.EVENT_OBJECT_LOCATIONCHANGE,
-                0, &WinEventCallback, 0, 0, flags);
-        }
+            _hookObject = Win32Native.SetWinEventHook(Win32Native.EVENT_OBJECT_DESTROY, Win32Native.EVENT_OBJECT_LOCATIONCHANGE, 0, &WinEventCallback, 0, 0, flags);
         if (_hookCloak == 0)
-        {
-            _hookCloak = Win32Native.SetWinEventHook(
-                Win32Native.EVENT_OBJECT_CLOAKED,
-                Win32Native.EVENT_OBJECT_UNCLOAKED,
-                0, &WinEventCallback, 0, 0, flags);
-        }
+            _hookCloak = Win32Native.SetWinEventHook(Win32Native.EVENT_OBJECT_CLOAKED, Win32Native.EVENT_OBJECT_UNCLOAKED, 0, &WinEventCallback, 0, 0, flags);
     }
 
     private void RemoveHooks()
@@ -214,8 +194,6 @@ internal sealed unsafe class GridOcclusionMonitor : IDisposable
         GridOcclusionMonitor? self = s_active;
         if (self is null || self._paused || idObject != Win32Native.OBJID_WINDOW || idChild != 0 || hwnd == 0)
             return;
-
-        // Only react to top-level windows
         if (Win32Native.GetParent(hwnd) != 0)
             return;
 
@@ -229,12 +207,10 @@ internal sealed unsafe class GridOcclusionMonitor : IDisposable
             case Win32Native.EVENT_OBJECT_UNCLOAKED:
                 self.RequestDebouncedEvaluation(40);
                 break;
-
             case Win32Native.EVENT_OBJECT_SHOW:
             case Win32Native.EVENT_OBJECT_HIDE:
             case Win32Native.EVENT_OBJECT_DESTROY:
             case Win32Native.EVENT_OBJECT_LOCATIONCHANGE:
-                // 150ms coalesced debounce keeps Core.exe CPU < 1% during rapid window dragging
                 self.RequestDebouncedEvaluation(DebounceMs);
                 break;
         }
@@ -245,23 +221,32 @@ internal sealed unsafe class GridOcclusionMonitor : IDisposable
     {
         GridOcclusionMonitor? self = s_active;
         if (self is null) return 0;
+        if (self.DesktopShellParentHwnd != 0 && hwnd == self.DesktopShellParentHwnd)
+            return 0;
 
         char* clsBuf = stackalloc char[64];
         int clsLen = Win32Native.GetClassNameW(hwnd, clsBuf, 64);
         ReadOnlySpan<char> cls = clsLen > 0 ? new ReadOnlySpan<char>(clsBuf, clsLen) : ReadOnlySpan<char>.Empty;
 
-        // Hard Z-stop at desktop shell boundary (prevents 100% self-occlusion bug)
+        // Hard Z-stop at desktop shell boundary in both Branch A (Progman) and Branch B (Explorer WorkerW hosting SHELLDLL_DefView)
         if (cls.Equals("Progman", StringComparison.Ordinal) || cls.Equals("SHELLDLL_DefView", StringComparison.Ordinal))
             return 0;
+
+        if (cls.Equals("WorkerW", StringComparison.Ordinal) &&
+            Win32Native.FindWindowExW(hwnd, 0, "SHELLDLL_DefView", null) != 0)
+        {
+            return 0;
+        }
 
         if (Win32Native.IsWindowVisible(hwnd) == 0 || Win32Native.IsIconic(hwnd) != 0)
             return 1;
 
-        // Skip taskbar, ghost shell wrappers & own process
-        if (cls.Equals("Shell_TrayWnd", StringComparison.Ordinal) ||
+        if (cls.Equals("WorkerW", StringComparison.Ordinal) ||
+            cls.Equals("Shell_TrayWnd", StringComparison.Ordinal) ||
             cls.Equals("Shell_SecondaryTrayWnd", StringComparison.Ordinal) ||
             cls.Equals("Windows.UI.Core.CoreWindow", StringComparison.Ordinal) ||
-            cls.Equals("XamlExplorerHostIslandWindow", StringComparison.Ordinal))
+            cls.Equals("XamlExplorerHostIslandWindow", StringComparison.Ordinal) ||
+            cls.Equals("AuraDesk_WebSurfaceWnd", StringComparison.Ordinal))
         {
             return 1;
         }
@@ -270,12 +255,10 @@ internal sealed unsafe class GridOcclusionMonitor : IDisposable
         if (pid == self._ownPid)
             return 1;
 
-        // Skip cloaked windows (other Virtual Desktops, suspended UWP shells)
         int cloaked = 0;
         if (Win32Native.DwmGetWindowAttribute(hwnd, Win32Native.DWMWA_CLOAKED, &cloaked, sizeof(int)) == 0 && cloaked != 0)
             return 1;
 
-        // Skip click-through & transparent HUDs (Discord/NVIDIA overlays)
         long exStyle = Win32Native.GetWindowLongPtrW(hwnd, Win32Native.GWL_EXSTYLE);
         if ((exStyle & Win32Native.WS_EX_TRANSPARENT) != 0)
             return 1;
@@ -289,14 +272,12 @@ internal sealed unsafe class GridOcclusionMonitor : IDisposable
             }
         }
 
-        // Measure true visual frame bounds (excludes invisible 7px Win11 resize borders)
         Win32Native.RECT winRect;
         if (Win32Native.DwmGetWindowAttribute(hwnd, Win32Native.DWMWA_EXTENDED_FRAME_BOUNDS, &winRect, (uint)sizeof(Win32Native.RECT)) != 0)
         {
             if (Win32Native.GetWindowRect(hwnd, out winRect) == 0)
                 return 1;
         }
-
         if (winRect.Width <= 0 || winRect.Height <= 0)
             return 1;
 
@@ -304,13 +285,10 @@ internal sealed unsafe class GridOcclusionMonitor : IDisposable
         for (int i = 0; i < self._evalMonitors.Length; i++)
         {
             if (self._evalMasks[i] != ulong.MaxValue)
-            {
                 self._evalMasks[i] |= RasterizeWindowMask(self._evalMonitors[i].WorkRect, winRect);
-            }
             if (self._evalMasks[i] != ulong.MaxValue)
                 allFull = false;
         }
-
         return allFull ? 0 : 1;
     }
 

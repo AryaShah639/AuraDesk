@@ -14,6 +14,7 @@ internal enum TrayMenuAction : int
     ToggleIcons = 104,
     ResetSafeMode = 105,
     ResumeFromPause = 106,
+    ToggleDesktopClock = 107,
     ExitAuraDesk = 199
 }
 
@@ -22,6 +23,7 @@ internal sealed unsafe class Win32TrayIcon : IDisposable
     public const uint WM_LBUTTONDBLCLK = 0x0203;
     public const uint WM_LBUTTONUP = 0x0202;
     private const uint TrayUid = 1;
+
     private readonly nint _hwnd;
     private readonly nint _hIcon;
     private bool _added;
@@ -30,7 +32,6 @@ internal sealed unsafe class Win32TrayIcon : IDisposable
     {
         _hwnd = hwnd;
         TrayDarkThemeHelper.EnsureWin11DarkPopupMenus();
-
         nint hModule = Win32Native.GetModuleHandleW(null);
         nint customIcon = Win32Native.LoadIconW(hModule, Win32Native.IDI_APPLICATION);
         _hIcon = customIcon != 0 ? customIcon : Win32Native.LoadIconW(0, Win32Native.IDI_APPLICATION);
@@ -47,7 +48,6 @@ internal sealed unsafe class Win32TrayIcon : IDisposable
                 AppContext.BaseDirectory, "..", "..", "..", "..",
                 "AuraDesk.Manager", "bin", cfg, "net10.0-windows10.0.19041.0", "AuraDesk.Manager.exe"));
         }
-
         if (File.Exists(sibling))
             _ = Process.Start(new ProcessStartInfo(sibling) { UseShellExecute = true });
     }
@@ -65,7 +65,6 @@ internal sealed unsafe class Win32TrayIcon : IDisposable
 
         if (_added)
             _ = Win32Native.Shell_NotifyIconW(Win32Native.NIM_DELETE, &nid);
-
         _added = Win32Native.Shell_NotifyIconW(Win32Native.NIM_ADD, &nid) != 0;
     }
 
@@ -87,7 +86,8 @@ internal sealed unsafe class Win32TrayIcon : IDisposable
         OperatingState state,
         PowerOverrideMode powerMode,
         bool isSafeMode,
-        BatteryMotionPolicy batteryPolicy = BatteryMotionPolicy.EcoStillOnBattery)
+        BatteryMotionPolicy batteryPolicy = BatteryMotionPolicy.EcoStillOnBattery,
+        bool showDesktopClock = true)
     {
         TrayDarkThemeHelper.EnsureWin11DarkPopupMenus();
         nint hMenu = Win32Native.CreatePopupMenu();
@@ -118,6 +118,10 @@ internal sealed unsafe class Win32TrayIcon : IDisposable
 
             _ = Win32Native.AppendMenuW(hMenu, Win32Native.MF_STRING, (nuint)TrayMenuAction.OpenStudio, "Open AuraDesk...");
             _ = Win32Native.AppendMenuW(hMenu, Win32Native.MF_STRING, (nuint)TrayMenuAction.StartFocusNow, "Start 25m Focus Timer\tWin+Alt+F");
+
+            uint clockFlags = Win32Native.MF_STRING | (showDesktopClock ? Win32Native.MF_CHECKED : 0u);
+            _ = Win32Native.AppendMenuW(hMenu, clockFlags, (nuint)TrayMenuAction.ToggleDesktopClock, "Show Desktop Clock Overlay");
+
             _ = Win32Native.AppendMenuW(hMenu, Win32Native.MF_STRING, (nuint)TrayMenuAction.ToggleIcons, "Show / Hide Desktop Icons\tWin+Alt+D");
             _ = Win32Native.AppendMenuW(hMenu, Win32Native.MF_SEPARATOR, 0, null);
 

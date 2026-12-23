@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using Microsoft.Web.WebView2.Core;
+using AuraDesk.Shared.Ipc;
 using AuraDesk.Shared.Models;
 using AuraDesk.Shared.Paths;
 
@@ -56,10 +57,7 @@ internal static class WebSandboxPolicy
             File.Exists(fullEntry))
         {
             string assetHost = $"{AppPaths.SanitizeHostToken(item.Id)}.auradesk.local";
-            webView.SetVirtualHostNameToFolderMapping(
-                assetHost,
-                item.FolderPath,
-                CoreWebView2HostResourceAccessKind.Allow);
+            webView.SetVirtualHostNameToFolderMapping(assetHost, item.FolderPath, CoreWebView2HostResourceAccessKind.Allow);
 
             string relUrlPath = item.EntryFile.Replace('\\', '/').TrimStart('/');
             if (item.Kind == WallpaperKind.Web)
@@ -83,21 +81,10 @@ internal static class WebSandboxPolicy
         return $"https://{HostPlayerDomain}/default_aurora.html?{spanQuery}";
     }
 
-    public static string BuildSyncStateJson(WallpaperItem? item)
+    public static string BuildSyncStateJson(WallpaperItem? item, string? latestHudJson = null)
     {
-        if (item is null)
-            return """{"type":"syncState","props":{}}""";
-
-        bool playSound = item.Kind == WallpaperKind.Video && item.EnableAcAudio && !item.IsLaptopOptimized;
-        float vol = Math.Clamp(item.AcVolume, 0f, 1f);
-        string fit = item.FitMode switch
-        {
-            WallpaperFitMode.Contain => "contain",
-            WallpaperFitMode.Fill => "fill",
-            _ => "cover"
-        };
-
-        StringBuilder sb = new(512);
+        string hudJson = latestHudJson ?? BuildFallbackHudJsonFromDisk();
+        StringBuilder sb = new(768);
         sb.Append("{\"type\":\"syncState\",\"props\":{");
         bool first = true;
 
@@ -108,22 +95,47 @@ internal static class WebSandboxPolicy
             sb.Append('"').Append(EscapeJson(k)).Append("\":\"").Append(EscapeJson(v)).Append('"');
         }
 
-        AppendPair("__aura_fit", fit);
-        AppendPair("__aura_brightness", Math.Clamp(item.BrightnessPercent, 40, 160).ToString(CultureInfo.InvariantCulture));
-        AppendPair("__aura_contrast", Math.Clamp(item.ContrastPercent, 40, 160).ToString(CultureInfo.InvariantCulture));
-        AppendPair("__aura_saturation", Math.Clamp(item.SaturationPercent, 0, 200).ToString(CultureInfo.InvariantCulture));
-        AppendPair("__aura_dim", Math.Clamp(item.DimOverlayPercent, 0, 80).ToString(CultureInfo.InvariantCulture));
-        AppendPair("__aura_audio_enabled", playSound ? "true" : "false");
-        AppendPair("__aura_audio_volume", vol.ToString("F3", CultureInfo.InvariantCulture));
+        AppendPair("__aura_suppress_clock", (item?.SuppressDesktopClock == true) ? "true" : "false");
+        AppendPair("__aura_hud", hudJson);
 
-        foreach (var kvp in item.Properties)
+        if (item is not null)
         {
-            if (!string.IsNullOrEmpty(kvp.Key))
-                AppendPair(kvp.Key, kvp.Value.Value ?? string.Empty);
+            bool playSound = item.Kind == WallpaperKind.Video && item.EnableAcAudio && !item.IsLaptopOptimized;
+            float vol = Math.Clamp(item.AcVolume, 0f, 1f);
+            string fit = item.FitMode switch
+            {
+                WallpaperFitMode.Contain => "contain",
+                WallpaperFitMode.Fill => "fill",
+                _ => "cover"
+            };
+
+            AppendPair("__aura_fit", fit);
+            AppendPair("__aura_brightness", Math.Clamp(item.BrightnessPercent, 40, 160).ToString(CultureInfo.InvariantCulture));
+            AppendPair("__aura_contrast", Math.Clamp(item.ContrastPercent, 40, 160).ToString(CultureInfo.InvariantCulture));
+            AppendPair("__aura_saturation", Math.Clamp(item.SaturationPercent, 0, 200).ToString(CultureInfo.InvariantCulture));
+            AppendPair("__aura_dim", Math.Clamp(item.DimOverlayPercent, 0, 80).ToString(CultureInfo.InvariantCulture));
+            AppendPair("__aura_audio_enabled", playSound ? "true" : "false");
+            AppendPair("__aura_audio_volume", vol.ToString("F3", CultureInfo.InvariantCulture));
+
+            foreach (var kvp in item.Properties)
+            {
+                if (!string.IsNullOrEmpty(kvp.Key))
+                    AppendPair(kvp.Key, kvp.Value.Value ?? string.Empty);
+            }
         }
 
         sb.Append("}}");
         return sb.ToString();
+    }
+
+    private static string BuildFallbackHudJsonFromDisk()
+    {
+        AppConfig cfg = ConfigStore.LoadOrDefault();
+        bool allow = cfg.PowerMode != PowerOverrideMode.ForcePaused &&
+                     (cfg.ShowBatteryClockOverlay || cfg.ShowBatteryPillOverlay || cfg.ShowNowPlayingOverlay);
+        return string.Create(
+            CultureInfo.InvariantCulture,
+            $"{{\"allow\":{(allow ? "true" : "false")},\"clock\":{(cfg.ShowBatteryClockOverlay ? "true" : "false")},\"bat\":{(cfg.ShowBatteryPillOverlay ? "true" : "false")},\"batPct\":100,\"onBat\":false,\"media\":\"\",\"anchor\":\"{cfg.HudAnchor}\",\"use12h\":{(cfg.Use12HourClock ? "true" : "false")},\"scale\":{Math.Clamp(cfg.HudScalePercent, 80, 135)},\"opacity\":{Math.Clamp(cfg.HudOpacityPercent, 50, 98)},\"dx\":0,\"dy\":0}}");
     }
 
     public static string EscapeJson(string s) =>
@@ -157,49 +169,158 @@ internal static class WebSandboxPolicy
             const ch = parseInt(params.get('ch') || '0', 10);
 
             const storedProps = Object.create(null);
-            const visualState = { fit: 'cover', b: 100, c: 100, s: 100, dim: 0, audioOn: false, vol: 0.5 };
+            const visualState = { fit: 'cover', b: 100, c: 100, s: 100, dim: 0, audioOn: false, vol: 0.5, suppressClock: false };
+            let hudCfg = null, hudShadow = null, hudHostEl = null;
             let auraListener = typeof window.auraPropertyListener === 'function' ? window.auraPropertyListener : null;
             let livelyListener = typeof window.livelyPropertyListener === 'function' ? window.livelyPropertyListener : null;
+
+            function ensureHudMounted() {
+                const root = document.documentElement;
+                if (!root) return false;
+                if (!hudHostEl || !hudHostEl.isConnected) {
+                    hudHostEl = document.getElementById('__aura_hud_host');
+                    if (!hudHostEl) {
+                        hudHostEl = document.createElement('div');
+                        hudHostEl.id = '__aura_hud_host';
+                        hudHostEl.setAttribute('data-hud-visible', 'false');
+                        hudHostEl.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2147483647;margin:0;padding:0;border:0;background:transparent;';
+                        root.appendChild(hudHostEl);
+                    }
+                    hudShadow = hudHostEl.attachShadow({ mode: 'closed' });
+                    hudShadow.innerHTML = `<style>
+                        :host{all:initial;pointer-events:none}
+                        .card{position:fixed;display:none;box-sizing:border-box;min-width:192px;padding:11px 18px 11px 22px;border-radius:9px;border:1px solid rgba(56,68,88,0.85);box-shadow:0 10px 28px rgba(0,0,0,0.42),inset 0 1px 0 rgba(255,255,255,0.14);backdrop-filter:blur(14px) saturate(135%);color:#F3F1EA;font-family:'Cascadia Mono','Consolas',monospace;pointer-events:none;user-select:none}
+                        .bar{position:absolute;left:8px;top:10px;bottom:10px;width:3.5px;border-radius:2px;background:#3898FF}
+                        .time{font-size:35px;font-weight:600;line-height:1.08;letter-spacing:-0.6px;color:#F3F1EA;white-space:nowrap}
+                        .meta{display:flex;align-items:center;gap:7px;margin-top:5px;font-size:11.5px;font-weight:500;letter-spacing:0.4px;color:#B0BAC9;white-space:nowrap}
+                        .cells{display:inline-flex;gap:2px;align-items:center}
+                        .cell{width:3.6px;height:8.5px;border-radius:1px}
+                        .media{margin-top:7px;padding-top:6px;border-top:1px solid rgba(56,68,88,0.65);font-family:'Segoe UI Variable Text','Segoe UI',sans-serif;font-size:12.5px;color:#F3F1EA;max-width:310px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+                    </style><div class="card" id="c"><div class="bar" id="b"></div><div class="time" id="t"></div><div class="meta" id="m"><span class="cells" id="g"></span><span id="ml"></span></div><div class="media" id="md"></div></div>`;
+                }
+                return !!hudShadow;
+            }
+
+            function renderHud() {
+                if (!ensureHudMounted() || !hudShadow) return;
+                const card = hudShadow.getElementById('c');
+                if (!card) return;
+
+                const showClock = !!(hudCfg && hudCfg.allow && hudCfg.clock && !visualState.suppressClock);
+                const showBat = !!(hudCfg && hudCfg.allow && hudCfg.bat && (!visualState.suppressClock || hudCfg.clock === false));
+                const mediaTxt = (hudCfg && hudCfg.allow && hudCfg.media) ? String(hudCfg.media).trim() : '';
+                const hasMedia = mediaTxt.length > 0 && !visualState.suppressClock;
+
+                if (!showClock && !showBat && !hasMedia) {
+                    card.style.display = 'none';
+                    hudHostEl.setAttribute('data-hud-visible', 'false');
+                    return;
+                }
+
+                const now = new Date();
+                let hrs = now.getHours();
+                const mins = String(now.getMinutes()).padStart(2, '0');
+                let timeStr = '';
+                if (hudCfg.use12h) {
+                    const suffix = hrs >= 12 ? 'PM' : 'AM';
+                    hrs = hrs % 12 || 12;
+                    timeStr = `${hrs}:${mins} ${suffix}`;
+                } else {
+                    timeStr = `${String(hrs).padStart(2, '0')}:${mins}`;
+                }
+
+                const days = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+                const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+                const datePart = showClock ? `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}` : '';
+                const batPct = Math.max(0, Math.min(100, Number(hudCfg.batPct ?? 100)));
+                const batPart = showBat ? `${hudCfg.onBat ? 'BAT' : 'AC'} ${batPct}%` : '';
+                const metaLine = (datePart && batPart) ? `${datePart}  \u2022  ${batPart}` : (datePart || batPart);
+
+                const accent = (hudCfg.onBat && batPct <= 20) ? '#F5A524' : (hudCfg.onBat ? '#2AD88E' : '#3898FF');
+                const alpha = Math.min(0.96, Math.max(0.50, Number(hudCfg.opacity || 88) / 100));
+                card.style.background = `rgba(11, 14, 19, ${alpha.toFixed(2)})`;
+                hudShadow.getElementById('b').style.background = accent;
+
+                const tEl = hudShadow.getElementById('t');
+                tEl.textContent = timeStr;
+                tEl.style.display = showClock ? 'block' : 'none';
+
+                const gEl = hudShadow.getElementById('g');
+                if (showBat) {
+                    const lit = Math.max(1, Math.min(5, Math.ceil(batPct / 20)));
+                    let cellsHtml = '';
+                    for (let i = 0; i < 5; i++) cellsHtml += `<span class="cell" style="background:${i < lit ? accent : 'rgba(58,70,88,0.78)'}"></span>`;
+                    gEl.innerHTML = cellsHtml;
+                    gEl.style.display = 'inline-flex';
+                } else gEl.style.display = 'none';
+
+                const mWrap = hudShadow.getElementById('m');
+                hudShadow.getElementById('ml').textContent = metaLine;
+                mWrap.style.display = metaLine ? 'flex' : 'none';
+                mWrap.style.marginTop = showClock ? '5px' : '0px';
+
+                const mdEl = hudShadow.getElementById('md');
+                mdEl.textContent = mediaTxt;
+                mdEl.style.display = hasMedia ? 'block' : 'none';
+
+                const panelScale = Math.max(0.76, Math.min(2.25, (window.innerHeight || 1080) / 1080));
+                const totalScale = panelScale * (Math.max(80, Math.min(135, Number(hudCfg.scale || 100))) / 100);
+                const padX = Math.round(44 * panelScale), padTop = Math.round(42 * panelScale), padBot = Math.round(68 * panelScale);
+                const dx = Number(hudCfg.dx || 0), dy = Number(hudCfg.dy || 0);
+                const anchor = String(hudCfg.anchor || 'BottomLeft');
+
+                card.style.left = ''; card.style.right = ''; card.style.top = ''; card.style.bottom = '';
+                let tx = `${dx.toFixed(1)}px`;
+                if (anchor === 'BottomCenter' || anchor === 'TopCenter') {
+                    card.style.left = '50%';
+                    tx = `calc(-50% + ${dx.toFixed(1)}px)`;
+                    card.style.transformOrigin = anchor.startsWith('Top') ? 'top center' : 'bottom center';
+                } else if (anchor === 'BottomRight' || anchor === 'TopRight') {
+                    card.style.right = `${padX}px`;
+                    card.style.transformOrigin = anchor.startsWith('Top') ? 'top right' : 'bottom right';
+                } else {
+                    card.style.left = `${padX}px`;
+                    card.style.transformOrigin = anchor.startsWith('Top') ? 'top left' : 'bottom left';
+                }
+                if (anchor.startsWith('Top')) card.style.top = `${padTop}px`;
+                else card.style.bottom = `${padBot}px`;
+
+                card.style.transform = `translate(${tx}, ${dy.toFixed(1)}px) scale(${totalScale.toFixed(3)})`;
+                card.style.display = 'block';
+                hudHostEl.setAttribute('data-hud-visible', 'true');
+            }
 
             function applyVisualAndAudioDom() {
                 const root = document.documentElement;
                 if (!root) return;
-
                 if (hasSpan) {
                     root.style.setProperty('--auradesk-offset-x', ox + 'px');
                     root.style.setProperty('--auradesk-offset-y', oy + 'px');
                     if (cw > 0) root.style.setProperty('--auradesk-canvas-w', cw + 'px');
                     if (ch > 0) root.style.setProperty('--auradesk-canvas-h', ch + 'px');
                 }
-
-                const isDefaultFilter = visualState.b === 100 && visualState.c === 100 && visualState.s === 100;
-                root.style.filter = isDefaultFilter
-                    ? ''
-                    : `brightness(${visualState.b}%) contrast(${visualState.c}%) saturate(${visualState.s}%)`;
                 root.style.setProperty('--auradesk-fit', visualState.fit);
 
                 if (document.body) {
+                    const isDef = visualState.b === 100 && visualState.c === 100 && visualState.s === 100;
+                    document.body.style.filter = isDef ? '' : `brightness(${visualState.b}%) contrast(${visualState.c}%) saturate(${visualState.s}%)`;
+
                     let veil = document.getElementById('__aura_dim_veil');
                     if (visualState.dim > 0) {
                         if (!veil) {
                             veil = document.createElement('div');
                             veil.id = '__aura_dim_veil';
-                            veil.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2147483646;background:#07090d;transition:opacity 80ms linear;';
+                            veil.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2147483645;background:#07090d;transition:opacity 80ms linear;';
                             document.body.appendChild(veil);
                         }
                         veil.style.opacity = String(Math.min(0.85, Math.max(0, visualState.dim / 100)));
-                    } else if (veil) {
-                        veil.style.opacity = '0';
-                    }
+                    } else if (veil) veil.style.opacity = '0';
 
                     document.querySelectorAll('video,img.__aura_media').forEach(el => {
                         el.style.objectFit = visualState.fit;
                         if (cw > 0 && ch > 0 && (ox !== 0 || oy !== 0 || cw > window.innerWidth + 4 || ch > window.innerHeight + 4)) {
-                            el.style.position = 'fixed';
-                            el.style.left = (-ox) + 'px';
-                            el.style.top = (-oy) + 'px';
-                            el.style.width = cw + 'px';
-                            el.style.height = ch + 'px';
+                            el.style.position = 'fixed'; el.style.left = (-ox) + 'px'; el.style.top = (-oy) + 'px';
+                            el.style.width = cw + 'px'; el.style.height = ch + 'px';
                         }
                     });
 
@@ -209,11 +330,14 @@ internal static class WebSandboxPolicy
                         if (!window.__auraSoftFrozen && v.paused) v.play().catch(() => {});
                     });
                 }
+                renderHud();
             }
 
             function handleSingleProp(key, val) {
                 if (!key) return;
                 const sVal = val == null ? '' : String(val);
+                if (key === '__aura_suppress_clock') { visualState.suppressClock = (sVal === 'true' || sVal === '1'); renderHud(); return; }
+                if (key === '__aura_hud') { try { hudCfg = JSON.parse(sVal); renderHud(); } catch {} return; }
                 if (key === '__aura_fit') { visualState.fit = sVal.toLowerCase(); applyVisualAndAudioDom(); return; }
                 if (key === '__aura_brightness') { visualState.b = parseFloat(sVal) || 100; applyVisualAndAudioDom(); return; }
                 if (key === '__aura_contrast') { visualState.c = parseFloat(sVal) || 100; applyVisualAndAudioDom(); return; }
@@ -229,21 +353,17 @@ internal static class WebSandboxPolicy
 
             function replayCustomProps(fn) {
                 if (typeof fn !== 'function') return;
-                for (const k of Object.keys(storedProps)) {
-                    try { fn(k, storedProps[k]); } catch {}
-                }
+                for (const k of Object.keys(storedProps)) { try { fn(k, storedProps[k]); } catch {} }
             }
 
             try {
                 Object.defineProperty(window, 'auraPropertyListener', {
-                    configurable: true,
-                    enumerable: true,
+                    configurable: true, enumerable: true,
                     get() { return auraListener; },
                     set(fn) { auraListener = fn; replayCustomProps(fn); }
                 });
                 Object.defineProperty(window, 'livelyPropertyListener', {
-                    configurable: true,
-                    enumerable: true,
+                    configurable: true, enumerable: true,
                     get() { return livelyListener; },
                     set(fn) { livelyListener = fn; replayCustomProps(fn); }
                 });
@@ -256,34 +376,26 @@ internal static class WebSandboxPolicy
                 replayCustomProps(livelyListener);
             });
             window.addEventListener('load', applyVisualAndAudioDom);
+            window.addEventListener('resize', renderHud);
+            setInterval(() => { if (!window.__auraSoftFrozen && hudCfg && hudCfg.allow) renderHud(); }, 15000);
 
             const nativeRaf = window.requestAnimationFrame.bind(window);
-            let pendingCbs = [];
-            let loopScheduled = false;
-            let lastFrameTime = 0;
+            let pendingCbs = [], loopScheduled = false, lastFrameTime = 0;
 
             function pumpRaf(now) {
                 loopScheduled = false;
                 if (window.__auraSoftFrozen) return;
                 if ((now - lastFrameTime) < (window.__auraTargetInterval - 1.5)) {
-                    loopScheduled = true;
-                    nativeRaf(pumpRaf);
-                    return;
+                    loopScheduled = true; nativeRaf(pumpRaf); return;
                 }
                 lastFrameTime = now;
-                const batch = pendingCbs;
-                pendingCbs = [];
-                for (let i = 0; i < batch.length; i++) {
-                    try { batch[i](now); } catch {}
-                }
+                const batch = pendingCbs; pendingCbs = [];
+                for (let i = 0; i < batch.length; i++) { try { batch[i](now); } catch {} }
             }
 
             window.requestAnimationFrame = function(cb) {
                 pendingCbs.push(cb);
-                if (!loopScheduled && !window.__auraSoftFrozen) {
-                    loopScheduled = true;
-                    nativeRaf(pumpRaf);
-                }
+                if (!loopScheduled && !window.__auraSoftFrozen) { loopScheduled = true; nativeRaf(pumpRaf); }
                 return pendingCbs.length;
             };
 
@@ -297,22 +409,16 @@ internal static class WebSandboxPolicy
                             if (window.__auraSoftFrozen) v.pause();
                             else v.play().catch(() => {});
                         });
-                        if (!window.__auraSoftFrozen && pendingCbs.length > 0 && !loopScheduled) {
-                            loopScheduled = true;
-                            nativeRaf(pumpRaf);
+                        if (!window.__auraSoftFrozen) {
+                            renderHud();
+                            if (pendingCbs.length > 0 && !loopScheduled) { loopScheduled = true; nativeRaf(pumpRaf); }
                         }
                     } else if (msg.type === 'releaseMedia') {
-                        document.querySelectorAll('video').forEach(v => {
-                            v.pause();
-                            v.removeAttribute('src');
-                            v.load();
-                        });
+                        document.querySelectorAll('video').forEach(v => { v.pause(); v.removeAttribute('src'); v.load(); });
                     } else if (msg.type === 'prop') {
                         handleSingleProp(msg.key, msg.value);
                     } else if (msg.type === 'syncState' && msg.props) {
-                        for (const k of Object.keys(msg.props)) {
-                            handleSingleProp(k, msg.props[k]);
-                        }
+                        for (const k of Object.keys(msg.props)) handleSingleProp(k, msg.props[k]);
                     }
                 });
             }

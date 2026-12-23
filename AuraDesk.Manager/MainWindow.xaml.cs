@@ -11,6 +11,7 @@ using AuraDesk.Manager.Services;
 using AuraDesk.Manager.Views;
 using AuraDesk.Shared.Ipc;
 using AuraDesk.Shared.Models;
+using AuraDesk.Shared.Paths;
 using FluentWindow = Wpf.Ui.Controls.FluentWindow;
 using ShapePath = System.Windows.Shapes.Path;
 
@@ -28,12 +29,12 @@ public partial class MainWindow : FluentWindow
     private readonly PropertySchemaRenderer _inspectorRenderer;
     private readonly DispatcherTimer _telemetryTimer;
     private readonly DispatcherTimer _toastTimer;
-
     private readonly LibraryPage _libraryPage;
     private readonly OverlaysPage _overlaysPage;
     private readonly PowerRulesPage _powerPage;
     private int _activeBayIndex;
     private bool _inspectorOpen;
+    private long _lastKnownConfigTicks;
     private Action? _pendingToastUndo;
     private Func<Task>? _pendingToastCommit;
 
@@ -51,6 +52,7 @@ public partial class MainWindow : FluentWindow
 
         PageHost.Content = _libraryPage;
         ApplyNavVisualState(0);
+        UpdateClockButtonVisual();
 
         _toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(6) };
         _toastTimer.Tick += async (_, _) => await CommitAndHideToastAsync();
@@ -69,7 +71,6 @@ public partial class MainWindow : FluentWindow
     public async void ShowToast(string message, string? actionLabel = null, Action? onAction = null, Func<Task>? onExpireCommit = null, bool isWarning = false)
     {
         await CommitAndHideToastAsync();
-
         _pendingToastUndo = onAction;
         _pendingToastCommit = onExpireCommit;
 
@@ -98,7 +99,6 @@ public partial class MainWindow : FluentWindow
         _pendingToastUndo = null;
         _pendingToastCommit = null;
         ToastBanner.Visibility = Visibility.Collapsed;
-
         undo?.Invoke();
         await _libraryPage.RefreshGalleryAsync();
     }
@@ -108,13 +108,46 @@ public partial class MainWindow : FluentWindow
         _toastTimer.Stop();
         ToastBanner.Visibility = Visibility.Collapsed;
         _pendingToastUndo = null;
-
         Func<Task>? commit = _pendingToastCommit;
         _pendingToastCommit = null;
         if (commit is not null)
         {
             try { await commit(); } catch { }
         }
+    }
+
+    private void OnToggleDesktopClockClick(object sender, RoutedEventArgs e)
+    {
+        _libraryService.ReloadFromDisk();
+        bool nextState = !_libraryService.Config.ShowBatteryClockOverlay;
+        _libraryService.Config.ShowBatteryClockOverlay = nextState;
+        _libraryService.SaveSettingsAndNotify();
+        _lastKnownConfigTicks = GetConfigFileTicks();
+        UpdateClockButtonVisual();
+
+        if (_activeBayIndex == 1)
+            SwitchToBay(1);
+
+        ShowToast(
+            nextState
+                ? "Desktop Clock enabled on your wallpaper."
+                : "Desktop Clock hidden.",
+            "Clock Settings",
+            () => SwitchToBay(1));
+    }
+
+    private void UpdateClockButtonVisual()
+    {
+        bool clockOn = _libraryService.Config.ShowBatteryClockOverlay;
+        ToggleClockLabel.Text = clockOn ? "Clock: On" : "Clock: Off";
+        ToggleClockIcon.Stroke = (Brush)FindResource(clockOn ? "PhosphorJadeBrush" : "InkSecondaryBrush");
+        ToggleClockBtn.BorderBrush = (Brush)FindResource(clockOn ? "PhosphorJadeBorderBrush" : "ModuleBorderBrush");
+    }
+
+    private static long GetConfigFileTicks()
+    {
+        try { return File.Exists(AppPaths.ConfigPath) ? File.GetLastWriteTimeUtc(AppPaths.ConfigPath).Ticks : 0L; }
+        catch { return 0L; }
     }
 
     private void OnWallpaperSelectedForInspector(WallpaperItem? item)
@@ -174,6 +207,14 @@ public partial class MainWindow : FluentWindow
 
     private void RefreshShellStatus()
     {
+        long diskTicks = GetConfigFileTicks();
+        if (diskTicks != 0 && diskTicks != _lastKnownConfigTicks)
+        {
+            _lastKnownConfigTicks = diskTicks;
+            _libraryService.ReloadFromDisk();
+        }
+        UpdateClockButtonVisual();
+
         Brush jade   = (Brush)FindResource("PhosphorJadeBrush");
         Brush cobalt = (Brush)FindResource("CobaltPulseBrush");
         Brush amber  = (Brush)FindResource("OchreAmberBrush");
@@ -233,7 +274,6 @@ public partial class MainWindow : FluentWindow
         _libraryService.ReloadFromDisk();
         _libraryService.Config.BatteryPolicy = BatteryMotionPolicy.PlayUntilBatterySaver;
         _libraryService.SaveSettingsAndNotify();
-
         ShowToast("Live wallpapers enabled on battery (auto-pauses in Battery Saver).", "Undo", () =>
         {
             _libraryService.ReloadFromDisk();
@@ -269,7 +309,7 @@ public partial class MainWindow : FluentWindow
 
         PageHost.Content = bayIndex switch
         {
-            1 => _overlaysPage,
+            1 => new OverlaysPage(_libraryService),
             2 => _powerPage,
             _ => _libraryPage
         };
@@ -299,7 +339,6 @@ public partial class MainWindow : FluentWindow
         {
             Button b = buttons.ElementAt(i);
             b.ApplyTemplate();
-
             if (b.Template.FindName("NavCard", b) is Border card &&
                 b.Template.FindName("ActiveBar", b) is Border bar &&
                 b.Template.FindName("NavIcon", b) is ShapePath icon &&
@@ -324,7 +363,6 @@ public partial class MainWindow : FluentWindow
             Multiselect = true,
             Filter = "All Supported Wallpapers|*.mp4;*.webm;*.mkv;*.mov;*.gif;*.jpg;*.jpeg;*.png;*.webp;*.bmp;*.zip;*.html;*.htm|Videos (*.mp4;*.webm;*.mov;*.mkv)|*.mp4;*.webm;*.mov;*.mkv|Images & GIFs (*.jpg;*.png;*.webp;*.gif)|*.jpg;*.jpeg;*.png;*.webp;*.gif;*.bmp|Web Scenes & Packs (*.zip;*.html)|*.zip;*.html;*.htm"
         };
-
         if (dlg.ShowDialog(this) == true)
             await ImportUniversalPathsAsync(dlg.FileNames);
     }
@@ -338,7 +376,6 @@ public partial class MainWindow : FluentWindow
         _libraryService.Config.PowerMode = PowerOverrideMode.ForcePaused;
         _libraryService.SaveSettingsAndNotify();
         RefreshShellStatus();
-
         ShowToast("Paused AuraDesk and restored your Windows wallpaper.", "Resume", () =>
         {
             _libraryService.ReloadFromDisk();
@@ -404,10 +441,7 @@ public partial class MainWindow : FluentWindow
                 {
                     lastImported = await _libraryService.ImportMediaFileAsync(p);
                 }
-                else
-                {
-                    unsupportedCount++;
-                }
+                else unsupportedCount++;
             }
         }
 
@@ -432,14 +466,11 @@ public partial class MainWindow : FluentWindow
         try
         {
             ZipFile.ExtractToDirectory(zipPath, extractDir);
-
             WallpaperItem? pkg = await _libraryService.ImportPackageDirectoryAsync(extractDir, allowSingleHtmlFallback: true);
             if (pkg is not null)
             {
                 if (pkg.Title == "Untitled Wallpaper" || pkg.Title.StartsWith("auradesk_zip_", StringComparison.OrdinalIgnoreCase))
-                {
                     _ = _libraryService.MutateWallpaper(pkg.Id, w => w.Title = Path.GetFileNameWithoutExtension(zipPath));
-                }
                 return _libraryService.GetWallpaperById(pkg.Id) ?? pkg;
             }
 
@@ -458,17 +489,10 @@ public partial class MainWindow : FluentWindow
                 _ = _libraryService.MutateWallpaper(item.Id, w => w.Title = Path.GetFileNameWithoutExtension(zipPath));
                 return _libraryService.GetWallpaperById(item.Id) ?? item;
             }
-
             return null;
         }
-        catch
-        {
-            return null;
-        }
-        finally
-        {
-            try { Directory.Delete(extractDir, recursive: true); } catch { }
-        }
+        catch { return null; }
+        finally { try { Directory.Delete(extractDir, recursive: true); } catch { } }
     }
 
     private async void OnWindowClosed(object? sender, EventArgs e)
