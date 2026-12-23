@@ -483,3 +483,5 @@ $RECYCLE.BIN/
 
 artifacts/
 Releases/
+obj/
+AuraDesk_Full_Codebase_*.txt
