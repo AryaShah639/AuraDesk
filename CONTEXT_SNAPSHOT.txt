@@ -1,9 +1,10 @@
 ====================================================================
 AURADESK -- COMPLETE REPOSITORY SNAPSHOT (AryaShah639/AuraDesk)
-Generated UTC: 2026-12-23 15.01.34Z
+Generated UTC: 2026-12-23 16.40.17Z
 ====================================================================
 
 === 1. GIT COMMIT LOG ===
+304e937 Fix snapshot generator encoding and publish full CONTEXT_SNAPSHOT.txt
 42fa20e Add README.md, CONTEXT_SNAPSHOT.txt and snapshot updater for GitHub
 060eaf4 Docs: Write full unabridged ARCHITECTURE_v3.0.md and v3.0 Word blueprint
 cbef67b Release v3.0.0: Effortless 3-view UX, reactive MVVM gallery, in-place video optimizer, 5 WebGL2/ambient scenes, draggable clock HUD & battery choice
@@ -21,31 +22,32 @@ a51943c Sprint 0 complete: Pure-Win32 daemon, 26H2 Branch A attacher, 8x8 occlus
   PRESENT: Releases\AuraDesk-win-Portable.zip (90.06 MB | SHA256:79596A8858EC610B)
   PRESENT: Releases\RELEASES (0.1 KB | SHA256:3438DFFD9F1BAA5C)
 
-=== 3. TRACKED SOURCE TREE (80 FILES) ===
+=== 3. TRACKED SOURCE TREE (82 FILES) ===
   - .gitattributes (22 bytes)
   - .gitignore (8557 bytes)
   - ARCHITECTURE_v3.0.md (18294 bytes)
   - AuraDesk.Core\app.manifest (824 bytes)
   - AuraDesk.Core\AuraDesk.Core.csproj (1077 bytes)
-  - AuraDesk.Core\Desktop\DesktopAttacher.cs (11627 bytes)
+  - AuraDesk.Core\Desktop\DesktopAttacher.cs (13870 bytes)
   - AuraDesk.Core\Desktop\DesktopHostWindow.cs (5227 bytes)
+  - AuraDesk.Core\Desktop\DesktopHudOverlayWindow.cs (8732 bytes)
   - AuraDesk.Core\Desktop\DesktopWatchdog.cs (3256 bytes)
   - AuraDesk.Core\Interop\Win32Native.cs (20086 bytes)
   - AuraDesk.Core\Interop\Win32Native.FocusAndSmtc.cs (4605 bytes)
   - AuraDesk.Core\Interop\Win32Native.JobsAndDxgi.cs (5545 bytes)
   - AuraDesk.Core\Monitors\DisplayAndSessionMonitor.cs (2277 bytes)
   - AuraDesk.Core\Monitors\GridOcclusionMonitor.cs (11650 bytes)
-  - AuraDesk.Core\Monitors\IdleActivityGuard.cs (4838 bytes)
+  - AuraDesk.Core\Monitors\IdleActivityGuard.cs (4476 bytes)
   - AuraDesk.Core\Monitors\PowerStateMonitor.cs (2448 bytes)
   - AuraDesk.Core\Monitors\SmTcComInterop.cs (7625 bytes)
   - AuraDesk.Core\NativeMethods.json (81 bytes)
   - AuraDesk.Core\NativeMethods.txt (18 bytes)
-  - AuraDesk.Core\Program.cs (32591 bytes)
-  - AuraDesk.Core\Rendering\BatteryScenePainter.cs (16509 bytes)
-  - AuraDesk.Core\Rendering\ContrastAnalyzer.cs (1508 bytes)
+  - AuraDesk.Core\Program.cs (33237 bytes)
+  - AuraDesk.Core\Rendering\BatteryScenePainter.cs (28233 bytes)
+  - AuraDesk.Core\Rendering\ContrastAnalyzer.cs (2508 bytes)
   - AuraDesk.Core\Rendering\OledOrbitShifter.cs (660 bytes)
-  - AuraDesk.Core\Rendering\StandbyFocusOverlay.cs (15974 bytes)
-  - AuraDesk.Core\Rendering\WebWorkerController.cs (11754 bytes)
+  - AuraDesk.Core\Rendering\StandbyFocusOverlay.cs (16561 bytes)
+  - AuraDesk.Core\Rendering\WebWorkerController.cs (12407 bytes)
   - AuraDesk.Core\runtimeconfig.template.json (65 bytes)
   - AuraDesk.Core\System\CircuitBreaker.cs (1001 bytes)
   - AuraDesk.Core\System\GpuAdapterGuard.cs (4045 bytes)
@@ -54,7 +56,7 @@ a51943c Sprint 0 complete: Pure-Win32 daemon, 26H2 Branch A attacher, 8x8 occlus
   - AuraDesk.Core\System\SimulationHarness.cs (5900 bytes)
   - AuraDesk.Core\Tray\HotkeyController.cs (2312 bytes)
   - AuraDesk.Core\Tray\TrayDarkThemeHelper.cs (825 bytes)
-  - AuraDesk.Core\Tray\Win32TrayIcon.cs (6836 bytes)
+  - AuraDesk.Core\Tray\Win32TrayIcon.cs (7341 bytes)
   - AuraDesk.Manager\App.xaml (783 bytes)
   - AuraDesk.Manager\App.xaml.cs (6762 bytes)
   - AuraDesk.Manager\AssemblyInfo.cs (643 bytes)
@@ -79,28 +81,29 @@ a51943c Sprint 0 complete: Pure-Win32 daemon, 26H2 Branch A attacher, 8x8 occlus
   - AuraDesk.Shared\AssemblyInfo.cs (75 bytes)
   - AuraDesk.Shared\AuraDesk.Shared.csproj (288 bytes)
   - AuraDesk.Shared\Diagnostics\BoundedLogWriter.cs (1582 bytes)
-  - AuraDesk.Shared\Import\ManifestLoader.cs (7427 bytes)
+  - AuraDesk.Shared\Import\ManifestLoader.cs (13918 bytes)
   - AuraDesk.Shared\Ipc\ConfigStore.cs (2274 bytes)
   - AuraDesk.Shared\Ipc\ControlPipeChannel.cs (6914 bytes)
   - AuraDesk.Shared\Ipc\ReloadSignal.cs (1022 bytes)
   - AuraDesk.Shared\Ipc\TelemetryMmfStore.cs (3544 bytes)
   - AuraDesk.Shared\Models\AppConfig.cs (1512 bytes)
-  - AuraDesk.Shared\Models\AuraDeskJsonContext.cs (1197 bytes)
+  - AuraDesk.Shared\Models\AuraDeskJsonContext.cs (1362 bytes)
   - AuraDesk.Shared\Models\ControlMessages.cs (1266 bytes)
   - AuraDesk.Shared\Models\RuntimeStatusSnapshot.cs (884 bytes)
-  - AuraDesk.Shared\Models\WallpaperItem.cs (2059 bytes)
+  - AuraDesk.Shared\Models\WallpaperItem.cs (2631 bytes)
   - AuraDesk.Shared\Paths\AppPaths.cs (2939 bytes)
   - AuraDesk.slnx (275 bytes)
   - AuraDesk.Worker.Web\app.manifest (824 bytes)
-  - AuraDesk.Worker.Web\AuraDesk.Worker.Web.csproj (1207 bytes)
+  - AuraDesk.Worker.Web\AuraDesk.Worker.Web.csproj (1272 bytes)
   - AuraDesk.Worker.Web\Interop\WorkerNative.cs (6189 bytes)
-  - AuraDesk.Worker.Web\Program.cs (10460 bytes)
-  - AuraDesk.Worker.Web\WebSandboxPolicy.cs (9364 bytes)
-  - AuraDesk.Worker.Web\WebSurfaceWindow.cs (10840 bytes)
+  - AuraDesk.Worker.Web\Program.cs (11106 bytes)
+  - AuraDesk.Worker.Web\WebSandboxPolicy.cs (17984 bytes)
+  - AuraDesk.Worker.Web\WebSurfaceWindow.cs (12836 bytes)
   - AuraDesk.Worker.Web\Win32StaSynchronizationContext.cs (1500 bytes)
-  - build-release.ps1 (1907 bytes)
+  - build-release.ps1 (1909 bytes)
   - global.json (87 bytes)
   - README.md (2436 bytes)
+  - tools\Invoke-AuraStep.ps1 (12791 bytes)
   - tools\Update-ContextSnapshot.ps1 (3150 bytes)
 
 === 4. FULL UNABRIDGED SOURCE FILES ===
@@ -828,11 +831,12 @@ FILE: AuraDesk.Core\Desktop\DesktopAttacher.cs
 --------------------------------------------------------------------
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using Microsoft.Win32;
 using System.Text;
-using AuraDesk.Shared.Paths;
+using Microsoft.Win32;
 using AuraDesk.Core.Interop;
+using AuraDesk.Core.Rendering;
 using AuraDesk.Shared.Diagnostics;
+using AuraDesk.Shared.Paths;
 
 namespace AuraDesk.Core.Desktop;
 
@@ -848,6 +852,7 @@ internal sealed unsafe class DesktopAttacher : IDisposable
 {
     private readonly BoundedLogWriter _log;
     private readonly Dictionary<string, DesktopHostWindow> _hosts = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, DesktopHudOverlayWindow> _hudWindows = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, nint> _workerWebHwnds = new(StringComparer.OrdinalIgnoreCase);
     private List<MonitorDescriptor> _lastMonitors = [];
 
@@ -860,7 +865,9 @@ internal sealed unsafe class DesktopAttacher : IDisposable
     public int ParentOriginY { get; private set; }
     public int ActiveMonitorCount => _hosts.Count;
     public IReadOnlyList<MonitorDescriptor> Monitors => _lastMonitors;
+
     public IDesktopSurfacePainter? Painter { get; set; }
+    public BatteryScenePainter? HudPainter { get; set; }
 
     public DesktopAttacher(BoundedLogWriter log)
     {
@@ -927,6 +934,14 @@ internal sealed unsafe class DesktopAttacher : IDisposable
                 _hosts.Remove(existingKey);
             }
         }
+        foreach (string existingHud in _hudWindows.Keys.ToArray())
+        {
+            if (!liveNames.Contains(existingHud))
+            {
+                _hudWindows[existingHud].Dispose();
+                _hudWindows.Remove(existingHud);
+            }
+        }
 
         nint zAnchor = ActiveBranch == DesktopBranch.BranchA_Win11LayeredProgman ? DefViewHwnd : 0;
 
@@ -934,11 +949,30 @@ internal sealed unsafe class DesktopAttacher : IDisposable
         {
             Win32Native.RECT rel = ComputeRelativeBounds(mon.ScreenRect, originX, originY);
 
+            if (!_hudWindows.TryGetValue(mon.DeviceName, out DesktopHudOverlayWindow? hud) || Win32Native.IsWindow(hud.Handle) == 0)
+            {
+                hud?.Dispose();
+                hud = new DesktopHudOverlayWindow(mon.DeviceName, targetParent, rel, _log);
+                if (hud.Handle != 0)
+                    _hudWindows[mon.DeviceName] = hud;
+            }
+
+            if (hud.Handle != 0)
+            {
+                hud.UpdateZOrderAndBounds(rel, zAnchor);
+                zAnchor = hud.Handle;
+            }
+
             if (_workerWebHwnds.TryGetValue(mon.DeviceName, out nint webHwnd))
             {
                 if (Win32Native.IsWindow(webHwnd) != 0)
                 {
-                    // Worker.Web owns and stacks webHwnd directly under DefView; Core stacks its own host directly under webHwnd!
+                    if (zAnchor != 0)
+                    {
+                        _ = Win32Native.SetWindowPos(
+                            webHwnd, zAnchor, 0, 0, 0, 0,
+                            Win32Native.SWP_ASYNCWINDOWPOS | Win32Native.SWP_NOMOVE | Win32Native.SWP_NOSIZE | Win32Native.SWP_NOACTIVATE | Win32Native.SWP_NOOWNERZORDER | Win32Native.SWP_NOSENDCHANGING);
+                    }
                     zAnchor = webHwnd;
                 }
                 else
@@ -970,6 +1004,19 @@ internal sealed unsafe class DesktopAttacher : IDisposable
         return true;
     }
 
+    public nint GetZAnchorForWebSurface(string monitorDeviceName)
+    {
+        if (_hudWindows.TryGetValue(monitorDeviceName, out DesktopHudOverlayWindow? hud) && hud.Handle != 0 && Win32Native.IsWindow(hud.Handle) != 0)
+            return hud.Handle;
+        return ActiveBranch == DesktopBranch.BranchA_Win11LayeredProgman ? DefViewHwnd : 0;
+    }
+
+    public void RefreshHudOverlays(bool allowVisible)
+    {
+        foreach (DesktopHudOverlayWindow hud in _hudWindows.Values)
+            hud.RefreshAndPaint(HudPainter, allowVisible);
+    }
+
     public bool IsHealthy()
     {
         if (CurrentParentHwnd == 0 || Win32Native.IsWindow(CurrentParentHwnd) == 0 || _hosts.Count == 0)
@@ -991,6 +1038,10 @@ internal sealed unsafe class DesktopAttacher : IDisposable
                 foreach (DesktopHostWindow host in _hosts.Values)
                 {
                     if (child == host.Handle && !seenDefView) return false;
+                }
+                foreach (DesktopHudOverlayWindow hud in _hudWindows.Values)
+                {
+                    if (child == hud.Handle && !seenDefView) return false;
                 }
                 child = Win32Native.GetWindow(child, Win32Native.GW_HWNDNEXT);
             }
@@ -1049,6 +1100,12 @@ internal sealed unsafe class DesktopAttacher : IDisposable
             host.RequestRepaint(synchronous);
     }
 
+    public void DetachSurfacesOnly()
+    {
+        _workerWebHwnds.Clear();
+        DestroyAllHosts();
+    }
+
     public static List<MonitorDescriptor> EnumerateMonitors()
     {
         List<MonitorDescriptor> list = new(4);
@@ -1100,6 +1157,10 @@ internal sealed unsafe class DesktopAttacher : IDisposable
 
     private void DestroyAllHosts()
     {
+        foreach (DesktopHudOverlayWindow hud in _hudWindows.Values)
+            hud.Dispose();
+        _hudWindows.Clear();
+
         foreach (DesktopHostWindow host in _hosts.Values)
             host.Dispose();
         _hosts.Clear();
@@ -1285,6 +1346,245 @@ internal sealed unsafe class DesktopHostWindow : IDisposable
         if (Handle != 0)
         {
             s_instances.TryRemove(Handle, out _);
+            _ = Win32Native.DestroyWindow(Handle);
+            Handle = 0;
+        }
+    }
+}
+
+--------------------------------------------------------------------
+FILE: AuraDesk.Core\Desktop\DesktopHudOverlayWindow.cs
+--------------------------------------------------------------------
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using SkiaSharp;
+using AuraDesk.Core.Interop;
+using AuraDesk.Core.Rendering;
+using AuraDesk.Shared.Diagnostics;
+
+namespace AuraDesk.Core.Desktop;
+
+internal sealed unsafe partial class DesktopHudOverlayWindow : IDisposable
+{
+    private const string HudClassName = "AuraDesk_DesktopHudWnd";
+    private const uint WmNcHitTest = 0x0084;
+    private const nint HtTransparent = -1;
+    private const uint SwpHideWindow = 0x0080;
+    private const uint UlwAlpha = 0x00000002;
+    private const byte AcSrcOver = 0x00;
+    private const byte AcSrcAlpha = 0x01;
+
+    private static ushort s_classAtom;
+    private readonly BoundedLogWriter _log;
+    private bool _visible;
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct SIZE { public int cx, cy; }
+
+    [StructLayout(LayoutKind.Sequential, Pack = 1)]
+    private struct BLENDFUNCTION
+    {
+        public byte BlendOp;
+        public byte BlendFlags;
+        public byte SourceConstantAlpha;
+        public byte AlphaFormat;
+    }
+
+    [LibraryImport("user32.dll", SetLastError = true)]
+    private static partial nint GetDC(nint hWnd);
+
+    [LibraryImport("user32.dll")]
+    private static partial int ReleaseDC(nint hWnd, nint hDC);
+
+    [LibraryImport("user32.dll", SetLastError = true)]
+    private static partial int UpdateLayeredWindow(
+        nint hWnd, nint hdcDst, Win32Native.POINT* pptDst, SIZE* psize,
+        nint hdcSrc, Win32Native.POINT* pptSrc, uint crKey, BLENDFUNCTION* pblend, uint dwFlags);
+
+    [LibraryImport("gdi32.dll", SetLastError = true)]
+    private static partial nint CreateDIBSection(
+        nint hdc, Win32Native.BITMAPINFO* pbmi, uint usage, out void* ppvBits, nint hSection, uint offset);
+
+    [LibraryImport("gdi32.dll", SetLastError = true)]
+    private static partial nint SelectObject(nint hdc, nint h);
+
+    [LibraryImport("kernel32.dll")]
+    private static partial uint GetCurrentThreadId();
+
+    [LibraryImport("user32.dll", SetLastError = true)]
+    private static partial int AttachThreadInput(uint idAttach, uint idAttachTo, int fAttach);
+
+    public string DeviceName { get; }
+    public nint Handle { get; private set; }
+    public Win32Native.RECT MonitorRelativeBounds { get; private set; }
+
+    public DesktopHudOverlayWindow(string deviceName, nint parentHwnd, Win32Native.RECT monitorRelativeBounds, BoundedLogWriter log)
+    {
+        DeviceName = deviceName;
+        MonitorRelativeBounds = monitorRelativeBounds;
+        _log = log;
+        EnsureClassRegistered();
+        CreateLayeredHudWindow(parentHwnd, monitorRelativeBounds);
+    }
+
+    public void UpdateZOrderAndBounds(Win32Native.RECT monitorRelativeBounds, nint insertAfterHwnd)
+    {
+        MonitorRelativeBounds = monitorRelativeBounds;
+        if (Handle == 0) return;
+
+        _ = Win32Native.SetWindowPos(
+            Handle,
+            insertAfterHwnd,
+            0, 0, 0, 0,
+            Win32Native.SWP_NOMOVE | Win32Native.SWP_NOSIZE | Win32Native.SWP_NOACTIVATE | Win32Native.SWP_NOOWNERZORDER | Win32Native.SWP_NOSENDCHANGING);
+    }
+
+    public void RefreshAndPaint(BatteryScenePainter? painter, bool allowVisible)
+    {
+        if (Handle == 0) return;
+
+        int monW = MonitorRelativeBounds.Width;
+        int monH = MonitorRelativeBounds.Height;
+        if (!allowVisible || painter is null || monW <= 0 || monH <= 0 ||
+            !painter.TryComputeHudWindowLayout(DeviceName, monW, monH, out int localX, out int localY, out int winW, out int winH, out string? mediaLabel))
+        {
+            HideOverlay();
+            return;
+        }
+
+        int relX = MonitorRelativeBounds.Left + localX;
+        int relY = MonitorRelativeBounds.Top + localY;
+
+        nint screenDc = GetDC(0);
+        if (screenDc == 0) return;
+        nint memDc = Win32Native.CreateCompatibleDC(screenDc);
+        nint hDib = 0;
+        nint oldBmp = 0;
+
+        try
+        {
+            if (memDc == 0) return;
+
+            Win32Native.BITMAPINFO bmi = default;
+            bmi.bmiHeader.biSize = (uint)sizeof(Win32Native.BITMAPINFOHEADER);
+            bmi.bmiHeader.biWidth = winW;
+            bmi.bmiHeader.biHeight = -winH;
+            bmi.bmiHeader.biPlanes = 1;
+            bmi.bmiHeader.biBitCount = 32;
+
+            hDib = CreateDIBSection(screenDc, &bmi, Win32Native.DIB_RGB_COLORS, out void* bits, 0, 0);
+            if (hDib == 0 || bits == null) return;
+            oldBmp = SelectObject(memDc, hDib);
+
+            SKImageInfo info = new(winW, winH, SKColorType.Bgra8888, SKAlphaType.Premul);
+            using (SKSurface? skSurface = SKSurface.Create(info, (nint)bits, winW * 4))
+            {
+                if (skSurface is null) return;
+                painter.DrawHudIntoOverlaySurface(skSurface.Canvas, DeviceName, monW, monH, localX, localY, mediaLabel);
+                skSurface.Canvas.Flush();
+            }
+
+            _ = Win32Native.SetWindowPos(
+                Handle, 0, relX, relY, winW, winH,
+                0x0004 /* SWP_NOZORDER */ | Win32Native.SWP_NOACTIVATE | Win32Native.SWP_NOOWNERZORDER | Win32Native.SWP_NOSENDCHANGING);
+
+            SIZE sz = new() { cx = winW, cy = winH };
+            Win32Native.POINT ptSrc = default;
+            BLENDFUNCTION blend = new()
+            {
+                BlendOp = AcSrcOver,
+                BlendFlags = 0,
+                SourceConstantAlpha = 255,
+                AlphaFormat = AcSrcAlpha
+            };
+
+            int ok = UpdateLayeredWindow(Handle, screenDc, null, &sz, memDc, &ptSrc, 0, &blend, UlwAlpha);
+            if (ok == 0)
+            {
+                _log.Warn($"DesktopHudOverlayWindow UpdateLayeredWindow failed on {DeviceName} (err={Marshal.GetLastPInvokeError()}).");
+                return;
+            }
+
+            if (!_visible)
+            {
+                _ = Win32Native.ShowWindow(Handle, Win32Native.SW_SHOWNOACTIVATE);
+                _visible = true;
+            }
+        }
+        finally
+        {
+            SKGraphics.PurgeAllCaches();
+            if (oldBmp != 0 && memDc != 0) _ = SelectObject(memDc, oldBmp);
+            if (hDib != 0) _ = Win32Native.DeleteObject(hDib);
+            if (memDc != 0) _ = Win32Native.DeleteDC(memDc);
+            _ = ReleaseDC(0, screenDc);
+        }
+    }
+
+    public void HideOverlay()
+    {
+        if (Handle == 0 || !_visible) return;
+        _ = Win32Native.SetWindowPos(
+            Handle, 0, 0, 0, 0, 0,
+            SwpHideWindow | Win32Native.SWP_NOMOVE | Win32Native.SWP_NOSIZE | 0x0004 /* SWP_NOZORDER */ | Win32Native.SWP_NOACTIVATE | Win32Native.SWP_NOSENDCHANGING);
+        _visible = false;
+    }
+
+    private static void EnsureClassRegistered()
+    {
+        if (s_classAtom != 0) return;
+        nint hInst = Win32Native.GetModuleHandleW(null);
+        fixed (char* clsPtr = HudClassName)
+        {
+            Win32Native.WNDCLASSEXW wcex = default;
+            wcex.cbSize = (uint)sizeof(Win32Native.WNDCLASSEXW);
+            wcex.lpfnWndProc = &HudWndProc;
+            wcex.hInstance = hInst;
+            wcex.lpszClassName = clsPtr;
+            s_classAtom = Win32Native.RegisterClassExW(&wcex);
+        }
+    }
+
+    private void CreateLayeredHudWindow(nint parentHwnd, Win32Native.RECT monRel)
+    {
+        nint hInst = Win32Native.GetModuleHandleW(null);
+        fixed (char* clsPtr = HudClassName)
+        fixed (char* titlePtr = "AuraDeskHudOverlay")
+        {
+            Handle = Win32Native.CreateWindowExW(
+                Win32Native.WS_EX_LAYERED | Win32Native.WS_EX_TRANSPARENT | Win32Native.WS_EX_NOACTIVATE | Win32Native.WS_EX_NOPARENTNOTIFY | Win32Native.WS_EX_TOOLWINDOW,
+                clsPtr,
+                titlePtr,
+                Win32Native.WS_CHILD | Win32Native.WS_CLIPSIBLINGS,
+                monRel.Left + 24, monRel.Top + 24, 240, 96,
+                parentHwnd,
+                0,
+                hInst,
+                null);
+        }
+
+        if (Handle != 0)
+        {
+            uint parentTid = Win32Native.GetWindowThreadProcessId(parentHwnd, out _);
+            uint myTid = GetCurrentThreadId();
+            if (parentTid != 0 && parentTid != myTid)
+                _ = AttachThreadInput(myTid, parentTid, 0);
+        }
+    }
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
+    private static nint HudWndProc(nint hwnd, uint msg, nuint wParam, nint lParam)
+    {
+        if (msg == WmNcHitTest) return HtTransparent;
+        if (msg == Win32Native.WM_ERASEBKGND) return 1;
+        return Win32Native.DefWindowProcW(hwnd, msg, wParam, lParam);
+    }
+
+    public void Dispose()
+    {
+        _visible = false;
+        if (Handle != 0)
+        {
             _ = Win32Native.DestroyWindow(Handle);
             Handle = 0;
         }
@@ -2543,6 +2843,7 @@ internal sealed unsafe class IdleActivityGuard : IDisposable
 
     private readonly nint _controllerHwnd;
     private readonly BoundedLogWriter _log;
+    private readonly uint[] _lastXInputPackets = [uint.MaxValue, uint.MaxValue, uint.MaxValue, uint.MaxValue];
     private bool _timerArmed;
 
     public IdleActivityGuard(nint controllerHwnd, BoundedLogWriter log)
@@ -2554,11 +2855,9 @@ internal sealed unsafe class IdleActivityGuard : IDisposable
     public void ArmDeltaTimer(int idleMinutes, bool enabled)
     {
         if (!enabled) { Disarm(); return; }
-
         uint thresholdMs = (uint)Math.Clamp(idleMinutes, 1, 120) * 60_000u;
         uint currentIdleMs = GetCurrentUserIdleMs();
         uint remainingMs = currentIdleMs >= thresholdMs ? 250u : Math.Max(250u, thresholdMs - currentIdleMs);
-
         _ = Win32Native.SetTimer(_controllerHwnd, IdleDeltaTimerId, remainingMs, 0);
         _timerArmed = true;
     }
@@ -2575,7 +2874,6 @@ internal sealed unsafe class IdleActivityGuard : IDisposable
     public bool ShouldEnterFocusHub(int idleMinutes, bool isDisplayOn, bool isSessionLocked, bool bypassIdleClockForSim = false)
     {
         if (!isDisplayOn || isSessionLocked) return false;
-
         if (!bypassIdleClockForSim)
         {
             uint thresholdMs = (uint)Math.Clamp(idleMinutes, 1, 120) * 60_000u;
@@ -2613,11 +2911,10 @@ internal sealed unsafe class IdleActivityGuard : IDisposable
         return Win32Native.GetLastInputInfo(ref lii) != 0 ? unchecked(Win32Native.GetTickCount() - lii.dwTime) : 0;
     }
 
-    private static bool IsAnyXInputControllerActive()
+    private bool IsAnyXInputControllerActive()
     {
         nint hMod = Win32Native.LoadLibraryW("xinput1_4.dll");
         if (hMod == 0) return false;
-
         try
         {
             ReadOnlySpan<byte> procName = "XInputGetState\0"u8;
@@ -2626,37 +2923,24 @@ internal sealed unsafe class IdleActivityGuard : IDisposable
             if (fnPtr == 0) return false;
 
             var xinputGetState = (delegate* unmanaged[Stdcall]<uint, Win32Native.XINPUT_STATE*, uint>)fnPtr;
-            uint* initialPackets = stackalloc uint[MaxXInputSlots];
-            bool anyConnected = false;
+            bool active = false;
 
             for (uint slot = 0; slot < MaxXInputSlots; slot++)
             {
                 Win32Native.XINPUT_STATE st = default;
                 if (xinputGetState(slot, &st) == 0)
                 {
-                    anyConnected = true;
-                    *(initialPackets + slot) = st.dwPacketNumber;
-                    if (IsGamepadDeflected(in st.Gamepad)) return true;
+                    uint prev = _lastXInputPackets[slot];
+                    _lastXInputPackets[slot] = st.dwPacketNumber;
+                    if (IsGamepadDeflected(in st.Gamepad) || (prev != uint.MaxValue && prev != st.dwPacketNumber))
+                        active = true;
                 }
                 else
                 {
-                    *(initialPackets + slot) = uint.MaxValue;
+                    _lastXInputPackets[slot] = uint.MaxValue;
                 }
             }
-
-            if (!anyConnected) return false;
-
-            Thread.Sleep(120);
-            for (uint slot = 0; slot < MaxXInputSlots; slot++)
-            {
-                uint prev = *(initialPackets + slot);
-                if (prev == uint.MaxValue) continue;
-                Win32Native.XINPUT_STATE st2 = default;
-                if (xinputGetState(slot, &st2) == 0 && (st2.dwPacketNumber != prev || IsGamepadDeflected(in st2.Gamepad)))
-                    return true;
-            }
-
-            return false;
+            return active;
         }
         finally { _ = Win32Native.FreeLibrary(hMod); }
     }
@@ -2990,9 +3274,8 @@ internal static unsafe class Program
 {
     private const string MutexName = @"Local\AuraDesk_Core_SingleInstance";
     private const string WindowClassName = "AuraDesk_DaemonControllerWnd";
-    private const nuint BatteryMinuteTimerId = 0xD004;
+    private const nuint HudMinuteTimerId = 0xD004;
     private const nuint BatteryPreviewTimerId = 0xD009;
-
     private static DaemonRuntime? s_runtime;
 
     public static int Main(string[] args)
@@ -3043,7 +3326,6 @@ internal static unsafe class Program
         private readonly CancellationTokenSource _ipcCts = new();
         private readonly uint _taskbarCreatedMsg;
         private readonly bool _isDgpuMuxOnly;
-
 #if DEBUG
         private readonly SimulationState _simState = new();
 #endif
@@ -3066,7 +3348,6 @@ internal static unsafe class Program
             _log = log;
             _config = ConfigStore.LoadOrDefault();
             _lastHandledFocusReqTicks = _config.ForceFocusSessionUntilUtcTicks;
-
             if (string.IsNullOrWhiteSpace(_config.SavedOsWallpaperPath))
             {
                 _config.SavedOsWallpaperPath = DesktopAttacher.CaptureCurrentOsWallpaperPath();
@@ -3076,9 +3357,12 @@ internal static unsafe class Program
 
             _jobManager = new JobObjectManager(log);
             _painter = new BatteryScenePainter(log);
-            _attacher = new DesktopAttacher(log) { Painter = _painter };
+            _attacher = new DesktopAttacher(log) { Painter = _painter, HudPainter = _painter };
             _webController = new WebWorkerController(_jobManager, _attacher, log);
-            _focusOverlay = new StandbyFocusOverlay(log, OnFocusOverlayDismissRequested);
+            _focusOverlay = new StandbyFocusOverlay(
+                log,
+                OnFocusOverlayDismissRequested,
+                () => _tray?.ShowWarningToast("AuraDesk Focus", "25m Focus session completed."));
             _taskbarCreatedMsg = Win32Native.RegisterWindowMessageW("TaskbarCreated");
 
             string coreExe = Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "AuraDesk.Core.exe");
@@ -3096,8 +3380,8 @@ internal static unsafe class Program
                 wcex.lpfnWndProc = &WndProcThunk;
                 wcex.hInstance = hInst;
                 wcex.lpszClassName = clsPtr;
-
                 if (Win32Native.RegisterClassExW(&wcex) == 0) return 1;
+
                 _hwnd = Win32Native.CreateWindowExW(
                     Win32Native.WS_EX_TOOLWINDOW | Win32Native.WS_EX_NOACTIVATE,
                     clsPtr, titlePtr, Win32Native.WS_POPUP, 0, 0, 0, 0, 0, 0, hInst, null);
@@ -3112,11 +3396,10 @@ internal static unsafe class Program
             _occlusionMonitor = new GridOcclusionMonitor(_hwnd, OnOcclusionEventTriggered);
             _idleGuard = new IdleActivityGuard(_hwnd, _log);
 
-            _painter.RefreshBackdropSource(ResolveDefaultWallpaper());
             SyncPainterSettings();
             ReconcileDesktopWithGuard();
+            _painter.ConfigureMonitorBackdrops(_config, _attacher.Monitors);
             _ = _occlusionMonitor.Evaluate(_attacher.Monitors);
-
             if (_watchdog.CheckOsWallpaperConflictOnce() is { } osWarn)
                 _tray.ShowWarningToast("AuraDesk Power Guard", osWarn);
 
@@ -3128,7 +3411,7 @@ internal static unsafe class Program
             _ = Task.Run(() => ControlPipeChannel.RunServerLoopAsync(ControlPipeNames.ManagerToCore, EnqueuePipeMessage, _ipcCts.Token));
             _ = Task.Run(() => ControlPipeChannel.RunServerLoopAsync(ControlPipeNames.WorkerToCore, EnqueuePipeMessage, _ipcCts.Token));
 
-            RecomputeOperatingState(forceSyncPaintOnBattery: true);
+            RecomputeOperatingState(forceBackdropRepaint: true);
             ProcessHardening.TrimStartupWorkingSet();
             PublishTelemetry();
 
@@ -3153,7 +3436,7 @@ internal static unsafe class Program
         {
             if (!_focusOverlay.IsVisible) return;
             _ = _focusOverlay.DismissImmediate(_hwnd);
-            RecomputeOperatingState(forceSyncPaintOnBattery: true);
+            RecomputeOperatingState(forceBackdropRepaint: false);
             PublishTelemetry();
         }
 
@@ -3170,7 +3453,7 @@ internal static unsafe class Program
             _focusOverlay.Use12HourClock = _config.Use12HourClock;
             if (_focusOverlay.ShowOnPrimaryMonitor(_hwnd, manualLaunch: true))
             {
-                RecomputeOperatingState(forceSyncPaintOnBattery: false);
+                RecomputeOperatingState(forceBackdropRepaint: false);
                 PublishTelemetry();
             }
         }
@@ -3211,15 +3494,15 @@ internal static unsafe class Program
                     else if (wParam == BatteryPreviewTimerId)
                     {
                         _ = Win32Native.KillTimer(_hwnd, BatteryPreviewTimerId);
-                        RecomputeOperatingState(forceSyncPaintOnBattery: true);
+                        RecomputeOperatingState(forceBackdropRepaint: false);
                         PublishTelemetry();
                     }
-                    else if (wParam == BatteryMinuteTimerId)
+                    else if (wParam == HudMinuteTimerId)
                     {
-                        if (_operatingState == OperatingState.BatteryLivingStill)
+                        if (ShouldShowDesktopHud())
                         {
                             SyncPainterSettings();
-                            _attacher.RepaintAll(synchronous: false);
+                            _attacher.RefreshHudOverlays(allowVisible: true);
                             ArmNextMinuteAlignedTick();
                         }
                         else DisarmMinuteTick();
@@ -3235,7 +3518,7 @@ internal static unsafe class Program
                             _focusOverlay.Use12HourClock = _config.Use12HourClock;
                             if (_focusOverlay.ShowOnPrimaryMonitor(_hwnd, manualLaunch: false))
                             {
-                                RecomputeOperatingState(forceSyncPaintOnBattery: false);
+                                RecomputeOperatingState(forceBackdropRepaint: false);
                                 PublishTelemetry();
                             }
                         }
@@ -3255,7 +3538,7 @@ internal static unsafe class Program
                     {
                         var (_, _, dispOn, locked) = GetEffectiveSignals();
                         if (!dispOn || locked) _ = _focusOverlay.DismissImmediate(_hwnd);
-                        RecomputeOperatingState(forceSyncPaintOnBattery: true);
+                        RecomputeOperatingState(forceBackdropRepaint: false);
                         PublishTelemetry();
                     }
                     return 1;
@@ -3264,7 +3547,7 @@ internal static unsafe class Program
                     if (_sessionMonitor?.HandleSessionChange(wParam) ?? false)
                     {
                         if (_sessionMonitor.IsSessionLocked) _ = _focusOverlay.DismissImmediate(_hwnd);
-                        RecomputeOperatingState(forceSyncPaintOnBattery: true);
+                        RecomputeOperatingState(forceBackdropRepaint: false);
                         PublishTelemetry();
                     }
                     return 0;
@@ -3293,6 +3576,7 @@ internal static unsafe class Program
                 case Win32Native.WM_CLOSE:
                     _ = _focusOverlay.DismissImmediate(_hwnd);
                     _webController.TerminateWorkerImmediate();
+                    _attacher.DetachSurfacesOnly();
                     DesktopAttacher.RestoreWindowsDesktopWallpaper(_config.SavedOsWallpaperPath);
                     _ = Win32Native.DestroyWindow(hwnd);
                     return 0;
@@ -3301,39 +3585,36 @@ internal static unsafe class Program
                     Win32Native.PostQuitMessage(0);
                     return 0;
             }
-
             return Win32Native.DefWindowProcW(hwnd, msg, wParam, lParam);
         }
 
         private void ReloadAndApplyConfig()
         {
             _config = ConfigStore.LoadOrDefault();
+            bool startFocusRequested = false;
 
             if (_config.ForceFocusSessionUntilUtcTicks != _lastHandledFocusReqTicks)
             {
                 _lastHandledFocusReqTicks = _config.ForceFocusSessionUntilUtcTicks;
-                if (_config.ForceFocusSessionUntilUtcTicks > DateTime.UtcNow.Ticks)
-                {
-                    ToggleManualFocusSession(forceOpenOnly: true);
-                    return;
-                }
+                startFocusRequested = _config.ForceFocusSessionUntilUtcTicks > DateTime.UtcNow.Ticks;
             }
 
             if (_config.PowerMode == PowerOverrideMode.ForcePaused)
             {
                 _webController.TerminateWorkerImmediate();
-                _attacher.Dispose();
+                _attacher.DetachSurfacesOnly();
                 DesktopAttacher.RestoreWindowsDesktopWallpaper(_config.SavedOsWallpaperPath);
-                RecomputeOperatingState(forceSyncPaintOnBattery: false);
+                RecomputeOperatingState(forceBackdropRepaint: false);
+                if (startFocusRequested) ToggleManualFocusSession(forceOpenOnly: true);
                 PublishTelemetry();
                 return;
             }
 
             if (!_attacher.IsHealthy()) ReconcileDesktopWithGuard();
-            _painter.RefreshBackdropSource(ResolveDefaultWallpaper());
-            RecomputeOperatingState(forceSyncPaintOnBattery: true);
-            _attacher.RepaintAll(synchronous: true);
+            _painter.ConfigureMonitorBackdrops(_config, _attacher.Monitors);
+            RecomputeOperatingState(forceBackdropRepaint: true);
             _webController.PushAllMonitorWallpapers(_config, GetEffectiveOcclusionMap());
+            if (startFocusRequested) ToggleManualFocusSession(forceOpenOnly: true);
             PublishTelemetry();
         }
 
@@ -3341,7 +3622,7 @@ internal static unsafe class Program
         {
             if (_occlusionMonitor is not null && _occlusionMonitor.Evaluate(_attacher.Monitors))
             {
-                RecomputeOperatingState(forceSyncPaintOnBattery: true);
+                RecomputeOperatingState(forceBackdropRepaint: false);
                 PublishTelemetry();
             }
         }
@@ -3367,7 +3648,7 @@ internal static unsafe class Program
             {
                 _webController.TerminateWorkerImmediate();
                 _tray?.ShowWarningToast("AuraDesk Safe Mode", $"{reason} Click tray icon to resume.");
-                RecomputeOperatingState(forceSyncPaintOnBattery: true);
+                RecomputeOperatingState(forceBackdropRepaint: true);
             }
         }
 
@@ -3384,7 +3665,14 @@ internal static unsafe class Program
                 case TrayMenuAction.ToggleIcons:
                     _ = HotkeyController.ToggleDesktopIcons();
                     break;
+                case TrayMenuAction.ResumeFromPause:
+                    _config.PowerMode = PowerOverrideMode.Automatic;
+                    ConfigStore.SaveAtomic(_config);
+                    ReloadAndApplyConfig();
+                    break;
                 case TrayMenuAction.ToggleAllowOnBattery:
+                    if (_config.PowerMode == PowerOverrideMode.ForcePaused)
+                        _config.PowerMode = PowerOverrideMode.Automatic;
                     _config.BatteryPolicy = _config.BatteryPolicy == BatteryMotionPolicy.EcoStillOnBattery
                         ? BatteryMotionPolicy.PlayUntilBatterySaver
                         : BatteryMotionPolicy.EcoStillOnBattery;
@@ -3400,6 +3688,9 @@ internal static unsafe class Program
                     break;
                 case TrayMenuAction.ResetSafeMode:
                     _circuitBreaker.Reset();
+                    if (_config.PowerMode == PowerOverrideMode.ForcePaused)
+                        _config.PowerMode = PowerOverrideMode.Automatic;
+                    ConfigStore.SaveAtomic(_config);
                     ReloadAndApplyConfig();
                     break;
                 case TrayMenuAction.ExitAuraDesk:
@@ -3443,7 +3734,9 @@ internal static unsafe class Program
         {
             if (string.Equals(flag, "honest-audit", StringComparison.OrdinalIgnoreCase))
             {
-                SimulationCliRunner.RunHonestDebtAudit(_painter);
+                BackdropPaintMode prevMode = _painter.PaintMode;
+                try { SimulationCliRunner.RunHonestDebtAudit(_painter); }
+                finally { _painter.PaintMode = prevMode; }
                 return;
             }
             if (string.Equals(flag, "inspect-desktop", StringComparison.OrdinalIgnoreCase))
@@ -3461,23 +3754,19 @@ internal static unsafe class Program
             {
                 string outFile = Path.Combine(AppPaths.LogsDir, "gate4_focus.txt");
                 if (File.Exists(outFile)) File.Delete(outFile);
-
                 _ = Win32Native.SetThreadExecutionState(Win32Native.ES_CONTINUOUS | Win32Native.ES_DISPLAY_REQUIRED);
                 bool blockedByVideo;
                 try { blockedByVideo = !(_idleGuard?.ShouldEnterFocusHub(5, true, false, bypassIdleClockForSim: true) ?? true); }
                 finally { _ = Win32Native.SetThreadExecutionState(Win32Native.ES_CONTINUOUS); }
-
                 nint fgBefore = Win32Native.GetForegroundWindow();
                 _ = _focusOverlay.ShowOnPrimaryMonitor(_hwnd, manualLaunch: false);
                 bool focusPreserved = (fgBefore == Win32Native.GetForegroundWindow());
                 double wakeMs = _focusOverlay.DismissImmediate(_hwnd);
-
                 File.WriteAllText(outFile, string.Create(CultureInfo.InvariantCulture, $"PASS|BlockedDuringVideo={blockedByVideo}|FocusPreserved={focusPreserved}|WakeMs={wakeMs:F2}"));
                 return;
             }
-
             _simState.ApplyFlag(flag);
-            RecomputeOperatingState(forceSyncPaintOnBattery: true);
+            RecomputeOperatingState(forceBackdropRepaint: false);
             if (_simState.ForceOcclusion == OcclusionTier.DeepSuspend) _webController.ForceDeepSuspendNow();
             PublishTelemetry();
         }
@@ -3511,15 +3800,10 @@ internal static unsafe class Program
             return (_occlusionMonitor?.OccludedMonitorCount ?? 0, _occlusionMonitor?.AllMonitorsOccluded ?? false, _occlusionMonitor?.MaxTileCount ?? 0);
         }
 
-        private WallpaperItem? ResolveDefaultWallpaper()
-        {
-            if (!string.IsNullOrWhiteSpace(_config.DefaultWallpaperId))
-            {
-                foreach (WallpaperItem item in _config.Wallpapers)
-                    if (string.Equals(item.Id, _config.DefaultWallpaperId, StringComparison.OrdinalIgnoreCase)) return item;
-            }
-            return _config.Wallpapers.FirstOrDefault();
-        }
+        private bool ShouldShowDesktopHud() =>
+            _config.PowerMode != PowerOverrideMode.ForcePaused &&
+            (_config.ShowBatteryClockOverlay || _config.ShowBatteryPillOverlay || _config.ShowNowPlayingOverlay) &&
+            _operatingState is OperatingState.AcLive or OperatingState.AcOccludedSoftFreeze or OperatingState.BatteryLivingStill;
 
         private void SyncPainterSettings()
         {
@@ -3550,11 +3834,10 @@ internal static unsafe class Program
             return (onBat, saver, dispOn, locked);
         }
 
-        private void RecomputeOperatingState(bool forceSyncPaintOnBattery)
+        private void RecomputeOperatingState(bool forceBackdropRepaint)
         {
             var (onBat, saver, dispOn, locked) = GetEffectiveSignals();
             var (_, allOccl, maxTiles) = GetEffectiveOcclusionSummary();
-            OperatingState prevState = _operatingState;
 
             long nowUtc = DateTime.UtcNow.Ticks;
             bool previewActive = false;
@@ -3597,27 +3880,30 @@ internal static unsafe class Program
             _occlusionMonitor?.SetPaused(!awakeAndHealthy);
             _idleGuard?.ArmDeltaTimer(_config.FocusHubIdleMinutes, _config.EnableStandbyFocusHub && dispOn && !locked && !_focusOverlay.IsVisible);
 
-            if (awakeAndHealthy && !_attacher.IsHealthy()) ReconcileDesktopWithGuard();
+            if (awakeAndHealthy && !_attacher.IsHealthy())
+            {
+                ReconcileDesktopWithGuard();
+                _painter.ConfigureMonitorBackdrops(_config, _attacher.Monitors);
+                forceBackdropRepaint = true;
+            }
 
             SyncPainterSettings();
-            BackdropPaintMode desiredPaintMode = _operatingState == OperatingState.BatteryLivingStill ? BackdropPaintMode.BatteryLivingStill : BackdropPaintMode.AcCleanUnderlay;
-            bool modeChanged = _painter.PaintMode != desiredPaintMode || prevState != _operatingState;
-            _painter.PaintMode = desiredPaintMode;
+            _painter.PaintMode = BackdropPaintMode.AcCleanUnderlay;
 
             if (_config.PowerMode != PowerOverrideMode.ForcePaused)
             {
-                if (_operatingState == OperatingState.BatteryLivingStill)
-                {
-                    if (forceSyncPaintOnBattery || modeChanged) _attacher.RepaintAll(synchronous: true);
-                    ArmNextMinuteAlignedTick();
-                }
-                else
-                {
-                    DisarmMinuteTick();
-                    if (modeChanged && awakeAndHealthy) _attacher.RepaintAll(synchronous: true);
-                }
+                if (forceBackdropRepaint && awakeAndHealthy)
+                    _attacher.RepaintAll(synchronous: true);
+
+                bool showHud = ShouldShowDesktopHud();
+                _attacher.RefreshHudOverlays(allowVisible: showHud);
+                if (showHud) ArmNextMinuteAlignedTick();
+                else DisarmMinuteTick();
             }
-            else DisarmMinuteTick();
+            else
+            {
+                DisarmMinuteTick();
+            }
 
             ReconcileWorkerAndPublish();
         }
@@ -3626,13 +3912,13 @@ internal static unsafe class Program
         {
             DateTime now = DateTime.Now;
             uint delayMs = (uint)Math.Clamp(60_000 - (now.Second * 1000 + now.Millisecond) + 30, 250, 60_050);
-            _ = Win32Native.SetTimer(_hwnd, BatteryMinuteTimerId, delayMs, 0);
+            _ = Win32Native.SetTimer(_hwnd, HudMinuteTimerId, delayMs, 0);
             _minuteTimerArmed = true;
         }
 
         private void DisarmMinuteTick()
         {
-            if (_minuteTimerArmed) { _ = Win32Native.KillTimer(_hwnd, BatteryMinuteTimerId); _minuteTimerArmed = false; }
+            if (_minuteTimerArmed) { _ = Win32Native.KillTimer(_hwnd, HudMinuteTimerId); _minuteTimerArmed = false; }
         }
 
         private void PublishTelemetry()
@@ -3706,17 +3992,32 @@ internal enum BackdropPaintMode : byte
 
 internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisposable
 {
-    private sealed record CachedMonitorBackdrop(int Width, int Height, byte[] JpegBytes, double AnchorLuminance);
+    private sealed record MonitorVisualSpec(
+        string? SourcePath,
+        WallpaperFitMode FitMode,
+        int Brightness,
+        int Contrast,
+        int Saturation,
+        int DimOverlay,
+        int SpanOffsetX,
+        int SpanOffsetY,
+        int SpanTotalW,
+        int SpanTotalH,
+        bool IsSpan,
+        bool SuppressClock);
+
+    private sealed record CachedMonitorBackdrop(int Width, int Height, byte[] JpegBytes, double[] AnchorLuminances);
 
     private readonly BoundedLogWriter _log;
+    private readonly Dictionary<string, MonitorVisualSpec> _specs = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, CachedMonitorBackdrop> _cache = new(StringComparer.OrdinalIgnoreCase);
     private readonly Lock _sync = new();
     private readonly SKTypeface _monoBoldFace;
     private readonly SKTypeface _monoMedFace;
     private readonly SKTypeface _sansRegFace;
-    private string? _sourceImagePath;
+    private MonitorVisualSpec _defaultSpec;
 
-    public BackdropPaintMode PaintMode { get; set; } = BackdropPaintMode.BatteryLivingStill;
+    public BackdropPaintMode PaintMode { get; set; } = BackdropPaintMode.AcCleanUnderlay;
     public bool ShowClockOverlay { get; set; } = true;
     public bool ShowBatteryPill { get; set; } = true;
     public bool ShowNowPlaying { get; set; }
@@ -3740,52 +4041,93 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
         _monoMedFace  = SKTypeface.FromFamilyName("Cascadia Mono", medium) ?? SKTypeface.Default;
         _sansRegFace  = SKTypeface.FromFamilyName("Segoe UI Variable Text", SKFontStyle.Normal) ?? SKTypeface.Default;
 
-        RefreshBackdropSource(null);
+        _defaultSpec = BuildSpecFromItem(null, 0, 0, 0, 0, false);
     }
 
     public void RefreshBackdropSource(WallpaperItem? activeItem)
     {
-        string? candidate = null;
-
-        if (activeItem is not null)
-        {
-            if (!string.IsNullOrWhiteSpace(activeItem.CustomPosterPath) && File.Exists(activeItem.CustomPosterPath))
-                candidate = activeItem.CustomPosterPath;
-            else if (activeItem.Kind == WallpaperKind.StaticImage &&
-                     AppPaths.IsSafeRelativeSubPath(activeItem.FolderPath, activeItem.EntryFile, out string imgFull) &&
-                     File.Exists(imgFull))
-                candidate = imgFull;
-            else
-            {
-                string posterCache = AppPaths.GetPosterCachePath(activeItem.Id);
-                if (File.Exists(posterCache)) candidate = posterCache;
-            }
-        }
-
-        if (candidate is null)
-        {
-            try
-            {
-                using RegistryKey? deskKey = Registry.CurrentUser.OpenSubKey(@"Control Panel\Desktop");
-                string? osWp = deskKey?.GetValue("WallPaper") as string;
-                if (!string.IsNullOrWhiteSpace(osWp) && File.Exists(osWp))
-                {
-                    string ext = Path.GetExtension(osWp).ToLowerInvariant();
-                    if (ext is ".jpg" or ".jpeg" or ".png" or ".bmp" or ".webp")
-                        candidate = osWp;
-                }
-            }
-            catch { }
-        }
-
+        MonitorVisualSpec next = BuildSpecFromItem(activeItem, 0, 0, 0, 0, false);
         lock (_sync)
         {
-            if (!string.Equals(_sourceImagePath, candidate, StringComparison.OrdinalIgnoreCase))
+            if (_defaultSpec != next)
             {
-                _sourceImagePath = candidate;
+                _defaultSpec = next;
+                _specs.Clear();
                 _cache.Clear();
             }
         }
+    }
+
+    public void ConfigureMonitorBackdrops(AppConfig config, IReadOnlyList<MonitorDescriptor> monitors)
+    {
+        int minX = 0, minY = 0, maxR = 1920, maxB = 1080;
+        if (monitors.Count > 0)
+        {
+            minX = int.MaxValue; minY = int.MaxValue; maxR = int.MinValue; maxB = int.MinValue;
+            foreach (var m in monitors)
+            {
+                if (m.ScreenRect.Left < minX) minX = m.ScreenRect.Left;
+                if (m.ScreenRect.Top < minY) minY = m.ScreenRect.Top;
+                if (m.ScreenRect.Right > maxR) maxR = m.ScreenRect.Right;
+                if (m.ScreenRect.Bottom > maxB) maxB = m.ScreenRect.Bottom;
+            }
+        }
+
+        WallpaperItem? defWp = ResolveItem(config, null);
+        MonitorVisualSpec nextDef = BuildSpecFromItem(defWp, 0, 0, 0, 0, false);
+
+        lock (_sync)
+        {
+            if (_defaultSpec != nextDef)
+            {
+                _defaultSpec = nextDef;
+                _cache.Remove("HONEST_4K_AUDIT");
+            }
+
+            bool isSpan = config.MonitorLayout == MultiMonitorMode.Span && monitors.Count > 0;
+            int spanW = Math.Max(1, maxR - minX);
+            int spanH = Math.Max(1, maxB - minY);
+
+            foreach (var mon in monitors)
+            {
+                WallpaperItem? wp = config.MonitorLayout == MultiMonitorMode.PerMonitor
+                    ? ResolveItem(config, mon.DeviceName)
+                    : defWp;
+
+                MonitorVisualSpec spec = BuildSpecFromItem(
+                    wp,
+                    isSpan ? (mon.ScreenRect.Left - minX) : 0,
+                    isSpan ? (mon.ScreenRect.Top - minY) : 0,
+                    isSpan ? spanW : mon.ScreenRect.Width,
+                    isSpan ? spanH : mon.ScreenRect.Height,
+                    isSpan);
+
+                if (!_specs.TryGetValue(mon.DeviceName, out MonitorVisualSpec? prev) || prev != spec)
+                {
+                    _specs[mon.DeviceName] = spec;
+                    _cache.Remove(mon.DeviceName);
+                }
+            }
+        }
+    }
+
+    public bool IsClockSuppressedOnMonitor(string deviceName)
+    {
+        lock (_sync)
+        {
+            return _specs.TryGetValue(deviceName, out var s) ? s.SuppressClock : _defaultSpec.SuppressClock;
+        }
+    }
+
+    public double GetAnchorLuminance(string deviceName, DesktopHudAnchor anchor)
+    {
+        int idx = Math.Clamp((int)anchor, 0, 5);
+        lock (_sync)
+        {
+            if (_cache.TryGetValue(deviceName, out var c) && c.AnchorLuminances.Length == 6)
+                return c.AnchorLuminances[idx];
+        }
+        return 0.18;
     }
 
     public void PaintSurface(nint hdc, string monitorDeviceName, int width, int height)
@@ -3795,6 +4137,7 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
         CachedMonitorBackdrop backdrop = GetOrBuildCompressedBackdrop(monitorDeviceName, width, height);
         int rowBytes = width * 4;
         nuint byteSize = (nuint)((long)rowBytes * height);
+
         void* pixelBuf = Win32Native.VirtualAlloc(null, byteSize, Win32Native.MEM_COMMIT | Win32Native.MEM_RESERVE, Win32Native.PAGE_READWRITE);
         if (pixelBuf == null) return;
 
@@ -3812,7 +4155,8 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
                 using SKSurface? surface = SKSurface.Create(info, (nint)pixelBuf, rowBytes);
                 if (surface is not null)
                 {
-                    DrawLivingStillFieldBadge(surface.Canvas, width, height, backdrop.AnchorLuminance);
+                    double lum = backdrop.AnchorLuminances[Math.Clamp((int)Anchor, 0, 5)];
+                    DrawHudOnCanvas(surface.Canvas, width, height, lum, suppressClockForMonitor: IsClockSuppressedOnMonitor(monitorDeviceName));
                     surface.Canvas.Flush();
                 }
             }
@@ -3826,89 +4170,122 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
         }
     }
 
-    private CachedMonitorBackdrop GetOrBuildCompressedBackdrop(string deviceName, int width, int height)
+    public bool TryComputeHudWindowLayout(
+        string monitorDeviceName,
+        int screenW,
+        int screenH,
+        out int winX,
+        out int winY,
+        out int winW,
+        out int winH,
+        out string? mediaLabel)
     {
-        lock (_sync)
-        {
-            if (_cache.TryGetValue(deviceName, out CachedMonitorBackdrop? existing) &&
-                existing.Width == width && existing.Height == height)
-                return existing;
-        }
+        winX = 0; winY = 0; winW = 0; winH = 0;
+        mediaLabel = null;
 
-        CachedMonitorBackdrop built = BuildScaledJpegAndFreeRaw(width, height, _sourceImagePath);
-        lock (_sync) { _cache[deviceName] = built; }
-        _log.Info($"Cached JPEG for {deviceName} ({width}x{height}): {built.JpegBytes.Length / 1024} KB");
-        return built;
-    }
+        bool effectiveClock = ShowClockOverlay && !IsClockSuppressedOnMonitor(monitorDeviceName);
+        if (!effectiveClock && !ShowBatteryPill && !ShowNowPlaying)
+            return false;
 
-    private static CachedMonitorBackdrop BuildScaledJpegAndFreeRaw(int targetW, int targetH, string? sourcePath)
-    {
-        int dstRowBytes = targetW * 4;
-        void* dstBuf = Win32Native.VirtualAlloc(null, (nuint)((long)dstRowBytes * targetH), Win32Native.MEM_COMMIT | Win32Native.MEM_RESERVE, Win32Native.PAGE_READWRITE);
-        if (dstBuf == null) return new CachedMonitorBackdrop(targetW, targetH, [], 0.15);
+        mediaLabel = SmTcComInterop.TryQueryAmbientMediaLabel(ShowNowPlaying);
+        bool hasMedia = !string.IsNullOrWhiteSpace(mediaLabel);
+        if (!effectiveClock && !ShowBatteryPill && !hasMedia)
+            return false;
 
-        void* srcBuf = null;
-        try
-        {
-            SKImageInfo dstInfo = new(targetW, targetH, SKColorType.Bgra8888, SKAlphaType.Premul);
-            using SKSurface dstSurface = SKSurface.Create(dstInfo, (nint)dstBuf, dstRowBytes);
-            SKCanvas canvas = dstSurface.Canvas;
-
-            bool drewImage = false;
-            if (!string.IsNullOrWhiteSpace(sourcePath) && File.Exists(sourcePath))
-            {
-                using SKCodec? srcCodec = SKCodec.Create(sourcePath);
-                if (srcCodec is not null && srcCodec.Info.Width > 0 && srcCodec.Info.Height > 0)
-                {
-                    int srcW = srcCodec.Info.Width, srcH = srcCodec.Info.Height, srcRowBytes = srcW * 4;
-                    SKImageInfo srcInfo = new(srcW, srcH, SKColorType.Bgra8888, SKAlphaType.Premul);
-                    srcBuf = Win32Native.VirtualAlloc(null, (nuint)((long)srcRowBytes * srcH), Win32Native.MEM_COMMIT | Win32Native.MEM_RESERVE, Win32Native.PAGE_READWRITE);
-                    if (srcBuf != null && srcCodec.GetPixels(srcInfo, (nint)srcBuf) == SKCodecResult.Success)
-                    {
-                        using SKImage srcImg = SKImage.FromPixels(srcInfo, (nint)srcBuf, srcRowBytes);
-                        float scale = Math.Max((float)targetW / srcW, (float)targetH / srcH);
-                        float drawW = srcW * scale, drawH = srcH * scale;
-                        float ox = (targetW - drawW) * 0.5f, oy = (targetH - drawH) * 0.5f;
-                        canvas.DrawImage(srcImg, new SKRect(ox, oy, ox + drawW, oy + drawH), new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None));
-                        drewImage = true;
-                    }
-                }
-            }
-
-            if (!drewImage)
-            {
-                using SKShader shader = SKShader.CreateLinearGradient(
-                    new SKPoint(0, 0), new SKPoint(targetW, targetH),
-                    [new SKColor(11, 14, 19), new SKColor(18, 22, 29), new SKColor(25, 31, 40)],
-                    [0f, 0.55f, 1f], SKShaderTileMode.Clamp);
-                using SKPaint bgPaint = new() { Shader = shader };
-                canvas.DrawRect(0, 0, targetW, targetH, bgPaint);
-            }
-
-            canvas.Flush();
-            double lum = ContrastAnalyzer.SampleBottomLeftLuminance((byte*)dstBuf, targetW, targetH, dstRowBytes);
-            using SKImage snapshot = dstSurface.Snapshot();
-            using SKData encoded = snapshot.Encode(SKEncodedImageFormat.Jpeg, 90);
-            return new CachedMonitorBackdrop(targetW, targetH, encoded.ToArray(), lum);
-        }
-        finally
-        {
-            if (srcBuf != null) _ = Win32Native.VirtualFree(srcBuf, 0, Win32Native.MEM_RELEASE);
-            _ = Win32Native.VirtualFree(dstBuf, 0, Win32Native.MEM_RELEASE);
-            SKGraphics.PurgeAllCaches();
-        }
-    }
-
-    private void DrawLivingStillFieldBadge(SKCanvas canvas, int width, int height, double backdropLum)
-    {
         DateTime now = DateTime.Now;
         var (dx, dy) = OledOrbitShifter.GetOffset(now, EnableOledShift);
-        string? mediaLabel = SmTcComInterop.TryQueryAmbientMediaLabel(ShowNowPlaying);
-        bool hasMedia = !string.IsNullOrWhiteSpace(mediaLabel);
+        float panelScale = Math.Clamp(screenH / 1080f, 0.76f, 2.25f);
+        float scale = panelScale * (Math.Clamp(ScalePercent, 80, 135) / 100f);
 
+        MeasureBadgeDimensions(now, effectiveClock, hasMedia, mediaLabel, scale, out float cardW, out float cardH);
+
+        float padX = 46f * panelScale;
+        float cardLeft = Anchor switch
+        {
+            DesktopHudAnchor.BottomCenter or DesktopHudAnchor.TopCenter => ((screenW - cardW) * 0.5f) + dx,
+            DesktopHudAnchor.BottomRight or DesktopHudAnchor.TopRight   => screenW - cardW - padX + dx,
+            _                                                           => padX + dx
+        };
+        float cardTop = Anchor switch
+        {
+            DesktopHudAnchor.TopLeft or DesktopHudAnchor.TopCenter or DesktopHudAnchor.TopRight => (44f * panelScale) + dy,
+            _ => screenH - (82f * panelScale) - cardH + dy
+        };
+
+        const int margin = 6;
+        winX = Math.Max(0, (int)Math.Floor(cardLeft) - margin);
+        winY = Math.Max(0, (int)Math.Floor(cardTop) - margin);
+        winW = Math.Min(screenW - winX, (int)Math.Ceiling(cardW) + margin * 2);
+        winH = Math.Min(screenH - winY, (int)Math.Ceiling(cardH) + margin * 2);
+        return winW > 8 && winH > 8;
+    }
+
+    public void DrawHudIntoOverlaySurface(
+        SKCanvas canvas,
+        string monitorDeviceName,
+        int screenW,
+        int screenH,
+        int winX,
+        int winY,
+        string? prequeriedMediaLabel)
+    {
+        canvas.Clear(SKColors.Transparent);
+        canvas.Save();
+        canvas.Translate(-winX, -winY);
+        double lum = GetAnchorLuminance(monitorDeviceName, Anchor);
+        DrawHudOnCanvas(
+            canvas,
+            screenW,
+            screenH,
+            lum,
+            suppressClockForMonitor: IsClockSuppressedOnMonitor(monitorDeviceName),
+            overrideMediaLabel: prequeriedMediaLabel,
+            usePreQueriedMedia: true);
+        canvas.Restore();
+    }
+
+    private void MeasureBadgeDimensions(DateTime now, bool showClock, bool hasMedia, string? mediaLabel, float scale, out float cardW, out float cardH)
+    {
+        using SKFont clockFont = new(_monoBoldFace, 38f * scale);
+        using SKFont metaFont  = new(_monoMedFace, 11.5f * scale);
+        using SKFont mediaFont = new(_sansRegFace, 13f * scale);
+
+        string timeStr  = Use12HourClock ? now.ToString("h:mm tt", CultureInfo.InvariantCulture) : now.ToString("HH:mm", CultureInfo.InvariantCulture);
+        string datePart = showClock ? now.ToString("ddd, MMM d", CultureInfo.InvariantCulture).ToUpperInvariant() : string.Empty;
+        string batPart  = ShowBatteryPill ? $"{(IsOnBattery ? "BAT" : "AC")} {BatteryPercent}%" : string.Empty;
+        string metaLine = (showClock && ShowBatteryPill) ? $"{datePart}  \u2022  {batPart}" : (showClock ? datePart : batPart);
+
+        float gaugeWidth = ShowBatteryPill ? (34f * scale) : 0f;
+        float timeW  = showClock ? clockFont.MeasureText(timeStr) : 0f;
+        float metaW  = metaFont.MeasureText(metaLine) + gaugeWidth;
+        float mediaW = hasMedia ? mediaFont.MeasureText(mediaLabel!) : 0f;
+
+        float contentW = Math.Max(timeW, Math.Max(metaW, mediaW));
+        cardW = Math.Max(190f * scale, contentW + (48f * scale));
+        float baseH = showClock ? 88f : (ShowBatteryPill ? 44f : 18f);
+        cardH = (baseH + (hasMedia ? 30f : 0f)) * scale;
+    }
+
+    private void DrawHudOnCanvas(
+        SKCanvas canvas,
+        int width,
+        int height,
+        double backdropLum,
+        bool suppressClockForMonitor,
+        string? overrideMediaLabel = null,
+        bool usePreQueriedMedia = false)
+    {
+        bool showClock = ShowClockOverlay && !suppressClockForMonitor;
+        string? mediaLabel = usePreQueriedMedia ? overrideMediaLabel : SmTcComInterop.TryQueryAmbientMediaLabel(ShowNowPlaying);
+        bool hasMedia = !string.IsNullOrWhiteSpace(mediaLabel);
+        if (!showClock && !ShowBatteryPill && !hasMedia) return;
+
+        DateTime now = DateTime.Now;
+        var (dx, dy) = OledOrbitShifter.GetOffset(now, EnableOledShift);
         float panelScale = Math.Clamp(height / 1080f, 0.76f, 2.25f);
-        float userScale  = Math.Clamp(ScalePercent, 80, 135) / 100f;
-        float scale      = panelScale * userScale;
+        float scale = panelScale * (Math.Clamp(ScalePercent, 80, 135) / 100f);
+
+        MeasureBadgeDimensions(now, showClock, hasMedia, mediaLabel, scale, out float cardW, out float cardH);
 
         bool lowBat = IsOnBattery && BatteryPercent <= 20;
         SKColor signalColor = lowBat
@@ -3916,26 +4293,16 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
             : (IsOnBattery ? new SKColor(42, 216, 142, 245) : new SKColor(56, 152, 255, 245));
 
         int clampedOpacity = Math.Clamp(OpacityPercent, 50, 98);
-        byte glassAlpha = (byte)Math.Clamp((int)Math.Round(255.0 * clampedOpacity / 100.0) + (backdropLum > 0.42 ? 12 : 0), 120, 250);
+        byte glassAlpha = (byte)Math.Clamp((int)Math.Round(255.0 * clampedOpacity / 100.0) + (backdropLum > 0.42 ? 14 : 0), 120, 250);
 
         using SKFont clockFont = new(_monoBoldFace, 38f * scale) { Edging = SKFontEdging.Antialias, Subpixel = true };
         using SKFont metaFont  = new(_monoMedFace, 11.5f * scale) { Edging = SKFontEdging.Antialias, Subpixel = true };
         using SKFont mediaFont = new(_sansRegFace, 13f * scale) { Edging = SKFontEdging.Antialias, Subpixel = true };
 
         string timeStr  = Use12HourClock ? now.ToString("h:mm tt", CultureInfo.InvariantCulture) : now.ToString("HH:mm", CultureInfo.InvariantCulture);
-        string datePart = ShowClockOverlay ? now.ToString("ddd, MMM d", CultureInfo.InvariantCulture).ToUpperInvariant() : string.Empty;
-        string batPart  = ShowBatteryPill ? $"{(IsOnBattery ? "BAT" : "ECO")} {BatteryPercent}%" : string.Empty;
-        string metaLine = (ShowClockOverlay && ShowBatteryPill) ? $"{datePart}  \u2022  {batPart}" : (ShowClockOverlay ? datePart : batPart);
-
-        float gaugeWidth = ShowBatteryPill ? (34f * scale) : 0f;
-        float timeW  = ShowClockOverlay ? clockFont.MeasureText(timeStr) : 0f;
-        float metaW  = metaFont.MeasureText(metaLine) + gaugeWidth;
-        float mediaW = hasMedia ? mediaFont.MeasureText(mediaLabel!) : 0f;
-
-        float contentW = Math.Max(timeW, Math.Max(metaW, mediaW));
-        float cardW = Math.Max(190f * scale, contentW + (48f * scale));
-        float baseH = ShowClockOverlay ? 88f : 44f;
-        float cardH = (baseH + (hasMedia ? 30f : 0f)) * scale;
+        string datePart = showClock ? now.ToString("ddd, MMM d", CultureInfo.InvariantCulture).ToUpperInvariant() : string.Empty;
+        string batPart  = ShowBatteryPill ? $"{(IsOnBattery ? "BAT" : "AC")} {BatteryPercent}%" : string.Empty;
+        string metaLine = (showClock && ShowBatteryPill) ? $"{datePart}  \u2022  {batPart}" : (showClock ? datePart : batPart);
 
         float padX = 46f * panelScale;
         float cardLeft = Anchor switch
@@ -3952,10 +4319,10 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
 
         float bottomY = cardTop + cardH;
         float radius  = 8f * scale;
-
         SKRect cardRect = new(cardLeft, cardTop, cardLeft + cardW, bottomY);
+
         using SKPaint fillPaint   = new() { Color = new SKColor(11, 14, 19, glassAlpha), IsAntialias = true, Style = SKPaintStyle.Fill };
-        using SKPaint borderPaint = new() { Color = new SKColor(42, 51, 66, 210), IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = 1.2f * scale };
+        using SKPaint borderPaint = new() { Color = new SKColor(42, 51, 66, 215), IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = 1.2f * scale };
         using SKPaint specPaint   = new() { Color = new SKColor(255, 255, 255, 42), IsAntialias = true, Style = SKPaintStyle.Stroke, StrokeWidth = 1f * scale };
         using SKPaint signalPaint = new() { Color = signalColor, IsAntialias = true, Style = SKPaintStyle.Fill };
         using SKPaint bonePaint   = new() { Color = new SKColor(243, 241, 234, 248), IsAntialias = true };
@@ -3969,9 +4336,9 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
         canvas.DrawRoundRect(accentBar, 1.8f * scale, 1.8f * scale, signalPaint);
 
         float textX = cardLeft + (22f * scale);
-        float metaY = ShowClockOverlay ? cardTop + (72f * scale) : cardTop + (27f * scale);
+        float metaY = showClock ? cardTop + (72f * scale) : cardTop + (27f * scale);
 
-        if (ShowClockOverlay)
+        if (showClock)
             canvas.DrawText(timeStr, textX, cardTop + (47f * scale), SKTextAlign.Left, clockFont, bonePaint);
 
         float metaTextX = textX;
@@ -3994,11 +4361,213 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
 
         if (hasMedia)
         {
-            float sepY = metaY + (9f * scale);
-            using SKPaint divPaint = new() { Color = new SKColor(42, 51, 66, 155), StrokeWidth = 1f * scale };
-            canvas.DrawLine(textX, sepY, cardLeft + cardW - (16f * scale), sepY, divPaint);
+            float sepY = (showClock || ShowBatteryPill) ? (metaY + (9f * scale)) : (cardTop + (6f * scale));
+            if (showClock || ShowBatteryPill)
+            {
+                using SKPaint divPaint = new() { Color = new SKColor(42, 51, 66, 155), StrokeWidth = 1f * scale };
+                canvas.DrawLine(textX, sepY, cardLeft + cardW - (16f * scale), sepY, divPaint);
+            }
             canvas.DrawText(mediaLabel!, textX, sepY + (17f * scale), SKTextAlign.Left, mediaFont, bonePaint);
         }
+    }
+
+    private CachedMonitorBackdrop GetOrBuildCompressedBackdrop(string deviceName, int width, int height)
+    {
+        MonitorVisualSpec spec;
+        lock (_sync)
+        {
+            if (_cache.TryGetValue(deviceName, out CachedMonitorBackdrop? existing) &&
+                existing.Width == width && existing.Height == height)
+                return existing;
+            spec = _specs.TryGetValue(deviceName, out var s) ? s : _defaultSpec;
+        }
+
+        CachedMonitorBackdrop built = BuildScaledJpegAndFreeRaw(width, height, spec);
+        lock (_sync) { _cache[deviceName] = built; }
+        _log.Info($"Cached JPEG for {deviceName} ({width}x{height}): {built.JpegBytes.Length / 1024} KB");
+        return built;
+    }
+
+    private static CachedMonitorBackdrop BuildScaledJpegAndFreeRaw(int targetW, int targetH, MonitorVisualSpec spec)
+    {
+        int dstRowBytes = targetW * 4;
+        void* dstBuf = Win32Native.VirtualAlloc(null, (nuint)((long)dstRowBytes * targetH), Win32Native.MEM_COMMIT | Win32Native.MEM_RESERVE, Win32Native.PAGE_READWRITE);
+        if (dstBuf == null) return new CachedMonitorBackdrop(targetW, targetH, [], [0.15, 0.15, 0.15, 0.15, 0.15, 0.15]);
+
+        void* srcBuf = null;
+        try
+        {
+            SKImageInfo dstInfo = new(targetW, targetH, SKColorType.Bgra8888, SKAlphaType.Premul);
+            using SKSurface dstSurface = SKSurface.Create(dstInfo, (nint)dstBuf, dstRowBytes);
+            SKCanvas canvas = dstSurface.Canvas;
+            canvas.Clear(new SKColor(11, 14, 19));
+            bool drewImage = false;
+
+            if (!string.IsNullOrWhiteSpace(spec.SourcePath) && File.Exists(spec.SourcePath))
+            {
+                using SKCodec? srcCodec = SKCodec.Create(spec.SourcePath);
+                if (srcCodec is not null && srcCodec.Info.Width > 0 && srcCodec.Info.Height > 0)
+                {
+                    int srcW = srcCodec.Info.Width, srcH = srcCodec.Info.Height, srcRowBytes = srcW * 4;
+                    SKImageInfo srcInfo = new(srcW, srcH, SKColorType.Bgra8888, SKAlphaType.Premul);
+                    srcBuf = Win32Native.VirtualAlloc(null, (nuint)((long)srcRowBytes * srcH), Win32Native.MEM_COMMIT | Win32Native.MEM_RESERVE, Win32Native.PAGE_READWRITE);
+                    if (srcBuf != null && srcCodec.GetPixels(srcInfo, (nint)srcBuf) == SKCodecResult.Success)
+                    {
+                        using SKImage srcImg = SKImage.FromPixels(srcInfo, (nint)srcBuf, srcRowBytes);
+                        int virtW = spec.IsSpan && spec.SpanTotalW > 0 ? spec.SpanTotalW : targetW;
+                        int virtH = spec.IsSpan && spec.SpanTotalH > 0 ? spec.SpanTotalH : targetH;
+                        float offX = spec.IsSpan ? -spec.SpanOffsetX : 0f;
+                        float offY = spec.IsSpan ? -spec.SpanOffsetY : 0f;
+
+                        SKRect destRect;
+                        if (spec.FitMode == WallpaperFitMode.Fill)
+                        {
+                            destRect = new SKRect(offX, offY, offX + virtW, offY + virtH);
+                        }
+                        else
+                        {
+                            float scale = spec.FitMode == WallpaperFitMode.Contain
+                                ? Math.Min((float)virtW / srcW, (float)virtH / srcH)
+                                : Math.Max((float)virtW / srcW, (float)virtH / srcH);
+                            float drawW = srcW * scale, drawH = srcH * scale;
+                            float ox = offX + (virtW - drawW) * 0.5f, oy = offY + (virtH - drawH) * 0.5f;
+                            destRect = new SKRect(ox, oy, ox + drawW, oy + drawH);
+                        }
+
+                        canvas.DrawImage(srcImg, destRect, new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None));
+                        drewImage = true;
+                    }
+                }
+            }
+
+            if (!drewImage)
+            {
+                using SKShader shader = SKShader.CreateLinearGradient(
+                    new SKPoint(0, 0), new SKPoint(targetW, targetH),
+                    [new SKColor(11, 14, 19), new SKColor(18, 22, 29), new SKColor(25, 31, 40)],
+                    [0f, 0.55f, 1f], SKShaderTileMode.Clamp);
+                using SKPaint bgPaint = new() { Shader = shader };
+                canvas.DrawRect(0, 0, targetW, targetH, bgPaint);
+            }
+
+            canvas.Flush();
+            ApplyVisualFiltersInPlace((byte*)dstBuf, targetW, targetH, dstRowBytes, spec.Brightness, spec.Contrast, spec.Saturation, spec.DimOverlay);
+            double[] lums = ContrastAnalyzer.SampleAllAnchors((byte*)dstBuf, targetW, targetH, dstRowBytes);
+            using SKImage snapshot = dstSurface.Snapshot();
+            using SKData encoded = snapshot.Encode(SKEncodedImageFormat.Jpeg, 90);
+            return new CachedMonitorBackdrop(targetW, targetH, encoded.ToArray(), lums);
+        }
+        finally
+        {
+            if (srcBuf != null) _ = Win32Native.VirtualFree(srcBuf, 0, Win32Native.MEM_RELEASE);
+            _ = Win32Native.VirtualFree(dstBuf, 0, Win32Native.MEM_RELEASE);
+            SKGraphics.PurgeAllCaches();
+        }
+    }
+
+    private static void ApplyVisualFiltersInPlace(byte* bgraBase, int width, int height, int rowBytes, int brightnessPct, int contrastPct, int saturationPct, int dimPct)
+    {
+        if (brightnessPct == 100 && contrastPct == 100 && saturationPct == 100 && dimPct <= 0) return;
+        float bMul = Math.Clamp(brightnessPct, 40, 160) / 100f;
+        float cMul = Math.Clamp(contrastPct, 40, 160) / 100f;
+        float sMul = Math.Clamp(saturationPct, 0, 200) / 100f;
+        float veilKeep = 1f - (Math.Clamp(dimPct, 0, 80) / 100f);
+
+        for (int y = 0; y < height; y++)
+        {
+            byte* row = bgraBase + (long)y * rowBytes;
+            for (int x = 0; x < width; x++)
+            {
+                int idx = x * 4;
+                float b = row[idx + 0] * bMul;
+                float g = row[idx + 1] * bMul;
+                float r = row[idx + 2] * bMul;
+
+                b = (b - 127.5f) * cMul + 127.5f;
+                g = (g - 127.5f) * cMul + 127.5f;
+                r = (r - 127.5f) * cMul + 127.5f;
+
+                if (saturationPct != 100)
+                {
+                    float lum = 0.2126f * r + 0.7152f * g + 0.0722f * b;
+                    r = lum + (r - lum) * sMul;
+                    g = lum + (g - lum) * sMul;
+                    b = lum + (b - lum) * sMul;
+                }
+
+                if (dimPct > 0)
+                {
+                    float inv = 1f - veilKeep;
+                    r = r * veilKeep + 7f * inv;
+                    g = g * veilKeep + 9f * inv;
+                    b = b * veilKeep + 13f * inv;
+                }
+
+                row[idx + 0] = (byte)Math.Clamp((int)(b + 0.5f), 0, 255);
+                row[idx + 1] = (byte)Math.Clamp((int)(g + 0.5f), 0, 255);
+                row[idx + 2] = (byte)Math.Clamp((int)(r + 0.5f), 0, 255);
+            }
+        }
+    }
+
+    private static WallpaperItem? ResolveItem(AppConfig config, string? deviceName)
+    {
+        string? targetId = null;
+        if (!string.IsNullOrEmpty(deviceName) && config.MonitorAssignments.TryGetValue(deviceName, out string? assigned))
+            targetId = assigned;
+        targetId ??= config.DefaultWallpaperId;
+
+        if (!string.IsNullOrWhiteSpace(targetId))
+        {
+            foreach (WallpaperItem item in config.Wallpapers)
+                if (string.Equals(item.Id, targetId, StringComparison.OrdinalIgnoreCase)) return item;
+        }
+        return config.Wallpapers.FirstOrDefault();
+    }
+
+    private static MonitorVisualSpec BuildSpecFromItem(WallpaperItem? item, int ox, int oy, int cw, int ch, bool isSpan)
+    {
+        string? candidate = null;
+        if (item is not null)
+        {
+            if (!string.IsNullOrWhiteSpace(item.CustomPosterPath) && File.Exists(item.CustomPosterPath))
+                candidate = item.CustomPosterPath;
+            else if (item.Kind == WallpaperKind.StaticImage &&
+                     AppPaths.IsSafeRelativeSubPath(item.FolderPath, item.EntryFile, out string imgFull) &&
+                     File.Exists(imgFull))
+                candidate = imgFull;
+            else
+            {
+                string posterCache = AppPaths.GetPosterCachePath(item.Id);
+                if (File.Exists(posterCache)) candidate = posterCache;
+            }
+        }
+
+        if (candidate is null)
+        {
+            try
+            {
+                using RegistryKey? deskKey = Registry.CurrentUser.OpenSubKey(@"Control Panel\Desktop");
+                string? osWp = deskKey?.GetValue("WallPaper") as string;
+                if (!string.IsNullOrWhiteSpace(osWp) && File.Exists(osWp))
+                {
+                    string ext = Path.GetExtension(osWp).ToLowerInvariant();
+                    if (ext is ".jpg" or ".jpeg" or ".png" or ".bmp" or ".webp")
+                        candidate = osWp;
+                }
+            }
+            catch { }
+        }
+
+        return new MonitorVisualSpec(
+            candidate,
+            item?.FitMode ?? WallpaperFitMode.Cover,
+            item?.BrightnessPercent ?? 100,
+            item?.ContrastPercent ?? 100,
+            item?.SaturationPercent ?? 100,
+            item?.DimOverlayPercent ?? 0,
+            ox, oy, cw, ch, isSpan,
+            item?.SuppressDesktopClock ?? false);
     }
 
     private static void BlitTopDownBgraToHdc(nint hdc, int width, int height, void* bits)
@@ -4014,7 +4583,7 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
 
     public void Dispose()
     {
-        lock (_sync) { _cache.Clear(); }
+        lock (_sync) { _specs.Clear(); _cache.Clear(); }
         if (!ReferenceEquals(_monoBoldFace, SKTypeface.Default)) _monoBoldFace.Dispose();
         if (!ReferenceEquals(_monoMedFace, SKTypeface.Default)) _monoMedFace.Dispose();
         if (!ReferenceEquals(_sansRegFace, SKTypeface.Default)) _sansRegFace.Dispose();
@@ -4025,19 +4594,41 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
 --------------------------------------------------------------------
 FILE: AuraDesk.Core\Rendering\ContrastAnalyzer.cs
 --------------------------------------------------------------------
+using AuraDesk.Shared.Models;
+
 namespace AuraDesk.Core.Rendering;
 
 internal static unsafe class ContrastAnalyzer
 {
-    // WCAG 2.1 relative luminance over bottom-left overlay anchor region
-    public static double SampleBottomLeftLuminance(byte* bgraBase, int width, int height, int rowBytes)
+    public static double SampleBottomLeftLuminance(byte* bgraBase, int width, int height, int rowBytes) =>
+        SampleAnchorRegion(bgraBase, width, height, rowBytes, DesktopHudAnchor.BottomLeft);
+
+    public static double[] SampleAllAnchors(byte* bgraBase, int width, int height, int rowBytes)
+    {
+        double[] result = new double[6];
+        for (int i = 0; i < 6; i++)
+            result[i] = SampleAnchorRegion(bgraBase, width, height, rowBytes, (DesktopHudAnchor)i);
+        return result;
+    }
+
+    public static double SampleAnchorRegion(byte* bgraBase, int width, int height, int rowBytes, DesktopHudAnchor anchor)
     {
         if (bgraBase == null || width <= 0 || height <= 0) return 0.15;
 
-        int x0 = Math.Clamp((int)(width * 0.03), 0, width - 1);
-        int x1 = Math.Clamp((int)(width * 0.35), x0 + 1, width);
-        int y0 = Math.Clamp((int)(height * 0.72), 0, height - 1);
-        int y1 = Math.Clamp((int)(height * 0.95), y0 + 1, height);
+        (double fx0, double fx1, double fy0, double fy1) = anchor switch
+        {
+            DesktopHudAnchor.BottomCenter => (0.34, 0.66, 0.72, 0.95),
+            DesktopHudAnchor.BottomRight  => (0.65, 0.97, 0.72, 0.95),
+            DesktopHudAnchor.TopLeft      => (0.03, 0.35, 0.04, 0.25),
+            DesktopHudAnchor.TopCenter    => (0.34, 0.66, 0.04, 0.25),
+            DesktopHudAnchor.TopRight     => (0.65, 0.97, 0.04, 0.25),
+            _                             => (0.03, 0.35, 0.72, 0.95)
+        };
+
+        int x0 = Math.Clamp((int)(width * fx0), 0, width - 1);
+        int x1 = Math.Clamp((int)(width * fx1), x0 + 1, width);
+        int y0 = Math.Clamp((int)(height * fy0), 0, height - 1);
+        int y1 = Math.Clamp((int)(height * fy1), y0 + 1, height);
 
         double sum = 0;
         long samples = 0;
@@ -4052,11 +4643,9 @@ internal static unsafe class ContrastAnalyzer
                 byte b = row[x * 4 + 0];
                 byte g = row[x * 4 + 1];
                 byte r = row[x * 4 + 2];
-
                 double rl = SrgbToLinear(r / 255.0);
                 double gl = SrgbToLinear(g / 255.0);
                 double bl = SrgbToLinear(b / 255.0);
-
                 sum += 0.2126 * rl + 0.7152 * gl + 0.0722 * bl;
                 samples++;
             }
@@ -4121,12 +4710,14 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
 
     private readonly BoundedLogWriter _log;
     private readonly Action _onDismissed;
+    private readonly Action? _onManualSessionCompleted;
     private readonly SKTypeface _monoFace;
     private readonly SKTypeface _monoBold;
     private readonly SKTypeface _sansFace;
 
     private nint _hwnd;
     private bool _isShowing;
+    private bool _isManualSession;
     private int _width, _height;
     private bool _rawInputRegistered;
     private DateTime _sessionStartedLocal;
@@ -4139,10 +4730,11 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
     public bool EnableOledShift { get; set; } = true;
     public bool Use12HourClock { get; set; }
 
-    public StandbyFocusOverlay(BoundedLogWriter log, Action onDismissed)
+    public StandbyFocusOverlay(BoundedLogWriter log, Action onDismissed, Action? onManualSessionCompleted = null)
     {
         _log = log;
         _onDismissed = onDismissed;
+        _onManualSessionCompleted = onManualSessionCompleted;
         using SKFontStyle semiBold = new(SKFontStyleWeight.SemiBold, SKFontStyleWidth.Normal, SKFontStyleSlant.Upright);
         _monoFace = SKTypeface.FromFamilyName("Cascadia Mono", SKFontStyle.Normal) ?? SKTypeface.Default;
         _monoBold = SKTypeface.FromFamilyName("Cascadia Mono", semiBold) ?? SKTypeface.Default;
@@ -4153,19 +4745,19 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
     public bool ShowOnPrimaryMonitor(nint timerOwnerHwnd, bool manualLaunch = false)
     {
         if (_isShowing && _hwnd != 0) return true;
-
         var monitors = DesktopAttacher.EnumerateMonitors();
         if (monitors.Count == 0) return false;
+
         var primary = monitors.First();
         _width = primary.ScreenRect.Width;
         _height = primary.ScreenRect.Height;
         _sessionStartedLocal = DateTime.Now;
+        _isManualSession = manualLaunch;
         _accumMouseDelta = 0;
         _accumResetTick = Environment.TickCount64;
         _ignoreInputUntilTick = manualLaunch ? Environment.TickCount64 + 750 : 0;
 
         EnsureClassRegistered();
-
         if (_hwnd == 0)
         {
             nint hInst = Win32Native.GetModuleHandleW(null);
@@ -4200,13 +4792,19 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
 
     public void RefreshClock()
     {
-        if (IsVisible) _ = Win32Native.InvalidateRect(_hwnd, null, 0);
+        if (!IsVisible) return;
+        if (_isManualSession && (DateTime.Now - _sessionStartedLocal).TotalMinutes >= 25.0)
+        {
+            _onManualSessionCompleted?.Invoke();
+            _onDismissed();
+            return;
+        }
+        _ = Win32Native.InvalidateRect(_hwnd, null, 0);
     }
 
     public double DismissImmediate(nint timerOwnerHwnd)
     {
         if (!_isShowing || _hwnd == 0) return 0.0;
-
         Stopwatch sw = Stopwatch.StartNew();
         _isShowing = false;
         _ = Win32Native.SetLayeredWindowAttributes(_hwnd, 0, 0, Win32Native.LWA_ALPHA);
@@ -4226,7 +4824,6 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
     private void RegisterRawInputSink(nint targetHwnd, bool enable)
     {
         if (enable == _rawInputRegistered) return;
-
         uint flags = enable ? Win32Native.RIDEV_INPUTSINK : Win32Native.RIDEV_REMOVE;
         nint hwndField = enable ? targetHwnd : 0;
 
@@ -4253,7 +4850,6 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
     private void HandleRawInput(nint hRawInput)
     {
         if (!IsVisible || Environment.TickCount64 < _ignoreInputUntilTick) return;
-
         uint size = 0;
         uint headerSize = (uint)sizeof(Win32Native.RAWINPUTHEADER);
         _ = Win32Native.GetRawInputData(hRawInput, Win32Native.RID_INPUT, null, ref size, headerSize);
@@ -4266,7 +4862,6 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
 
         var header = (Win32Native.RAWINPUTHEADER*)buf;
         bool shouldWake = false;
-
         if (header->dwType == Win32Native.RIM_TYPEKEYBOARD)
         {
             shouldWake = true;
@@ -4293,9 +4888,9 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
     private void PaintOledScene(nint hdc)
     {
         if (_width <= 0 || _height <= 0) return;
-
         int rowBytes = _width * 4;
         nuint totalBytes = (nuint)((long)rowBytes * _height);
+
         void* pixelBuf = Win32Native.VirtualAlloc(null, totalBytes, Win32Native.MEM_COMMIT | Win32Native.MEM_RESERVE, Win32Native.PAGE_READWRITE);
         if (pixelBuf == null) return;
 
@@ -4316,6 +4911,7 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
                 using SKPaint majorTick = new() { Color = new SKColor(150, 161, 176, 120), StrokeWidth = 1.8f * scale, IsAntialias = true, StrokeCap = SKStrokeCap.Round };
                 using SKPaint minorTick = new() { Color = new SKColor(60, 72, 90, 95), StrokeWidth = 1.1f * scale, IsAntialias = true };
                 float outerTickR = ringR + (14f * scale);
+
                 for (int t = 0; t < 60; t++)
                 {
                     bool isMajor = (t % 5) == 0;
@@ -4329,9 +4925,9 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
                 using SKPaint track = new() { Color = new SKColor(30, 38, 51, 145), Style = SKPaintStyle.Stroke, StrokeWidth = 3f * scale, IsAntialias = true };
                 canvas.DrawOval(ringRect, track);
 
-                double elapsedMin = (now - _sessionStartedLocal).TotalMinutes % 25.0;
+                double rawElapsed = Math.Max(0.0, (now - _sessionStartedLocal).TotalMinutes);
+                double elapsedMin = _isManualSession ? Math.Min(25.0, rawElapsed) : (rawElapsed % 25.0);
                 float clampedSweep = Math.Max(6f, (float)(elapsedMin / 25.0 * 360.0));
-
                 using SKPaint arcGlow = new() { Color = new SKColor(255, 90, 54, 38), Style = SKPaintStyle.Stroke, StrokeCap = SKStrokeCap.Round, StrokeWidth = 10f * scale, IsAntialias = true };
                 using SKPaint arcCore = new() { Color = new SKColor(255, 90, 54, 240), Style = SKPaintStyle.Stroke, StrokeCap = SKStrokeCap.Round, StrokeWidth = 3.6f * scale, IsAntialias = true };
                 canvas.DrawArc(ringRect, -90f, clampedSweep, false, arcGlow);
@@ -4344,12 +4940,11 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
                 using SKFont tagFont   = new(_monoBold, 11.5f * scale) { Edging = SKFontEdging.Antialias };
                 using SKFont clockFont = new(_monoFace, 64f * scale) { Edging = SKFontEdging.Antialias };
                 using SKFont dateFont  = new(_sansFace, 15f * scale) { Edging = SKFontEdging.Antialias };
-
                 using SKPaint vermilionInk = new() { Color = new SKColor(255, 90, 54, 235), IsAntialias = true };
                 using SKPaint boneInk      = new() { Color = new SKColor(243, 241, 234, 245), IsAntialias = true };
                 using SKPaint pewterInk    = new() { Color = new SKColor(176, 186, 201, 205), IsAntialias = true };
 
-                int cycleMin = (int)Math.Floor(elapsedMin) + 1;
+                int cycleMin = Math.Clamp((int)Math.Floor(elapsedMin) + 1, 1, 25);
                 string amPmSuffix = Use12HourClock ? $"  \u2022  {now.ToString("tt", CultureInfo.InvariantCulture)}" : string.Empty;
                 string timeDigits = Use12HourClock ? now.ToString("h:mm", CultureInfo.InvariantCulture) : now.ToString("HH:mm", CultureInfo.InvariantCulture);
 
@@ -4369,7 +4964,6 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
                     canvas.DrawRoundRect(mediaRect, 6f * scale, 6f * scale, pillBorder);
                     canvas.DrawText(media, cx, pillTop + (21f * scale), SKTextAlign.Center, dateFont, boneInk);
                 }
-
                 canvas.Flush();
             }
 
@@ -4437,6 +5031,7 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
 --------------------------------------------------------------------
 FILE: AuraDesk.Core\Rendering\WebWorkerController.cs
 --------------------------------------------------------------------
+using System.Collections.Concurrent;
 using AuraDesk.Core.Desktop;
 using AuraDesk.Core.Interop;
 using AuraDesk.Core.Monitors;
@@ -4455,6 +5050,7 @@ internal sealed class WebWorkerController : IDisposable
     private readonly DesktopAttacher _attacher;
     private readonly BoundedLogWriter _log;
     private readonly string _workerExePath;
+    private readonly ConcurrentDictionary<string, OcclusionTier> _lastSentTierByMonitor = new(StringComparer.OrdinalIgnoreCase);
 
     private nint _hWorkerProcess;
     private int _workerPid;
@@ -4527,7 +5123,6 @@ internal sealed class WebWorkerController : IDisposable
         }
 
         long nowMs = Environment.TickCount64;
-
         if (allMonitorsOccluded)
         {
             if (_allOccludedSinceTick == 0) _allOccludedSinceTick = nowMs;
@@ -4556,6 +5151,7 @@ internal sealed class WebWorkerController : IDisposable
             if (!_jobManager.SpawnProcessInNewSessionJob(_workerExePath, args, out _hWorkerProcess, out _workerPid))
                 return false;
 
+            _lastSentTierByMonitor.Clear();
             _deepSuspendSent = false;
             _deepOccludedSinceTick = 0;
             _ = Task.Run(() => PushMonitorConfigurationsAsync(config, occlusionByMonitor));
@@ -4584,12 +5180,16 @@ internal sealed class WebWorkerController : IDisposable
                 ? OcclusionTier.DeepSuspend
                 : (kvp.Value.Tier == OcclusionTier.Unoccluded ? OcclusionTier.Unoccluded : OcclusionTier.SoftFreeze);
 
-            SendToWorkerFireAndForget(new PipeEnvelope
+            if (!_lastSentTierByMonitor.TryGetValue(kvp.Key, out OcclusionTier prevTier) || prevTier != targetTier)
             {
-                Command = PipeCommandKind.SetOcclusionTier,
-                MonitorDeviceName = kvp.Key,
-                Tier = targetTier
-            });
+                _lastSentTierByMonitor[kvp.Key] = targetTier;
+                SendToWorkerFireAndForget(new PipeEnvelope
+                {
+                    Command = PipeCommandKind.SetOcclusionTier,
+                    MonitorDeviceName = kvp.Key,
+                    Tier = targetTier
+                });
+            }
         }
 
         return true;
@@ -4617,9 +5217,9 @@ internal sealed class WebWorkerController : IDisposable
     public void TerminateWorkerImmediate()
     {
         if (_hWorkerProcess == 0) return;
-
         int dyingWorker = _workerPid;
         int dyingBrowser = _browserPid;
+
         nint hBrowser = dyingBrowser > 0
             ? Win32Native.OpenProcess(Win32Native.SYNCHRONIZE, 0, (uint)dyingBrowser)
             : 0;
@@ -4673,6 +5273,8 @@ internal sealed class WebWorkerController : IDisposable
             OcclusionTier initialTier = occlusion.TryGetValue(mon.DeviceName, out var occ) && occ.Tier != OcclusionTier.Unoccluded
                 ? OcclusionTier.SoftFreeze : OcclusionTier.Unoccluded;
 
+            _lastSentTierByMonitor[mon.DeviceName] = initialTier;
+
             PipeEnvelope cfgMsg = new()
             {
                 Command = PipeCommandKind.ConfigureMonitorSurface,
@@ -4685,11 +5287,10 @@ internal sealed class WebWorkerController : IDisposable
                 SpanOffsetY = config.MonitorLayout == MultiMonitorMode.Span ? (mon.ScreenRect.Top - minY) : 0,
                 SpanTotalWidth = config.MonitorLayout == MultiMonitorMode.Span ? Math.Max(1, maxR - minX) : rel.Width,
                 SpanTotalHeight = config.MonitorLayout == MultiMonitorMode.Span ? Math.Max(1, maxB - minY) : rel.Height,
-                DefViewHwndValue = _attacher.DefViewHwnd,
+                DefViewHwndValue = _attacher.GetZAnchorForWebSurface(mon.DeviceName),
                 Wallpaper = wp,
                 Tier = initialTier
             };
-
             try { await ControlPipeChannel.SendOnceAsync(ControlPipeNames.CoreToWorker, cfgMsg, 400).ConfigureAwait(false); } catch { }
         }
     }
@@ -4712,7 +5313,10 @@ internal sealed class WebWorkerController : IDisposable
     private void BroadcastOcclusionTier(OcclusionTier tier)
     {
         foreach (MonitorDescriptor mon in _attacher.Monitors)
+        {
+            _lastSentTierByMonitor[mon.DeviceName] = tier;
             SendToWorkerFireAndForget(new PipeEnvelope { Command = PipeCommandKind.SetOcclusionTier, MonitorDeviceName = mon.DeviceName, Tier = tier });
+        }
     }
 
     private static void SendToWorkerFireAndForget(PipeEnvelope env) =>
@@ -4739,6 +5343,7 @@ internal sealed class WebWorkerController : IDisposable
         if (_hWorkerProcess != 0) { _ = Win32Native.CloseHandle(_hWorkerProcess); _hWorkerProcess = 0; }
         _workerPid = 0;
         _browserPid = 0;
+        _lastSentTierByMonitor.Clear();
     }
 
     public void Dispose() => TerminateWorkerImmediate();
@@ -5395,6 +6000,7 @@ internal enum TrayMenuAction : int
     ToggleBatteryOverride = 103,
     ToggleIcons = 104,
     ResetSafeMode = 105,
+    ResumeFromPause = 106,
     ExitAuraDesk = 199
 }
 
@@ -5403,7 +6009,6 @@ internal sealed unsafe class Win32TrayIcon : IDisposable
     public const uint WM_LBUTTONDBLCLK = 0x0203;
     public const uint WM_LBUTTONUP = 0x0202;
     private const uint TrayUid = 1;
-
     private readonly nint _hwnd;
     private readonly nint _hIcon;
     private bool _added;
@@ -5416,7 +6021,6 @@ internal sealed unsafe class Win32TrayIcon : IDisposable
         nint hModule = Win32Native.GetModuleHandleW(null);
         nint customIcon = Win32Native.LoadIconW(hModule, Win32Native.IDI_APPLICATION);
         _hIcon = customIcon != 0 ? customIcon : Win32Native.LoadIconW(0, Win32Native.IDI_APPLICATION);
-
         AddOrRestoreIcon("AuraDesk (Click for Quick Menu, Double-Click for Studio)");
     }
 
@@ -5455,7 +6059,6 @@ internal sealed unsafe class Win32TrayIcon : IDisposable
     public void ShowWarningToast(string title, string message)
     {
         if (!_added) return;
-
         Win32Native.NOTIFYICONDATAW nid = default;
         nid.cbSize = (uint)sizeof(Win32Native.NOTIFYICONDATAW);
         nid.hWnd = _hwnd;
@@ -5464,7 +6067,6 @@ internal sealed unsafe class Win32TrayIcon : IDisposable
         nid.dwInfoFlags = Win32Native.NIIF_WARNING | Win32Native.NIIF_NOSOUND;
         CopyFixedString(nid.szInfoTitle, 64, title);
         CopyFixedString(nid.szInfo, 256, message);
-
         _ = Win32Native.Shell_NotifyIconW(Win32Native.NIM_MODIFY, &nid);
     }
 
@@ -5480,18 +6082,26 @@ internal sealed unsafe class Win32TrayIcon : IDisposable
 
         try
         {
-            string statusHeader = state switch
-            {
-                OperatingState.AcLive => "\u25CF  AuraDesk \u2014 Live Motion Active",
-                OperatingState.BatteryLivingStill => "\u25CF  AuraDesk \u2014 Battery Saver Still (0% GPU)",
-                OperatingState.FocusHubActive => "\u25CF  AuraDesk \u2014 Focus Timer Active",
-                OperatingState.AcOccludedSoftFreeze or OperatingState.AcOccludedDeepSuspend => "\u25D0  AuraDesk \u2014 Paused Behind Apps",
-                OperatingState.SafeMode => "\u25B2  AuraDesk \u2014 Safe Mode",
-                _ => "\u25CB  AuraDesk \u2014 Standby"
-            };
+            string statusHeader = powerMode == PowerOverrideMode.ForcePaused
+                ? "\u23F8  AuraDesk \u2014 Paused (Windows Wallpaper)"
+                : state switch
+                {
+                    OperatingState.AcLive => "\u25CF  AuraDesk \u2014 Live Motion Active",
+                    OperatingState.BatteryLivingStill => "\u25CF  AuraDesk \u2014 Battery Saver Still (0% GPU)",
+                    OperatingState.FocusHubActive => "\u25CF  AuraDesk \u2014 Focus Timer Active",
+                    OperatingState.AcOccludedSoftFreeze or OperatingState.AcOccludedDeepSuspend => "\u25D0  AuraDesk \u2014 Paused Behind Apps",
+                    OperatingState.SafeMode => "\u25B2  AuraDesk \u2014 Safe Mode",
+                    _ => "\u25CB  AuraDesk \u2014 Standby"
+                };
 
             _ = Win32Native.AppendMenuW(hMenu, Win32Native.MF_STRING | Win32Native.MF_GRAYED, 0, statusHeader);
             _ = Win32Native.AppendMenuW(hMenu, Win32Native.MF_SEPARATOR, 0, null);
+
+            if (powerMode == PowerOverrideMode.ForcePaused)
+            {
+                _ = Win32Native.AppendMenuW(hMenu, Win32Native.MF_STRING, (nuint)TrayMenuAction.ResumeFromPause, "Resume AuraDesk Wallpaper");
+                _ = Win32Native.AppendMenuW(hMenu, Win32Native.MF_SEPARATOR, 0, null);
+            }
 
             _ = Win32Native.AppendMenuW(hMenu, Win32Native.MF_STRING, (nuint)TrayMenuAction.OpenStudio, "Open AuraDesk...");
             _ = Win32Native.AppendMenuW(hMenu, Win32Native.MF_STRING, (nuint)TrayMenuAction.StartFocusNow, "Start 25m Focus Timer\tWin+Alt+F");
@@ -5512,12 +6122,10 @@ internal sealed unsafe class Win32TrayIcon : IDisposable
 
             _ = Win32Native.GetCursorPos(out Win32Native.POINT pt);
             _ = Win32Native.SetForegroundWindow(_hwnd);
-
             int cmd = Win32Native.TrackPopupMenu(
                 hMenu,
                 Win32Native.TPM_RIGHTBUTTON | Win32Native.TPM_RETURNCMD | Win32Native.TPM_NONOTIFY,
                 pt.X, pt.Y, 0, _hwnd, 0);
-
             _ = Win32Native.PostMessageW(_hwnd, Win32Native.WM_NULL, 0, 0);
             return (TrayMenuAction)cmd;
         }
@@ -10328,6 +10936,7 @@ public sealed class NativeAuraManifest
     public string? EntryFile { get; set; }
     public string? PosterFile { get; set; }
     public bool AllowExternalNetwork { get; set; }
+    public bool SuppressDesktopClock { get; set; }
     public int? TargetFps { get; set; }
 }
 
@@ -10349,19 +10958,25 @@ public sealed class WallpaperEngineProjectDto
 
 public static class ManifestLoader
 {
-    public static WallpaperItem? TryLoadFromDirectory(string directoryPath)
+    public static WallpaperItem? TryLoadFromDirectory(string directoryPath, bool allowInferredSingleEntry = false)
     {
         if (!Directory.Exists(directoryPath)) return null;
-
         WallpaperItem? item = null;
 
         string auraManifest = Path.Combine(directoryPath, "auradesk.json");
         if (File.Exists(auraManifest))
         {
-            using FileStream fs = File.OpenRead(auraManifest);
-            var dto = JsonSerializer.Deserialize(fs, AuraDeskJsonContext.Default.NativeAuraManifest);
-            if (dto?.EntryFile is not null && AppPaths.IsSafeRelativeSubPath(directoryPath, dto.EntryFile, out string entryFull) && File.Exists(entryFull))
-                item = BuildItem(directoryPath, dto.Title, dto.Author, dto.EntryFile, dto.PosterFile, dto.AllowExternalNetwork, dto.TargetFps ?? 30);
+            try
+            {
+                using FileStream fs = File.OpenRead(auraManifest);
+                var dto = JsonSerializer.Deserialize(fs, AuraDeskJsonContext.Default.NativeAuraManifest);
+                if (dto?.EntryFile is not null && AppPaths.IsSafeRelativeSubPath(directoryPath, dto.EntryFile, out string entryFull) && File.Exists(entryFull))
+                {
+                    item = BuildItem(directoryPath, dto.Title, dto.Author, dto.EntryFile, dto.PosterFile, dto.AllowExternalNetwork, dto.TargetFps ?? 30);
+                    item.SuppressDesktopClock = dto.SuppressDesktopClock;
+                }
+            }
+            catch { }
         }
 
         if (item is null)
@@ -10369,17 +10984,21 @@ public static class ManifestLoader
             string livelyManifest = Path.Combine(directoryPath, "LivelyInfo.json");
             if (File.Exists(livelyManifest))
             {
-                using FileStream fs = File.OpenRead(livelyManifest);
-                var dto = JsonSerializer.Deserialize(fs, AuraDeskJsonContext.Default.LivelyInfoDto);
-                if (dto?.FileName is not null && AppPaths.IsSafeRelativeSubPath(directoryPath, dto.FileName, out string entryFull) && File.Exists(entryFull))
-                    item = BuildItem(directoryPath, dto.Title, dto.Author, dto.FileName, dto.Thumbnail, false, 30);
+                try
+                {
+                    using FileStream fs = File.OpenRead(livelyManifest);
+                    var dto = JsonSerializer.Deserialize(fs, AuraDeskJsonContext.Default.LivelyInfoDto);
+                    if (dto?.FileName is not null && AppPaths.IsSafeRelativeSubPath(directoryPath, dto.FileName, out string entryFull) && File.Exists(entryFull))
+                        item = BuildItem(directoryPath, dto.Title, dto.Author, dto.FileName, dto.Thumbnail, false, 30);
+                }
+                catch { }
             }
         }
 
-        if (item is null)
+        string weManifest = Path.Combine(directoryPath, "project.json");
+        if (item is null && File.Exists(weManifest))
         {
-            string weManifest = Path.Combine(directoryPath, "project.json");
-            if (File.Exists(weManifest))
+            try
             {
                 using FileStream fs = File.OpenRead(weManifest);
                 var dto = JsonSerializer.Deserialize(fs, AuraDeskJsonContext.Default.WallpaperEngineProjectDto);
@@ -10388,6 +11007,22 @@ public static class ManifestLoader
                     if (!string.Equals(dto.Type, "scene", StringComparison.OrdinalIgnoreCase))
                         item = BuildItem(directoryPath, dto.Title, "Workshop", dto.File, dto.Preview, false, 30);
                 }
+            }
+            catch { }
+        }
+
+        if (item is null && allowInferredSingleEntry)
+        {
+            string indexHtml = Path.Combine(directoryPath, "index.html");
+            if (File.Exists(indexHtml))
+            {
+                item = BuildItem(directoryPath, Path.GetFileName(directoryPath), "Local", "index.html", FindConventionalPoster(directoryPath), false, 30);
+            }
+            else
+            {
+                string? singleHtml = Directory.EnumerateFiles(directoryPath, "*.html", SearchOption.TopDirectoryOnly).FirstOrDefault();
+                if (singleHtml is not null)
+                    item = BuildItem(directoryPath, Path.GetFileNameWithoutExtension(singleHtml), "Local", Path.GetFileName(singleHtml), FindConventionalPoster(directoryPath), false, 30);
             }
         }
 
@@ -10402,60 +11037,174 @@ public static class ManifestLoader
         string propPath = Path.Combine(directoryPath, "Properties.json");
         if (!File.Exists(propPath))
             propPath = Path.Combine(directoryPath, "LivelyProperties.json");
-        if (!File.Exists(propPath)) return;
 
-        try
+        if (File.Exists(propPath))
         {
-            using FileStream fs = File.OpenRead(propPath);
-            using JsonDocument doc = JsonDocument.Parse(fs);
-            if (doc.RootElement.ValueKind != JsonValueKind.Object) return;
-
-            foreach (JsonProperty prop in doc.RootElement.EnumerateObject())
+            try
             {
-                if (prop.Value.ValueKind != JsonValueKind.Object) continue;
-                JsonElement obj = prop.Value;
+                using FileStream fs = File.OpenRead(propPath);
+                using JsonDocument doc = JsonDocument.Parse(fs);
+                if (doc.RootElement.ValueKind == JsonValueKind.Object)
+                    ParsePropertiesObject(doc.RootElement, item);
+            }
+            catch { }
+            return;
+        }
 
-                string typeStr = obj.TryGetProperty("type", out var tEl) && tEl.ValueKind == JsonValueKind.String
-                    ? tEl.GetString() ?? "slider" : "slider";
-
-                WallpaperPropertyKind kind = typeStr.ToLowerInvariant() switch
+        string weManifest = Path.Combine(directoryPath, "project.json");
+        if (File.Exists(weManifest))
+        {
+            try
+            {
+                using FileStream fs = File.OpenRead(weManifest);
+                using JsonDocument doc = JsonDocument.Parse(fs);
+                if (doc.RootElement.ValueKind == JsonValueKind.Object &&
+                    doc.RootElement.TryGetProperty("general", out JsonElement genEl) &&
+                    genEl.ValueKind == JsonValueKind.Object &&
+                    genEl.TryGetProperty("properties", out JsonElement propsEl) &&
+                    propsEl.ValueKind == JsonValueKind.Object)
                 {
-                    "color" => WallpaperPropertyKind.Color,
-                    "checkbox" or "bool" => WallpaperPropertyKind.Checkbox,
-                    "dropdown" or "folderdropdown" => WallpaperPropertyKind.Dropdown,
-                    "textbox" or "text" => WallpaperPropertyKind.Text,
-                    _ => WallpaperPropertyKind.Slider
-                };
-
-                string label = obj.TryGetProperty("text", out var lblEl) && lblEl.ValueKind == JsonValueKind.String
-                    ? lblEl.GetString() ?? prop.Name : prop.Name;
-
-                string valStr = string.Empty;
-                if (obj.TryGetProperty("value", out var vEl))
-                {
-                    valStr = vEl.ValueKind switch
-                    {
-                        JsonValueKind.Number => vEl.GetDouble().ToString(CultureInfo.InvariantCulture),
-                        JsonValueKind.True => "true",
-                        JsonValueKind.False => "false",
-                        JsonValueKind.String => vEl.GetString() ?? string.Empty,
-                        _ => string.Empty
-                    };
+                    ParsePropertiesObject(propsEl, item);
                 }
+            }
+            catch { }
+        }
+    }
 
-                item.Properties[prop.Name] = new WallpaperPropertyDef
-                {
-                    Key = prop.Name,
-                    Label = label,
-                    Kind = kind,
-                    Value = valStr,
-                    Min = obj.TryGetProperty("min", out var minEl) && minEl.ValueKind == JsonValueKind.Number ? minEl.GetDouble() : null,
-                    Max = obj.TryGetProperty("max", out var maxEl) && maxEl.ValueKind == JsonValueKind.Number ? maxEl.GetDouble() : null,
-                    Step = obj.TryGetProperty("step", out var stEl) && stEl.ValueKind == JsonValueKind.Number ? stEl.GetDouble() : null
-                };
+    private static void ParsePropertiesObject(JsonElement propsRoot, WallpaperItem item)
+    {
+        foreach (JsonProperty prop in propsRoot.EnumerateObject())
+        {
+            if (string.Equals(prop.Name, "schemecolor", StringComparison.OrdinalIgnoreCase)) continue;
+            if (prop.Value.ValueKind != JsonValueKind.Object) continue;
+            JsonElement obj = prop.Value;
+
+            string typeStr = obj.TryGetProperty("type", out var tEl) && tEl.ValueKind == JsonValueKind.String
+                ? tEl.GetString() ?? "slider" : "slider";
+
+            WallpaperPropertyKind kind = typeStr.ToLowerInvariant() switch
+            {
+                "color" => WallpaperPropertyKind.Color,
+                "checkbox" or "bool" => WallpaperPropertyKind.Checkbox,
+                "dropdown" or "folderdropdown" or "combo" => WallpaperPropertyKind.Dropdown,
+                "textbox" or "text" or "textinput" => WallpaperPropertyKind.Text,
+                _ => WallpaperPropertyKind.Slider
+            };
+
+            string label = obj.TryGetProperty("text", out var lblEl) && lblEl.ValueKind == JsonValueKind.String
+                ? StripHtmlTags(lblEl.GetString() ?? prop.Name) : prop.Name;
+
+            string[]? options = ExtractDropdownOptions(obj);
+            string valStr = ExtractInitialValueString(obj, kind, options);
+
+            string existingVal = item.Properties.TryGetValue(prop.Name, out WallpaperPropertyDef? prev) && !string.IsNullOrEmpty(prev.Value)
+                ? prev.Value : valStr;
+
+            item.Properties[prop.Name] = new WallpaperPropertyDef
+            {
+                Key = prop.Name,
+                Label = string.IsNullOrWhiteSpace(label) ? prop.Name : label,
+                Kind = kind,
+                Value = existingVal,
+                DefaultValue = valStr,
+                Min = obj.TryGetProperty("min", out var minEl) && minEl.ValueKind == JsonValueKind.Number ? minEl.GetDouble() : null,
+                Max = obj.TryGetProperty("max", out var maxEl) && maxEl.ValueKind == JsonValueKind.Number ? maxEl.GetDouble() : null,
+                Step = obj.TryGetProperty("step", out var stEl) && stEl.ValueKind == JsonValueKind.Number ? stEl.GetDouble() : null,
+                Options = options
+            };
+        }
+    }
+
+    private static string[]? ExtractDropdownOptions(JsonElement obj)
+    {
+        JsonElement arrEl = default;
+        bool found = (obj.TryGetProperty("options", out arrEl) && arrEl.ValueKind == JsonValueKind.Array)
+                  || (obj.TryGetProperty("items", out arrEl) && arrEl.ValueKind == JsonValueKind.Array);
+        if (!found) return null;
+
+        List<string> list = [];
+        foreach (JsonElement el in arrEl.EnumerateArray())
+        {
+            if (el.ValueKind == JsonValueKind.String)
+            {
+                string? s = el.GetString();
+                if (!string.IsNullOrWhiteSpace(s)) list.Add(s);
+            }
+            else if (el.ValueKind == JsonValueKind.Object)
+            {
+                string? v = el.TryGetProperty("value", out var vProp) && vProp.ValueKind is JsonValueKind.String or JsonValueKind.Number
+                    ? (vProp.ValueKind == JsonValueKind.String ? vProp.GetString() : vProp.GetDouble().ToString(CultureInfo.InvariantCulture))
+                    : (el.TryGetProperty("label", out var lProp) && lProp.ValueKind == JsonValueKind.String ? lProp.GetString() : null);
+                if (!string.IsNullOrWhiteSpace(v)) list.Add(v);
             }
         }
-        catch { }
+        return list.Count > 0 ? list.ToArray() : null;
+    }
+
+    private static string ExtractInitialValueString(JsonElement obj, WallpaperPropertyKind kind, string[]? options)
+    {
+        if (!obj.TryGetProperty("value", out var vEl))
+            return options is { Length: > 0 } ? options[0] : string.Empty;
+
+        if (kind == WallpaperPropertyKind.Color && vEl.ValueKind == JsonValueKind.String)
+        {
+            string rawColor = (vEl.GetString() ?? string.Empty).Trim();
+            if (!rawColor.StartsWith('#') && rawColor.Contains(' '))
+            {
+                string[] parts = rawColor.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                if (parts.Length >= 3 &&
+                    double.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out double r) &&
+                    double.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out double g) &&
+                    double.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out double b))
+                {
+                    byte rb = (byte)Math.Clamp((int)Math.Round(r <= 1.0 ? r * 255.0 : r), 0, 255);
+                    byte gb = (byte)Math.Clamp((int)Math.Round(g <= 1.0 ? g * 255.0 : g), 0, 255);
+                    byte bb = (byte)Math.Clamp((int)Math.Round(b <= 1.0 ? b * 255.0 : b), 0, 255);
+                    return $"#{rb:X2}{gb:X2}{bb:X2}";
+                }
+            }
+            return rawColor;
+        }
+
+        if (kind == WallpaperPropertyKind.Dropdown && vEl.ValueKind == JsonValueKind.Number && options is { Length: > 0 })
+        {
+            int idx = (int)Math.Round(vEl.GetDouble());
+            if (idx >= 0 && idx < options.Length)
+                return options[idx];
+        }
+
+        return vEl.ValueKind switch
+        {
+            JsonValueKind.Number => vEl.GetDouble().ToString(CultureInfo.InvariantCulture),
+            JsonValueKind.True => "true",
+            JsonValueKind.False => "false",
+            JsonValueKind.String => vEl.GetString() ?? string.Empty,
+            _ => options is { Length: > 0 } ? options[0] : string.Empty
+        };
+    }
+
+    private static string StripHtmlTags(string input)
+    {
+        if (!input.Contains('<')) return input;
+        Span<char> buf = input.Length <= 256 ? stackalloc char[input.Length] : new char[input.Length];
+        int pos = 0;
+        bool inTag = false;
+        foreach (char ch in input)
+        {
+            if (ch == '<') { inTag = true; continue; }
+            if (ch == '>') { inTag = false; continue; }
+            if (!inTag) buf[pos++] = ch;
+        }
+        return new string(buf[..pos]).Trim();
+    }
+
+    private static string? FindConventionalPoster(string directoryPath)
+    {
+        foreach (string candidate in new[] { "poster.png", "poster.jpg", "preview.jpg", "preview.png", "thumbnail.jpg", "thumbnail.png" })
+        {
+            if (File.Exists(Path.Combine(directoryPath, candidate))) return candidate;
+        }
+        return null;
     }
 
     public static WallpaperKind InferKindFromExtension(string filePath) =>
@@ -10479,13 +11228,15 @@ public static class ManifestLoader
             validPoster = posterFull;
         }
 
+        string resolvedTitle = string.IsNullOrWhiteSpace(title) ? Path.GetFileName(folder) : title;
         return new WallpaperItem
         {
-            Title = string.IsNullOrWhiteSpace(title) ? Path.GetFileName(folder) : title,
+            Title = resolvedTitle,
             Author = string.IsNullOrWhiteSpace(author) ? "Local" : author,
             FolderPath = Path.GetFullPath(folder),
             EntryFile = entryRelative,
             Kind = InferKindFromExtension(entryRelative),
+            SuppressDesktopClock = resolvedTitle.Contains("Clock", StringComparison.OrdinalIgnoreCase),
             CustomPosterPath = validPoster,
             AllowExternalNetwork = allowNet,
             TargetFps = fps is 60 ? 60 : 30
@@ -10971,7 +11722,9 @@ namespace AuraDesk.Shared.Models;
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(AppConfig))]
 [JsonSerializable(typeof(WallpaperItem))]
+[JsonSerializable(typeof(WallpaperFitMode))]
 [JsonSerializable(typeof(WallpaperPropertyDef))]
+[JsonSerializable(typeof(string[]))]
 [JsonSerializable(typeof(NativeAuraManifest))]
 [JsonSerializable(typeof(LivelyInfoDto))]
 [JsonSerializable(typeof(WallpaperEngineProjectDto))]
@@ -10987,7 +11740,9 @@ public partial class AuraDeskJsonContext : JsonSerializerContext
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(PipeEnvelope))]
 [JsonSerializable(typeof(WallpaperItem))]
+[JsonSerializable(typeof(WallpaperFitMode))]
 [JsonSerializable(typeof(WallpaperPropertyDef))]
+[JsonSerializable(typeof(string[]))]
 [JsonSerializable(typeof(Dictionary<string, string>))]
 public partial class AuraDeskPipeJsonContext : JsonSerializerContext
 {
@@ -11093,6 +11848,13 @@ public enum WallpaperKind : byte
     Web = 3
 }
 
+public enum WallpaperFitMode : byte
+{
+    Cover = 0,
+    Contain = 1,
+    Fill = 2
+}
+
 public enum MultiMonitorMode : byte
 {
     PerMonitor = 0,
@@ -11139,10 +11901,11 @@ public sealed class WallpaperPropertyDef
     public string Label { get; set; } = string.Empty;
     public WallpaperPropertyKind Kind { get; set; } = WallpaperPropertyKind.Slider;
     public string Value { get; set; } = string.Empty;
-    public double? Min { get; set; }
-    public double? Max { get; set; }
-    public double? Step { get; set; }
-    public string[]? Options { get; set; }
+    public string DefaultValue { get; set; } = string.Empty;
+    public double? Min { get; set; } = null;
+    public double? Max { get; set; } = null;
+    public double? Step { get; set; } = null;
+    public string[]? Options { get; set; } = null;
 }
 
 public sealed class WallpaperItem
@@ -11153,14 +11916,20 @@ public sealed class WallpaperItem
     public string FolderPath { get; set; } = string.Empty;
     public string EntryFile { get; set; } = string.Empty;
     public WallpaperKind Kind { get; set; } = WallpaperKind.StaticImage;
-    public string? CustomPosterPath { get; set; }
+    public WallpaperFitMode FitMode { get; set; } = WallpaperFitMode.Cover;
+    public int BrightnessPercent { get; set; } = 100;
+    public int ContrastPercent { get; set; } = 100;
+    public int SaturationPercent { get; set; } = 100;
+    public int DimOverlayPercent { get; set; } = 0;
+    public bool SuppressDesktopClock { get; set; } = false;
+    public string? CustomPosterPath { get; set; } = null;
     public double AnchorLuminance { get; set; } = 0.25;
-    public bool AllowExternalNetwork { get; set; }
-    public bool EnableAcAudio { get; set; }
+    public bool AllowExternalNetwork { get; set; } = false;
+    public bool EnableAcAudio { get; set; } = false;
     public float AcVolume { get; set; } = 0.5f;
     public int TargetFps { get; set; } = 30;
-    public bool IsFavorite { get; set; }
-    public bool IsLaptopOptimized { get; set; }
+    public bool IsFavorite { get; set; } = false;
+    public bool IsLaptopOptimized { get; set; } = false;
     public Dictionary<string, WallpaperPropertyDef> Properties { get; set; } = new();
 }
 
@@ -11285,9 +12054,11 @@ FILE: AuraDesk.Worker.Web\AuraDesk.Worker.Web.csproj
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\Assets\AuraDesk.ico</ApplicationIcon>
     <PublishReadyToRun>true</PublishReadyToRun>
     <PublishTrimmed>false</PublishTrimmed>
   </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\AuraDesk.Shared\AuraDesk.Shared.csproj" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
@@ -11296,6 +12067,7 @@ FILE: AuraDesk.Worker.Web\AuraDesk.Worker.Web.csproj
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
   </ItemGroup>
+
   <Target Name="StripUnusedWebView2UiWrappers" BeforeTargets="ResolveAssemblyReferences">
     <ItemGroup>
       <Reference Remove="@(Reference)" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.Wpf' or '%(Filename)' == 'Microsoft.Web.WebView2.WinForms'" />
@@ -11570,14 +12342,12 @@ internal static class Program
                 wcex.lpfnWndProc = &PumpWndProc;
                 wcex.hInstance = hInst;
                 wcex.lpszClassName = clsPtr;
-
                 if (WorkerNative.RegisterClassExW(&wcex) == 0) return 1;
 
                 _pumpHwnd = WorkerNative.CreateWindowExW(
                     WorkerNative.WS_EX_TOOLWINDOW | WorkerNative.WS_EX_NOACTIVATE,
                     clsPtr, titlePtr, WorkerNative.WS_POPUP,
                     0, 0, 0, 0, 0, 0, hInst, null);
-
                 if (_pumpHwnd == 0) return 2;
             }
 
@@ -11614,21 +12384,17 @@ internal static class Program
                 case WorkerNative.WM_APP_SYNC_CTX:
                     _syncCtx?.DrainQueue();
                     return 0;
-
                 case WorkerNative.WM_APP_PIPE_CMD:
                     while (_pipeQueue.TryDequeue(out PipeEnvelope? env))
                         _ = DispatchCommandAsync(env);
                     return 0;
-
                 case WorkerNative.WM_CLOSE:
                     _ = WorkerNative.DestroyWindow(hwnd);
                     return 0;
-
                 case WorkerNative.WM_DESTROY:
                     WorkerNative.PostQuitMessage(_exitCode);
                     return 0;
             }
-
             return WorkerNative.DefWindowProcW(hwnd, msg, wParam, lParam);
         }
 
@@ -11678,11 +12444,9 @@ internal static class Program
             {
                 case PipeCommandKind.Ping:
                     return;
-
                 case PipeCommandKind.ShutdownWorker:
                     _ = WorkerNative.PostMessageW(_pumpHwnd, WorkerNative.WM_CLOSE, 0, 0);
                     return;
-
 #if DEBUG
                 case PipeCommandKind.SimulationOverride:
                     if (string.Equals(cmd.SimFlag, "sleep-5s", StringComparison.OrdinalIgnoreCase))
@@ -11693,7 +12457,6 @@ internal static class Program
                     }
                     return;
 #endif
-
                 case PipeCommandKind.ConfigureMonitorSurface:
                     if (string.IsNullOrEmpty(cmd.MonitorDeviceName)) return;
                     CoreWebView2Environment? env = _envInitTask is not null ? await _envInitTask : await EnsureWebViewEnvironmentAsync();
@@ -11723,7 +12486,19 @@ internal static class Program
                     if (!string.IsNullOrEmpty(cmd.PropertyKey) && cmd.PropertyValue is not null)
                     {
                         foreach (WebSurfaceWindow s in _surfaces.Values)
+                        {
+                            if (!string.IsNullOrEmpty(cmd.MonitorDeviceName) &&
+                                !string.Equals(s.DeviceName, cmd.MonitorDeviceName, StringComparison.OrdinalIgnoreCase))
+                            {
+                                continue;
+                            }
+                            if (!string.IsNullOrEmpty(cmd.WallpaperId) &&
+                                !string.Equals(s.CurrentWallpaperId, cmd.WallpaperId, StringComparison.OrdinalIgnoreCase))
+                            {
+                                continue;
+                            }
                             s.PostPropertyDelta(cmd.PropertyKey, cmd.PropertyValue);
+                        }
                     }
                     return;
             }
@@ -11743,6 +12518,7 @@ internal static class Program
 --------------------------------------------------------------------
 FILE: AuraDesk.Worker.Web\WebSandboxPolicy.cs
 --------------------------------------------------------------------
+using System.Globalization;
 using System.Text;
 using Microsoft.Web.WebView2.Core;
 using AuraDesk.Shared.Models;
@@ -11781,6 +12557,7 @@ internal static class WebSandboxPolicy
     public static string PrepareWallpaperUrl(
         CoreWebView2 webView,
         WallpaperItem? item,
+        string monitorDeviceName,
         ref bool allowExternalNetwork,
         int spanOffsetX,
         int spanOffsetY,
@@ -11788,9 +12565,10 @@ internal static class WebSandboxPolicy
         int spanTotalH)
     {
         allowExternalNetwork = item?.AllowExternalNetwork ?? false;
-        webView.IsMuted = !(item?.EnableAcAudio ?? false);
-
+        bool playSound = item is { Kind: WallpaperKind.Video, EnableAcAudio: true, IsLaptopOptimized: false };
+        webView.IsMuted = !playSound;
         int fpsCap = (item?.TargetFps is 60) ? 60 : 30;
+        string spanQuery = $"fps={fpsCap}&ox={spanOffsetX}&oy={spanOffsetY}&cw={spanTotalW}&ch={spanTotalH}";
 
         if (item is not null &&
             Directory.Exists(item.FolderPath) &&
@@ -11806,22 +12584,70 @@ internal static class WebSandboxPolicy
             string relUrlPath = item.EntryFile.Replace('\\', '/').TrimStart('/');
             if (item.Kind == WallpaperKind.Web)
             {
-                return $"https://{assetHost}/{relUrlPath}?fps={fpsCap}&ox={spanOffsetX}&oy={spanOffsetY}&cw={spanTotalW}&ch={spanTotalH}";
+                char sep = relUrlPath.Contains('?') ? '&' : '?';
+                return $"https://{assetHost}/{relUrlPath}{sep}{spanQuery}";
             }
 
-            string wrapperName = $"wrap_{AppPaths.SanitizeHostToken(item.Id)}.html";
+            string monToken = AppPaths.SanitizeHostToken(monitorDeviceName);
+            string wrapperName = $"wrap_{AppPaths.SanitizeHostToken(item.Id)}_{monToken}.html";
             string wrapperPath = Path.Combine(AppPaths.WebHostCacheDir, wrapperName);
             string mediaUrl = $"https://{assetHost}/{Uri.EscapeDataString(relUrlPath).Replace("%2F", "/")}";
-            File.WriteAllText(wrapperPath, BuildMediaWrapperHtml(mediaUrl, item.Kind), Encoding.UTF8);
-            return $"https://{HostPlayerDomain}/{wrapperName}?fps={fpsCap}";
+            File.WriteAllText(wrapperPath, BuildMediaWrapperHtml(mediaUrl, item), Encoding.UTF8);
+            return $"https://{HostPlayerDomain}/{wrapperName}?{spanQuery}";
         }
 
         string defaultPath = Path.Combine(AppPaths.WebHostCacheDir, "default_aurora.html");
         if (!File.Exists(defaultPath))
             File.WriteAllText(defaultPath, BuildDefaultAuroraHtml(), Encoding.UTF8);
 
-        return $"https://{HostPlayerDomain}/default_aurora.html?fps={fpsCap}";
+        return $"https://{HostPlayerDomain}/default_aurora.html?{spanQuery}";
     }
+
+    public static string BuildSyncStateJson(WallpaperItem? item)
+    {
+        if (item is null)
+            return """{"type":"syncState","props":{}} """;
+
+        bool playSound = item.Kind == WallpaperKind.Video && item.EnableAcAudio && !item.IsLaptopOptimized;
+        float vol = Math.Clamp(item.AcVolume, 0f, 1f);
+        string fit = item.FitMode switch
+        {
+            WallpaperFitMode.Contain => "contain",
+            WallpaperFitMode.Fill => "fill",
+            _ => "cover"
+        };
+
+        StringBuilder sb = new(512);
+        sb.Append("{\"type\":\"syncState\",\"props\":{");
+        bool first = true;
+
+        void AppendPair(string k, string v)
+        {
+            if (!first) sb.Append(',');
+            first = false;
+            sb.Append('"').Append(EscapeJson(k)).Append("\":\"").Append(EscapeJson(v)).Append('"');
+        }
+
+        AppendPair("__aura_fit", fit);
+        AppendPair("__aura_brightness", Math.Clamp(item.BrightnessPercent, 40, 160).ToString(CultureInfo.InvariantCulture));
+        AppendPair("__aura_contrast", Math.Clamp(item.ContrastPercent, 40, 160).ToString(CultureInfo.InvariantCulture));
+        AppendPair("__aura_saturation", Math.Clamp(item.SaturationPercent, 0, 200).ToString(CultureInfo.InvariantCulture));
+        AppendPair("__aura_dim", Math.Clamp(item.DimOverlayPercent, 0, 80).ToString(CultureInfo.InvariantCulture));
+        AppendPair("__aura_audio_enabled", playSound ? "true" : "false");
+        AppendPair("__aura_audio_volume", vol.ToString("F3", CultureInfo.InvariantCulture));
+
+        foreach (var kvp in item.Properties)
+        {
+            if (!string.IsNullOrEmpty(kvp.Key))
+                AppendPair(kvp.Key, kvp.Value.Value ?? string.Empty);
+        }
+
+        sb.Append("}}");
+        return sb.ToString();
+    }
+
+    public static string EscapeJson(string s) =>
+        s.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\r", "\\r").Replace("\n", "\\n");
 
     public static bool IsAllowedOfflineUri(string? uri)
     {
@@ -11844,12 +12670,108 @@ internal static class WebSandboxPolicy
             window.__auraSoftFrozen = false;
             window.__auraTargetInterval = 1000 / (fpsCap === 60 ? 60 : 30);
 
+            const ox = parseInt(params.get('ox') || '0', 10);
+            const oy = parseInt(params.get('oy') || '0', 10);
+            const cw = parseInt(params.get('cw') || '0', 10);
+            const ch = parseInt(params.get('ch') || '0', 10);
             if (params.has('ox')) {
-                document.documentElement.style.setProperty('--auradesk-offset-x', params.get('ox') + 'px');
-                document.documentElement.style.setProperty('--auradesk-offset-y', (params.get('oy') || '0') + 'px');
-                document.documentElement.style.setProperty('--auradesk-canvas-w', (params.get('cw') || '1920') + 'px');
-                document.documentElement.style.setProperty('--auradesk-canvas-h', (params.get('ch') || '1080') + 'px');
+                document.documentElement.style.setProperty('--auradesk-offset-x', ox + 'px');
+                document.documentElement.style.setProperty('--auradesk-offset-y', oy + 'px');
+                if (cw > 0) document.documentElement.style.setProperty('--auradesk-canvas-w', cw + 'px');
+                if (ch > 0) document.documentElement.style.setProperty('--auradesk-canvas-h', ch + 'px');
             }
+
+            const storedProps = Object.create(null);
+            const visualState = { fit: 'cover', b: 100, c: 100, s: 100, dim: 0, audioOn: false, vol: 0.5 };
+            let auraListener = typeof window.auraPropertyListener === 'function' ? window.auraPropertyListener : null;
+            let livelyListener = typeof window.livelyPropertyListener === 'function' ? window.livelyPropertyListener : null;
+
+            function applyVisualAndAudioDom() {
+                const root = document.documentElement;
+                if (!root) return;
+                const isDefaultFilter = visualState.b === 100 && visualState.c === 100 && visualState.s === 100;
+                root.style.filter = isDefaultFilter
+                    ? ''
+                    : `brightness(${visualState.b}%) contrast(${visualState.c}%) saturate(${visualState.s}%)`;
+                root.style.setProperty('--auradesk-fit', visualState.fit);
+
+                if (document.body) {
+                    let veil = document.getElementById('__aura_dim_veil');
+                    if (visualState.dim > 0) {
+                        if (!veil) {
+                            veil = document.createElement('div');
+                            veil.id = '__aura_dim_veil';
+                            veil.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:2147483646;background:#07090d;transition:opacity 80ms linear;';
+                            document.body.appendChild(veil);
+                        }
+                        veil.style.opacity = String(Math.min(0.85, Math.max(0, visualState.dim / 100)));
+                    } else if (veil) {
+                        veil.style.opacity = '0';
+                    }
+
+                    document.querySelectorAll('video,img.__aura_media').forEach(el => {
+                        el.style.objectFit = visualState.fit;
+                        if (cw > 0 && ch > 0 && (ox !== 0 || oy !== 0 || cw > window.innerWidth + 4 || ch > window.innerHeight + 4)) {
+                            el.style.position = 'fixed';
+                            el.style.left = (-ox) + 'px';
+                            el.style.top = (-oy) + 'px';
+                            el.style.width = cw + 'px';
+                            el.style.height = ch + 'px';
+                        }
+                    });
+
+                    document.querySelectorAll('video').forEach(v => {
+                        v.volume = Math.min(1, Math.max(0, visualState.vol));
+                        v.muted = !visualState.audioOn;
+                        if (!window.__auraSoftFrozen && v.paused) v.play().catch(() => {});
+                    });
+                }
+            }
+
+            function handleSingleProp(key, val) {
+                if (!key) return;
+                const sVal = val == null ? '' : String(val);
+                if (key === '__aura_fit') { visualState.fit = sVal.toLowerCase(); applyVisualAndAudioDom(); return; }
+                if (key === '__aura_brightness') { visualState.b = parseFloat(sVal) || 100; applyVisualAndAudioDom(); return; }
+                if (key === '__aura_contrast') { visualState.c = parseFloat(sVal) || 100; applyVisualAndAudioDom(); return; }
+                if (key === '__aura_saturation') { visualState.s = parseFloat(sVal); if (Number.isNaN(visualState.s)) visualState.s = 100; applyVisualAndAudioDom(); return; }
+                if (key === '__aura_dim') { visualState.dim = parseFloat(sVal) || 0; applyVisualAndAudioDom(); return; }
+                if (key === '__aura_audio_enabled') { visualState.audioOn = (sVal === 'true' || sVal === '1'); applyVisualAndAudioDom(); return; }
+                if (key === '__aura_audio_volume') { const fv = parseFloat(sVal); if (!Number.isNaN(fv)) visualState.vol = fv; applyVisualAndAudioDom(); return; }
+
+                storedProps[key] = sVal;
+                if (typeof auraListener === 'function') { try { auraListener(key, sVal); } catch {} }
+                if (typeof livelyListener === 'function') { try { livelyListener(key, sVal); } catch {} }
+            }
+
+            function replayCustomProps(fn) {
+                if (typeof fn !== 'function') return;
+                for (const k of Object.keys(storedProps)) {
+                    try { fn(k, storedProps[k]); } catch {}
+                }
+            }
+
+            try {
+                Object.defineProperty(window, 'auraPropertyListener', {
+                    configurable: true,
+                    enumerable: true,
+                    get() { return auraListener; },
+                    set(fn) { auraListener = fn; replayCustomProps(fn); }
+                });
+                Object.defineProperty(window, 'livelyPropertyListener', {
+                    configurable: true,
+                    enumerable: true,
+                    get() { return livelyListener; },
+                    set(fn) { livelyListener = fn; replayCustomProps(fn); }
+                });
+            } catch {}
+
+            window.addEventListener('DOMContentLoaded', () => {
+                applyVisualAndAudioDom();
+                replayCustomProps(auraListener);
+                replayCustomProps(livelyListener);
+            });
+            window.addEventListener('load', applyVisualAndAudioDom);
 
             const nativeRaf = window.requestAnimationFrame.bind(window);
             let pendingCbs = [];
@@ -11901,28 +12823,45 @@ internal static class WebSandboxPolicy
                             v.removeAttribute('src');
                             v.load();
                         });
-                    } else if (msg.type === 'prop' && typeof window.auraPropertyListener === 'function') {
-                        window.auraPropertyListener(msg.key, msg.value);
+                    } else if (msg.type === 'prop') {
+                        handleSingleProp(msg.key, msg.value);
+                    } else if (msg.type === 'syncState' && msg.props) {
+                        for (const k of Object.keys(msg.props)) {
+                            handleSingleProp(k, msg.props[k]);
+                        }
                     }
                 });
             }
         })();
         """;
 
-    private static string BuildMediaWrapperHtml(string mediaUrl, WallpaperKind kind) =>
-        kind == WallpaperKind.Video
+    private static string BuildMediaWrapperHtml(string mediaUrl, WallpaperItem item)
+    {
+        string fitCss = item.FitMode switch
+        {
+            WallpaperFitMode.Contain => "contain",
+            WallpaperFitMode.Fill => "fill",
+            _ => "cover"
+        };
+        bool playSound = item.Kind == WallpaperKind.Video && item.EnableAcAudio && !item.IsLaptopOptimized;
+        string mutedAttr = playSound ? string.Empty : " muted";
+        string volStr = Math.Clamp(item.AcVolume, 0f, 1f).ToString("F3", CultureInfo.InvariantCulture);
+
+        return item.Kind == WallpaperKind.Video
             ? $$"""
               <!DOCTYPE html><html><head><meta charset="utf-8">
-              <style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#0e1526}
-              video{width:100vw;height:100vh;object-fit:cover;display:block}</style></head>
-              <body><video src="{{mediaUrl}}" autoplay loop muted playsinline disablePictureInPicture></video></body></html>
+              <style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#0b0e13}
+              video{width:100vw;height:100vh;object-fit:var(--auradesk-fit,{{fitCss}});display:block}</style></head>
+              <body><video id="v" class="__aura_media" src="{{mediaUrl}}" autoplay loop{{mutedAttr}} playsinline disablePictureInPicture></video>
+              <script>const v=document.getElementById('v');if(v){v.volume={{volStr}};v.muted={{(playSound ? "false" : "true")}};}</script></body></html>
               """
             : $$"""
               <!DOCTYPE html><html><head><meta charset="utf-8">
-              <style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#0e1526}
-              img{width:100vw;height:100vh;object-fit:cover;display:block}</style></head>
-              <body><img src="{{mediaUrl}}" alt=""></body></html>
+              <style>html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#0b0e13}
+              img{width:100vw;height:100vh;object-fit:var(--auradesk-fit,{{fitCss}});display:block}</style></head>
+              <body><img class="__aura_media" src="{{mediaUrl}}" alt=""></body></html>
               """;
+    }
 
     private static string BuildDefaultAuroraHtml() => """
         <!DOCTYPE html><html><head><meta charset="utf-8">
@@ -11973,14 +12912,18 @@ internal sealed class WebSurfaceWindow : IDisposable
     private readonly BoundedLogWriter _log;
     private CoreWebView2Controller? _controller;
     private OcclusionTier _currentTier = OcclusionTier.Unoccluded;
+    private WallpaperItem? _activeItem;
     private string? _loadedWallpaperSignature;
     private string? _lastMappedHost;
     private bool _allowExternalNetwork;
+    private int _navEpoch;
+    private int _fadeStartedForEpoch;
     private int _fadeGeneration;
     private bool _disposed;
 
     public string DeviceName { get; }
     public nint Handle { get; private set; }
+    public string? CurrentWallpaperId => _activeItem?.Id;
 
     public WebSurfaceWindow(string deviceName, nint parentHwnd, int x, int y, int width, int height, BoundedLogWriter log)
     {
@@ -11993,6 +12936,8 @@ internal sealed class WebSurfaceWindow : IDisposable
     public async Task InitializeAndConfigureAsync(CoreWebView2Environment env, PipeEnvelope cfg)
     {
         if (_disposed || Handle == 0) return;
+
+        _activeItem = cfg.Wallpaper;
 
         _ = WorkerNative.SetWindowPos(
             Handle, 0, cfg.RelX, cfg.RelY, cfg.Width, cfg.Height,
@@ -12019,7 +12964,11 @@ internal sealed class WebSurfaceWindow : IDisposable
                     e.Response = wv.Environment.CreateWebResourceResponse(Stream.Null, 403, "BlockedByAuraDeskSandbox", "");
             };
 
-            wv.NavigationCompleted += (_, _) => StartSmoothCrossfadeIn();
+            wv.NavigationCompleted += (_, _) =>
+            {
+                SyncActiveItemStateToPage();
+                TryStartFadeOnceForEpoch(Volatile.Read(ref _navEpoch));
+            };
 
             wv.ProcessFailed += (_, e) =>
             {
@@ -12033,14 +12982,14 @@ internal sealed class WebSurfaceWindow : IDisposable
             _controller.Bounds = new Rectangle(0, 0, cfg.Width, cfg.Height);
         }
 
-        string sig = $"{cfg.Wallpaper?.Id ?? "builtin"}|{cfg.Wallpaper?.EntryFile}|{cfg.Wallpaper?.TargetFps}|{cfg.Wallpaper?.EnableAcAudio}|{cfg.Wallpaper?.AcVolume:F2}|{cfg.SpanOffsetX},{cfg.SpanOffsetY},{cfg.SpanTotalWidth},{cfg.SpanTotalHeight}";
+        string sig = $"{cfg.Wallpaper?.Id ?? "builtin"}|{cfg.Wallpaper?.FolderPath}|{cfg.Wallpaper?.EntryFile}|{cfg.Wallpaper?.TargetFps}|{cfg.SpanOffsetX},{cfg.SpanOffsetY},{cfg.SpanTotalWidth},{cfg.SpanTotalHeight}";
         if (!string.Equals(_loadedWallpaperSignature, sig, StringComparison.Ordinal))
         {
-            // Reveal Core's pre-painted poster underneath cleanly while WebView2 loads the next scene
-            int gen = Interlocked.Increment(ref _fadeGeneration);
+            int epoch = Interlocked.Increment(ref _navEpoch);
+            Interlocked.Increment(ref _fadeGeneration);
             _ = WorkerNative.SetLayeredWindowAttributes(Handle, 0, 0, WorkerNative.LWA_ALPHA);
-
             _controller.CoreWebView2.PostWebMessageAsJson("""{"type":"releaseMedia"}""");
+
             if (_lastMappedHost is not null)
             {
                 try { _controller.CoreWebView2.ClearVirtualHostNameToFolderMapping(_lastMappedHost); } catch { }
@@ -12054,18 +13003,22 @@ internal sealed class WebSurfaceWindow : IDisposable
             string startUrl = WebSandboxPolicy.PrepareWallpaperUrl(
                 _controller.CoreWebView2,
                 cfg.Wallpaper,
+                DeviceName,
                 ref _allowExternalNetwork,
                 cfg.SpanOffsetX, cfg.SpanOffsetY, cfg.SpanTotalWidth, cfg.SpanTotalHeight);
 
             _controller.CoreWebView2.Navigate(startUrl);
+            SyncActiveItemStateToPage();
 
-            // Safety fallback so local/cached pages always reach full opacity even if NavigationCompleted fires early
             _ = Task.Run(async () =>
             {
-                await Task.Delay(380).ConfigureAwait(false);
-                if (Volatile.Read(ref _fadeGeneration) == gen)
-                    StartSmoothCrossfadeIn();
+                await Task.Delay(550).ConfigureAwait(false);
+                TryStartFadeOnceForEpoch(epoch);
             });
+        }
+        else
+        {
+            SyncActiveItemStateToPage();
         }
 
         nint zAfter = (nint)cfg.DefViewHwndValue;
@@ -12087,6 +13040,22 @@ internal sealed class WebSurfaceWindow : IDisposable
         }, connectTimeoutMs: 500);
 
         await ApplyOcclusionTierAsync(cfg.Tier);
+    }
+
+    private void SyncActiveItemStateToPage()
+    {
+        if (_disposed || _controller is null) return;
+        CoreWebView2 wv = _controller.CoreWebView2;
+        bool playSound = _activeItem is { Kind: WallpaperKind.Video, EnableAcAudio: true, IsLaptopOptimized: false };
+        wv.IsMuted = !playSound;
+        wv.PostWebMessageAsJson(WebSandboxPolicy.BuildSyncStateJson(_activeItem));
+    }
+
+    private void TryStartFadeOnceForEpoch(int epoch)
+    {
+        if (_disposed || Handle == 0 || Volatile.Read(ref _navEpoch) != epoch) return;
+        if (Interlocked.Exchange(ref _fadeStartedForEpoch, epoch) == epoch) return;
+        StartSmoothCrossfadeIn();
     }
 
     private void StartSmoothCrossfadeIn()
@@ -12122,13 +13091,11 @@ internal sealed class WebSurfaceWindow : IDisposable
                 _controller.IsVisible = true;
                 wv.PostWebMessageAsJson("""{"type":"freeze","frozen":false}""");
                 break;
-
             case OcclusionTier.SoftFreeze:
                 wv.Resume();
                 _controller.IsVisible = true;
                 wv.PostWebMessageAsJson("""{"type":"freeze","frozen":true}""");
                 break;
-
             case OcclusionTier.DeepSuspend:
                 wv.PostWebMessageAsJson("""{"type":"freeze","frozen":true}""");
                 _controller.IsVisible = false;
@@ -12142,9 +13109,29 @@ internal sealed class WebSurfaceWindow : IDisposable
     public void PostPropertyDelta(string key, string value)
     {
         if (_disposed || _controller is null) return;
-        string ek = key.Replace("\\", "\\\\").Replace("\"", "\\\"");
-        string ev = value.Replace("\\", "\\\\").Replace("\"", "\\\"");
-        _controller.CoreWebView2.PostWebMessageAsJson($"{{\"type\":\"prop\",\"key\":\"{ek}\",\"value\":\"{ev}\"}}");
+        CoreWebView2 wv = _controller.CoreWebView2;
+
+        if (string.Equals(key, "__aura_audio_enabled", StringComparison.Ordinal))
+        {
+            bool audioAllowed = _activeItem is null || (_activeItem.Kind == WallpaperKind.Video && !_activeItem.IsLaptopOptimized);
+            bool wantSound = audioAllowed && (string.Equals(value, "true", StringComparison.OrdinalIgnoreCase) || value == "1");
+            wv.IsMuted = !wantSound;
+            if (_activeItem is not null) _activeItem.EnableAcAudio = wantSound;
+            value = wantSound ? "true" : "false";
+        }
+        else if (string.Equals(key, "__aura_audio_volume", StringComparison.Ordinal) && _activeItem is not null)
+        {
+            if (float.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float vol))
+                _activeItem.AcVolume = Math.Clamp(vol, 0f, 1f);
+        }
+        else if (_activeItem is not null && !key.StartsWith("__aura_", StringComparison.Ordinal) && _activeItem.Properties.TryGetValue(key, out var def))
+        {
+            def.Value = value;
+        }
+
+        string ek = WebSandboxPolicy.EscapeJson(key);
+        string ev = WebSandboxPolicy.EscapeJson(value);
+        wv.PostWebMessageAsJson($"{{\"type\":\"prop\",\"key\":\"{ek}\",\"value\":\"{ev}\"}}");
     }
 
     private static unsafe void EnsureClassRegistered()
@@ -12204,6 +13191,7 @@ internal sealed class WebSurfaceWindow : IDisposable
     {
         if (_disposed) return;
         _disposed = true;
+        Interlocked.Increment(ref _navEpoch);
         Interlocked.Increment(ref _fadeGeneration);
         try { _controller?.Close(); } catch { }
         _controller = null;
@@ -12273,8 +13261,9 @@ internal sealed class Win32StaSynchronizationContext : SynchronizationContext
 FILE: build-release.ps1
 --------------------------------------------------------------------
 param(
-    [string]$Version = "2.2.1"
+    [string]$Version = "3.1.0"
 )
+
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 
@@ -12355,6 +13344,284 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build-release.ps1 -Version
 ```
 
 Full architectural details live in [`ARCHITECTURE_v3.0.md`](./ARCHITECTURE_v3.0.md).
+
+--------------------------------------------------------------------
+FILE: tools\Invoke-AuraStep.ps1
+--------------------------------------------------------------------
+param(
+    [switch]$Watch,
+    [switch]$Undo,
+    [string]$RepoRoot = 'E:\DevDrive\AuraDesk'
+)
+
+$ErrorActionPreference = 'Stop'
+$backupRoot = Join-Path $env:TEMP 'AuraDesk_StepBackup'
+$backupFilesDir = Join-Path $backupRoot 'files'
+$backupManifestPath = Join-Path $backupRoot 'manifest.json'
+$liveConfigPath = Join-Path $env:LOCALAPPDATA 'AuraDesk\config.json'
+
+function Get-LiveConfigStamp {
+    if (-not (Test-Path $liveConfigPath)) {
+        return [pscustomobject]@{ Exists = $false; Ticks = 0L; Hash = '' }
+    }
+    $item = Get-Item $liveConfigPath
+    $hash = (Get-FileHash -Path $liveConfigPath -Algorithm SHA256).Hash
+    return [pscustomobject]@{ Exists = $true; Ticks = $item.LastWriteTimeUtc.Ticks; Hash = $hash }
+}
+
+if ($Undo) {
+    if (-not (Test-Path $backupManifestPath)) {
+        Write-Host '[AuraStep] No backup manifest found to undo.' -ForegroundColor Yellow
+        return
+    }
+    $m = Get-Content $backupManifestPath -Raw | ConvertFrom-Json
+    foreach ($entry in $m.entries) {
+        $target = Join-Path $RepoRoot $entry.relPath
+        if ($entry.existed) {
+            $src = Join-Path $backupFilesDir $entry.backupName
+            $dir = Split-Path $target -Parent
+            if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+            Copy-Item $src $target -Force
+        } elseif (Test-Path $target) {
+            Remove-Item $target -Force
+        }
+    }
+    $msg = "# AURADESK-RECEIPT`nUNDONE Step: $($m.stepId)"
+    Set-Clipboard -Value $msg
+    Write-Host "[AuraStep] Rolled back $($m.stepId) cleanly (receipt copied to clipboard)." -ForegroundColor Green
+    return
+}
+
+function Invoke-StepFromRaw([string]$raw) {
+    $trimmed = $raw.Trim()
+    if (-not $trimmed.StartsWith('# AURADESK-STEP-V1')) {
+        Write-Host '[AuraStep] Clipboard does not start with # AURADESK-STEP-V1.' -ForegroundColor Yellow
+        return $false
+    }
+    $nl = $trimmed.IndexOf("`n")
+    if ($nl -lt 0) { throw 'Malformed step payload (missing JSON body).' }
+    $jsonBody = $trimmed.Substring($nl + 1).Trim()
+    $step = $jsonBody | ConvertFrom-Json -Depth 30
+
+    $stepId = [string]$step.stepId
+    $summary = [string]$step.summary
+    Write-Host "`n=== [AuraStep] Running $stepId : $summary ===" -ForegroundColor Cyan
+
+    $beforeStamp = Get-LiveConfigStamp
+    $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
+    $touched = [System.Collections.Generic.List[string]]::new()
+
+    if (($step.PSObject.Properties['writeFiles'] -and $step.writeFiles.Count -gt 0) -or
+        ($step.PSObject.Properties['deleteFiles'] -and $step.deleteFiles.Count -gt 0)) {
+        if (Test-Path $backupRoot) { Remove-Item $backupRoot -Recurse -Force }
+        New-Item -ItemType Directory -Path $backupFilesDir -Force | Out-Null
+        $backupEntries = [System.Collections.Generic.List[object]]::new()
+        $idx = 0
+
+        if ($step.PSObject.Properties['deleteFiles']) {
+            foreach ($rel in $step.deleteFiles) {
+                $idx++
+                $full = [System.IO.Path]::GetFullPath((Join-Path $RepoRoot $rel))
+                if (-not $full.StartsWith($RepoRoot, [System.StringComparison]::OrdinalIgnoreCase)) {
+                    throw "Blocked path outside repo: $rel"
+                }
+                $existed = Test-Path $full
+                $bName = "b_$idx.bak"
+                if ($existed) {
+                    Copy-Item $full (Join-Path $backupFilesDir $bName) -Force
+                    Remove-Item $full -Force
+                }
+                $backupEntries.Add([pscustomobject]@{ relPath = $rel; existed = $existed; backupName = $bName })
+                $touched.Add("DEL $rel")
+            }
+        }
+
+        if ($step.PSObject.Properties['writeFiles']) {
+            foreach ($wf in $step.writeFiles) {
+                $idx++
+                $rel = [string]$wf.path
+                $full = [System.IO.Path]::GetFullPath((Join-Path $RepoRoot $rel))
+                if (-not $full.StartsWith($RepoRoot, [System.StringComparison]::OrdinalIgnoreCase)) {
+                    throw "Blocked path outside repo: $rel"
+                }
+                $existed = Test-Path $full
+                $bName = "b_$idx.bak"
+                if ($existed) {
+                    Copy-Item $full (Join-Path $backupFilesDir $bName) -Force
+                }
+                $parent = Split-Path $full -Parent
+                if (-not (Test-Path $parent)) { New-Item -ItemType Directory -Path $parent -Force | Out-Null }
+                $tmp = "$full.auratmp"
+                [System.IO.File]::WriteAllText($tmp, [string]$wf.content, $utf8NoBom)
+                Move-Item $tmp $full -Force
+                $backupEntries.Add([pscustomobject]@{ relPath = $rel; existed = $existed; backupName = $bName })
+                $touched.Add("WRITE $rel")
+            }
+        }
+
+        (@{ stepId = $stepId; entries = $backupEntries } | ConvertTo-Json -Depth 10) |
+            Set-Content -Path $backupManifestPath -Encoding UTF8
+    }
+
+    $buildStatus = 'SKIPPED'
+    $buildOutput = ''
+    $buildOk = $true
+    $shouldBuild = ($touched.Count -gt 0) -or ($step.PSObject.Properties['forceBuild'] -and [bool]$step.forceBuild)
+    if ($step.PSObject.Properties['runBuild'] -and ([bool]$step.runBuild -eq $false)) { $shouldBuild = $false }
+
+    if ($shouldBuild) {
+        $sw = [System.Diagnostics.Stopwatch]::StartNew()
+        $sln = Join-Path $RepoRoot 'AuraDesk.slnx'
+        $outLines = & dotnet build $sln -warnaserror -nologo -v quiet 2>&1
+        $exitCode = $LASTEXITCODE
+        $sw.Stop()
+        $buildOutput = ($outLines | Out-String).Trim()
+        if ($exitCode -eq 0) {
+            $buildStatus = "PASS ($($sw.ElapsedMilliseconds) ms)"
+            Write-Host "[Build] $buildStatus" -ForegroundColor Green
+        } else {
+            $buildStatus = "FAIL (Exit $exitCode)"
+            $buildOk = $false
+            Write-Host "[Build] $buildStatus`n$buildOutput" -ForegroundColor Red
+        }
+    }
+
+    $testStatus = 'NONE'
+    $testOutput = ''
+    $testOk = $true
+    if ($buildOk -and $step.PSObject.Properties['testScript'] -and -not [string]::IsNullOrWhiteSpace($step.testScript)) {
+        $hermeticDir = Join-Path $env:TEMP ("AuraDesk_Hermetic_" + $stepId + "_" + [guid]::NewGuid().ToString('N').Substring(0, 8))
+        New-Item -ItemType Directory -Path $hermeticDir -Force | Out-Null
+        $prevProfile = $env:AURADESK_PROFILE_DIR
+        try {
+            $env:AURADESK_PROFILE_DIR = $hermeticDir
+            Push-Location $RepoRoot
+            $tLines = & pwsh -NoProfile -NonInteractive -Command ([string]$step.testScript) 2>&1
+            $tExit = $LASTEXITCODE
+            $testOutput = ($tLines | Out-String).Trim()
+            if ($tExit -eq 0) {
+                $testStatus = 'PASS'
+                Write-Host '[Tests] PASS' -ForegroundColor Green
+            } else {
+                $testStatus = "FAIL (Exit $tExit)"
+                $testOk = $false
+                Write-Host "[Tests] $testStatus`n$testOutput" -ForegroundColor Red
+            }
+        } finally {
+            Pop-Location -ErrorAction SilentlyContinue
+            $env:AURADESK_PROFILE_DIR = $prevProfile
+            if (Test-Path $hermeticDir) { Remove-Item $hermeticDir -Recurse -Force -ErrorAction SilentlyContinue }
+        }
+    }
+
+    $readDump = [System.Text.StringBuilder]::new()
+    if ($step.PSObject.Properties['readFiles'] -and $step.readFiles.Count -gt 0) {
+        foreach ($req in $step.readFiles) {
+            $candidate = Join-Path $RepoRoot ([string]$req)
+            if (Test-Path $candidate -PathType Leaf) {
+                $relP = [System.IO.Path]::GetRelativePath($RepoRoot, $candidate).Replace('\', '/')
+                [void]$readDump.AppendLine("=== FILE: $relP ===")
+                [void]$readDump.AppendLine([System.IO.File]::ReadAllText($candidate))
+            } else {
+                $found = Get-ChildItem -Path $RepoRoot -Recurse -File -Filter ([string]$req) -ErrorAction SilentlyContinue |
+                    Where-Object { $_.FullName -notmatch '\\(bin|obj|\.git|Releases)\\' }
+                if (-not $found) {
+                    [void]$readDump.AppendLine("=== MISSING: $req ===")
+                } else {
+                    foreach ($f in $found) {
+                        $relP = [System.IO.Path]::GetRelativePath($RepoRoot, $f.FullName).Replace('\', '/')
+                        [void]$readDump.AppendLine("=== FILE: $relP ===")
+                        [void]$readDump.AppendLine([System.IO.File]::ReadAllText($f.FullName))
+                    }
+                }
+            }
+        }
+    }
+
+    $commitInfo = 'NONE'
+    if ($buildOk -and $testOk -and $step.PSObject.Properties['milestoneCommit'] -and -not [string]::IsNullOrWhiteSpace($step.milestoneCommit)) {
+        $snapScript = Join-Path $RepoRoot 'tools\Update-ContextSnapshot.ps1'
+        if (Test-Path $snapScript) {
+            Push-Location $RepoRoot
+            try { & $snapScript | Out-Null } finally { Pop-Location }
+        }
+        & git -C $RepoRoot add -A
+        $cOut = & git -C $RepoRoot commit -m ([string]$step.milestoneCommit) 2>&1
+        $commitInfo = ($cOut | Out-String).Trim()
+        if ($step.PSObject.Properties['gitPush'] -and [bool]$step.gitPush) {
+            $pOut = & git -C $RepoRoot push 2>&1
+            $commitInfo += "`nPUSH: " + (($pOut | Out-String).Trim())
+        }
+        Write-Host "[Git] Committed milestone: $($step.milestoneCommit)" -ForegroundColor Green
+    }
+
+    $afterStamp = Get-LiveConfigStamp
+    $profileGuard = 'CLEAN (0 live profile touches)'
+    if ($beforeStamp.Exists -and ($beforeStamp.Ticks -ne $afterStamp.Ticks -or $beforeStamp.Hash -ne $afterStamp.Hash)) {
+        $profileGuard = 'VIOLATION: Live %LocalAppData%\AuraDesk\config.json changed!'
+        Write-Host "[CRITICAL] $profileGuard" -ForegroundColor Red
+    }
+
+    $gitShort = (& git -C $RepoRoot status --short 2>&1 | Out-String).Trim()
+    $sb = [System.Text.StringBuilder]::new()
+    [void]$sb.AppendLine("# AURADESK-RECEIPT: $stepId")
+    [void]$sb.AppendLine("Build: $buildStatus | Tests: $testStatus | ProfileGuard: $profileGuard")
+    if ($touched.Count -gt 0) { [void]$sb.AppendLine("Touched ($($touched.Count)): " + ($touched -join ', ')) }
+    if ($commitInfo -ne 'NONE') { [void]$sb.AppendLine("Commit: $commitInfo") }
+    if (-not [string]::IsNullOrWhiteSpace($buildOutput) -and -not $buildOk) {
+        [void]$sb.AppendLine("--- BUILD DIAGNOSTICS ---")
+        [void]$sb.AppendLine($buildOutput)
+    }
+    if (-not [string]::IsNullOrWhiteSpace($testOutput)) {
+        [void]$sb.AppendLine("--- TEST OUTPUT ---")
+        [void]$sb.AppendLine($testOutput)
+    }
+    if (-not [string]::IsNullOrWhiteSpace($gitShort)) {
+        [void]$sb.AppendLine("--- GIT STATUS ---")
+        [void]$sb.AppendLine($gitShort)
+    }
+    if ($readDump.Length -gt 0) {
+        [void]$sb.AppendLine("--- READ FILES ---")
+        [void]$sb.Append($readDump.ToString())
+    }
+
+    Set-Clipboard -Value $sb.ToString()
+    Write-Host "[AuraStep] Receipt copied to clipboard -> press Ctrl+V in chat!" -ForegroundColor Green
+    return $true
+}
+
+if ($Watch) {
+    Write-Host "[AuraStep Watch] Monitoring clipboard for # AURADESK-STEP-V1 payloads (Ctrl+C to stop)..." -ForegroundColor Cyan
+    $lastSeenId = ''
+    while ($true) {
+        Start-Sleep -Milliseconds 450
+        $clip = Get-Clipboard -Raw -ErrorAction SilentlyContinue
+        if ([string]::IsNullOrEmpty($clip)) { continue }
+        $t = $clip.TrimStart()
+        if (-not $t.StartsWith('# AURADESK-STEP-V1')) { continue }
+        try {
+            $nl = $t.IndexOf("`n")
+            if ($nl -lt 0) { continue }
+            $preview = ($t.Substring($nl + 1) | ConvertFrom-Json -Depth 5)
+            if ($preview.stepId -eq $lastSeenId) { continue }
+            $lastSeenId = [string]$preview.stepId
+            Write-Host "`n[Ready] $($preview.stepId): $($preview.summary)" -ForegroundColor Yellow
+            $ans = Read-Host 'Press [Enter] to execute ([S] skip, [Q] quit watch)'
+            if ($ans -match '^[Qq]') { break }
+            if ($ans -match '^[Ss]') { continue }
+            [void](Invoke-StepFromRaw $clip)
+        } catch {
+            Write-Host "[AuraStep Watch Error] $($_.Exception.Message)" -ForegroundColor Red
+        }
+    }
+} else {
+    $clip = Get-Clipboard -Raw
+    if ([string]::IsNullOrEmpty($clip)) {
+        Write-Host '[AuraStep] Clipboard is empty.' -ForegroundColor Yellow
+        return
+    }
+    [void](Invoke-StepFromRaw $clip)
+}
 
 --------------------------------------------------------------------
 FILE: tools\Update-ContextSnapshot.ps1

@@ -24,12 +24,14 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
 
     private readonly BoundedLogWriter _log;
     private readonly Action _onDismissed;
+    private readonly Action? _onManualSessionCompleted;
     private readonly SKTypeface _monoFace;
     private readonly SKTypeface _monoBold;
     private readonly SKTypeface _sansFace;
 
     private nint _hwnd;
     private bool _isShowing;
+    private bool _isManualSession;
     private int _width, _height;
     private bool _rawInputRegistered;
     private DateTime _sessionStartedLocal;
@@ -42,10 +44,11 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
     public bool EnableOledShift { get; set; } = true;
     public bool Use12HourClock { get; set; }
 
-    public StandbyFocusOverlay(BoundedLogWriter log, Action onDismissed)
+    public StandbyFocusOverlay(BoundedLogWriter log, Action onDismissed, Action? onManualSessionCompleted = null)
     {
         _log = log;
         _onDismissed = onDismissed;
+        _onManualSessionCompleted = onManualSessionCompleted;
         using SKFontStyle semiBold = new(SKFontStyleWeight.SemiBold, SKFontStyleWidth.Normal, SKFontStyleSlant.Upright);
         _monoFace = SKTypeface.FromFamilyName("Cascadia Mono", SKFontStyle.Normal) ?? SKTypeface.Default;
         _monoBold = SKTypeface.FromFamilyName("Cascadia Mono", semiBold) ?? SKTypeface.Default;
@@ -56,19 +59,19 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
     public bool ShowOnPrimaryMonitor(nint timerOwnerHwnd, bool manualLaunch = false)
     {
         if (_isShowing && _hwnd != 0) return true;
-
         var monitors = DesktopAttacher.EnumerateMonitors();
         if (monitors.Count == 0) return false;
+
         var primary = monitors.First();
         _width = primary.ScreenRect.Width;
         _height = primary.ScreenRect.Height;
         _sessionStartedLocal = DateTime.Now;
+        _isManualSession = manualLaunch;
         _accumMouseDelta = 0;
         _accumResetTick = Environment.TickCount64;
         _ignoreInputUntilTick = manualLaunch ? Environment.TickCount64 + 750 : 0;
 
         EnsureClassRegistered();
-
         if (_hwnd == 0)
         {
             nint hInst = Win32Native.GetModuleHandleW(null);
@@ -103,13 +106,19 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
 
     public void RefreshClock()
     {
-        if (IsVisible) _ = Win32Native.InvalidateRect(_hwnd, null, 0);
+        if (!IsVisible) return;
+        if (_isManualSession && (DateTime.Now - _sessionStartedLocal).TotalMinutes >= 25.0)
+        {
+            _onManualSessionCompleted?.Invoke();
+            _onDismissed();
+            return;
+        }
+        _ = Win32Native.InvalidateRect(_hwnd, null, 0);
     }
 
     public double DismissImmediate(nint timerOwnerHwnd)
     {
         if (!_isShowing || _hwnd == 0) return 0.0;
-
         Stopwatch sw = Stopwatch.StartNew();
         _isShowing = false;
         _ = Win32Native.SetLayeredWindowAttributes(_hwnd, 0, 0, Win32Native.LWA_ALPHA);
@@ -129,7 +138,6 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
     private void RegisterRawInputSink(nint targetHwnd, bool enable)
     {
         if (enable == _rawInputRegistered) return;
-
         uint flags = enable ? Win32Native.RIDEV_INPUTSINK : Win32Native.RIDEV_REMOVE;
         nint hwndField = enable ? targetHwnd : 0;
 
@@ -156,7 +164,6 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
     private void HandleRawInput(nint hRawInput)
     {
         if (!IsVisible || Environment.TickCount64 < _ignoreInputUntilTick) return;
-
         uint size = 0;
         uint headerSize = (uint)sizeof(Win32Native.RAWINPUTHEADER);
         _ = Win32Native.GetRawInputData(hRawInput, Win32Native.RID_INPUT, null, ref size, headerSize);
@@ -169,7 +176,6 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
 
         var header = (Win32Native.RAWINPUTHEADER*)buf;
         bool shouldWake = false;
-
         if (header->dwType == Win32Native.RIM_TYPEKEYBOARD)
         {
             shouldWake = true;
@@ -196,9 +202,9 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
     private void PaintOledScene(nint hdc)
     {
         if (_width <= 0 || _height <= 0) return;
-
         int rowBytes = _width * 4;
         nuint totalBytes = (nuint)((long)rowBytes * _height);
+
         void* pixelBuf = Win32Native.VirtualAlloc(null, totalBytes, Win32Native.MEM_COMMIT | Win32Native.MEM_RESERVE, Win32Native.PAGE_READWRITE);
         if (pixelBuf == null) return;
 
@@ -219,6 +225,7 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
                 using SKPaint majorTick = new() { Color = new SKColor(150, 161, 176, 120), StrokeWidth = 1.8f * scale, IsAntialias = true, StrokeCap = SKStrokeCap.Round };
                 using SKPaint minorTick = new() { Color = new SKColor(60, 72, 90, 95), StrokeWidth = 1.1f * scale, IsAntialias = true };
                 float outerTickR = ringR + (14f * scale);
+
                 for (int t = 0; t < 60; t++)
                 {
                     bool isMajor = (t % 5) == 0;
@@ -232,9 +239,9 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
                 using SKPaint track = new() { Color = new SKColor(30, 38, 51, 145), Style = SKPaintStyle.Stroke, StrokeWidth = 3f * scale, IsAntialias = true };
                 canvas.DrawOval(ringRect, track);
 
-                double elapsedMin = (now - _sessionStartedLocal).TotalMinutes % 25.0;
+                double rawElapsed = Math.Max(0.0, (now - _sessionStartedLocal).TotalMinutes);
+                double elapsedMin = _isManualSession ? Math.Min(25.0, rawElapsed) : (rawElapsed % 25.0);
                 float clampedSweep = Math.Max(6f, (float)(elapsedMin / 25.0 * 360.0));
-
                 using SKPaint arcGlow = new() { Color = new SKColor(255, 90, 54, 38), Style = SKPaintStyle.Stroke, StrokeCap = SKStrokeCap.Round, StrokeWidth = 10f * scale, IsAntialias = true };
                 using SKPaint arcCore = new() { Color = new SKColor(255, 90, 54, 240), Style = SKPaintStyle.Stroke, StrokeCap = SKStrokeCap.Round, StrokeWidth = 3.6f * scale, IsAntialias = true };
                 canvas.DrawArc(ringRect, -90f, clampedSweep, false, arcGlow);
@@ -247,12 +254,11 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
                 using SKFont tagFont   = new(_monoBold, 11.5f * scale) { Edging = SKFontEdging.Antialias };
                 using SKFont clockFont = new(_monoFace, 64f * scale) { Edging = SKFontEdging.Antialias };
                 using SKFont dateFont  = new(_sansFace, 15f * scale) { Edging = SKFontEdging.Antialias };
-
                 using SKPaint vermilionInk = new() { Color = new SKColor(255, 90, 54, 235), IsAntialias = true };
                 using SKPaint boneInk      = new() { Color = new SKColor(243, 241, 234, 245), IsAntialias = true };
                 using SKPaint pewterInk    = new() { Color = new SKColor(176, 186, 201, 205), IsAntialias = true };
 
-                int cycleMin = (int)Math.Floor(elapsedMin) + 1;
+                int cycleMin = Math.Clamp((int)Math.Floor(elapsedMin) + 1, 1, 25);
                 string amPmSuffix = Use12HourClock ? $"  \u2022  {now.ToString("tt", CultureInfo.InvariantCulture)}" : string.Empty;
                 string timeDigits = Use12HourClock ? now.ToString("h:mm", CultureInfo.InvariantCulture) : now.ToString("HH:mm", CultureInfo.InvariantCulture);
 
@@ -272,7 +278,6 @@ internal sealed unsafe class StandbyFocusOverlay : IDisposable
                     canvas.DrawRoundRect(mediaRect, 6f * scale, 6f * scale, pillBorder);
                     canvas.DrawText(media, cx, pillTop + (21f * scale), SKTextAlign.Center, dateFont, boneInk);
                 }
-
                 canvas.Flush();
             }
 

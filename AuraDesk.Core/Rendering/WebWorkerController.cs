@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using AuraDesk.Core.Desktop;
 using AuraDesk.Core.Interop;
 using AuraDesk.Core.Monitors;
@@ -16,6 +17,7 @@ internal sealed class WebWorkerController : IDisposable
     private readonly DesktopAttacher _attacher;
     private readonly BoundedLogWriter _log;
     private readonly string _workerExePath;
+    private readonly ConcurrentDictionary<string, OcclusionTier> _lastSentTierByMonitor = new(StringComparer.OrdinalIgnoreCase);
 
     private nint _hWorkerProcess;
     private int _workerPid;
@@ -88,7 +90,6 @@ internal sealed class WebWorkerController : IDisposable
         }
 
         long nowMs = Environment.TickCount64;
-
         if (allMonitorsOccluded)
         {
             if (_allOccludedSinceTick == 0) _allOccludedSinceTick = nowMs;
@@ -117,6 +118,7 @@ internal sealed class WebWorkerController : IDisposable
             if (!_jobManager.SpawnProcessInNewSessionJob(_workerExePath, args, out _hWorkerProcess, out _workerPid))
                 return false;
 
+            _lastSentTierByMonitor.Clear();
             _deepSuspendSent = false;
             _deepOccludedSinceTick = 0;
             _ = Task.Run(() => PushMonitorConfigurationsAsync(config, occlusionByMonitor));
@@ -145,12 +147,16 @@ internal sealed class WebWorkerController : IDisposable
                 ? OcclusionTier.DeepSuspend
                 : (kvp.Value.Tier == OcclusionTier.Unoccluded ? OcclusionTier.Unoccluded : OcclusionTier.SoftFreeze);
 
-            SendToWorkerFireAndForget(new PipeEnvelope
+            if (!_lastSentTierByMonitor.TryGetValue(kvp.Key, out OcclusionTier prevTier) || prevTier != targetTier)
             {
-                Command = PipeCommandKind.SetOcclusionTier,
-                MonitorDeviceName = kvp.Key,
-                Tier = targetTier
-            });
+                _lastSentTierByMonitor[kvp.Key] = targetTier;
+                SendToWorkerFireAndForget(new PipeEnvelope
+                {
+                    Command = PipeCommandKind.SetOcclusionTier,
+                    MonitorDeviceName = kvp.Key,
+                    Tier = targetTier
+                });
+            }
         }
 
         return true;
@@ -178,9 +184,9 @@ internal sealed class WebWorkerController : IDisposable
     public void TerminateWorkerImmediate()
     {
         if (_hWorkerProcess == 0) return;
-
         int dyingWorker = _workerPid;
         int dyingBrowser = _browserPid;
+
         nint hBrowser = dyingBrowser > 0
             ? Win32Native.OpenProcess(Win32Native.SYNCHRONIZE, 0, (uint)dyingBrowser)
             : 0;
@@ -234,6 +240,8 @@ internal sealed class WebWorkerController : IDisposable
             OcclusionTier initialTier = occlusion.TryGetValue(mon.DeviceName, out var occ) && occ.Tier != OcclusionTier.Unoccluded
                 ? OcclusionTier.SoftFreeze : OcclusionTier.Unoccluded;
 
+            _lastSentTierByMonitor[mon.DeviceName] = initialTier;
+
             PipeEnvelope cfgMsg = new()
             {
                 Command = PipeCommandKind.ConfigureMonitorSurface,
@@ -246,11 +254,10 @@ internal sealed class WebWorkerController : IDisposable
                 SpanOffsetY = config.MonitorLayout == MultiMonitorMode.Span ? (mon.ScreenRect.Top - minY) : 0,
                 SpanTotalWidth = config.MonitorLayout == MultiMonitorMode.Span ? Math.Max(1, maxR - minX) : rel.Width,
                 SpanTotalHeight = config.MonitorLayout == MultiMonitorMode.Span ? Math.Max(1, maxB - minY) : rel.Height,
-                DefViewHwndValue = _attacher.DefViewHwnd,
+                DefViewHwndValue = _attacher.GetZAnchorForWebSurface(mon.DeviceName),
                 Wallpaper = wp,
                 Tier = initialTier
             };
-
             try { await ControlPipeChannel.SendOnceAsync(ControlPipeNames.CoreToWorker, cfgMsg, 400).ConfigureAwait(false); } catch { }
         }
     }
@@ -273,7 +280,10 @@ internal sealed class WebWorkerController : IDisposable
     private void BroadcastOcclusionTier(OcclusionTier tier)
     {
         foreach (MonitorDescriptor mon in _attacher.Monitors)
+        {
+            _lastSentTierByMonitor[mon.DeviceName] = tier;
             SendToWorkerFireAndForget(new PipeEnvelope { Command = PipeCommandKind.SetOcclusionTier, MonitorDeviceName = mon.DeviceName, Tier = tier });
+        }
     }
 
     private static void SendToWorkerFireAndForget(PipeEnvelope env) =>
@@ -300,6 +310,7 @@ internal sealed class WebWorkerController : IDisposable
         if (_hWorkerProcess != 0) { _ = Win32Native.CloseHandle(_hWorkerProcess); _hWorkerProcess = 0; }
         _workerPid = 0;
         _browserPid = 0;
+        _lastSentTierByMonitor.Clear();
     }
 
     public void Dispose() => TerminateWorkerImmediate();

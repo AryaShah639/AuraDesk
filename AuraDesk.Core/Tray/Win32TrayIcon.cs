@@ -13,6 +13,7 @@ internal enum TrayMenuAction : int
     ToggleBatteryOverride = 103,
     ToggleIcons = 104,
     ResetSafeMode = 105,
+    ResumeFromPause = 106,
     ExitAuraDesk = 199
 }
 
@@ -21,7 +22,6 @@ internal sealed unsafe class Win32TrayIcon : IDisposable
     public const uint WM_LBUTTONDBLCLK = 0x0203;
     public const uint WM_LBUTTONUP = 0x0202;
     private const uint TrayUid = 1;
-
     private readonly nint _hwnd;
     private readonly nint _hIcon;
     private bool _added;
@@ -34,7 +34,6 @@ internal sealed unsafe class Win32TrayIcon : IDisposable
         nint hModule = Win32Native.GetModuleHandleW(null);
         nint customIcon = Win32Native.LoadIconW(hModule, Win32Native.IDI_APPLICATION);
         _hIcon = customIcon != 0 ? customIcon : Win32Native.LoadIconW(0, Win32Native.IDI_APPLICATION);
-
         AddOrRestoreIcon("AuraDesk (Click for Quick Menu, Double-Click for Studio)");
     }
 
@@ -73,7 +72,6 @@ internal sealed unsafe class Win32TrayIcon : IDisposable
     public void ShowWarningToast(string title, string message)
     {
         if (!_added) return;
-
         Win32Native.NOTIFYICONDATAW nid = default;
         nid.cbSize = (uint)sizeof(Win32Native.NOTIFYICONDATAW);
         nid.hWnd = _hwnd;
@@ -82,7 +80,6 @@ internal sealed unsafe class Win32TrayIcon : IDisposable
         nid.dwInfoFlags = Win32Native.NIIF_WARNING | Win32Native.NIIF_NOSOUND;
         CopyFixedString(nid.szInfoTitle, 64, title);
         CopyFixedString(nid.szInfo, 256, message);
-
         _ = Win32Native.Shell_NotifyIconW(Win32Native.NIM_MODIFY, &nid);
     }
 
@@ -98,18 +95,26 @@ internal sealed unsafe class Win32TrayIcon : IDisposable
 
         try
         {
-            string statusHeader = state switch
-            {
-                OperatingState.AcLive => "\u25CF  AuraDesk \u2014 Live Motion Active",
-                OperatingState.BatteryLivingStill => "\u25CF  AuraDesk \u2014 Battery Saver Still (0% GPU)",
-                OperatingState.FocusHubActive => "\u25CF  AuraDesk \u2014 Focus Timer Active",
-                OperatingState.AcOccludedSoftFreeze or OperatingState.AcOccludedDeepSuspend => "\u25D0  AuraDesk \u2014 Paused Behind Apps",
-                OperatingState.SafeMode => "\u25B2  AuraDesk \u2014 Safe Mode",
-                _ => "\u25CB  AuraDesk \u2014 Standby"
-            };
+            string statusHeader = powerMode == PowerOverrideMode.ForcePaused
+                ? "\u23F8  AuraDesk \u2014 Paused (Windows Wallpaper)"
+                : state switch
+                {
+                    OperatingState.AcLive => "\u25CF  AuraDesk \u2014 Live Motion Active",
+                    OperatingState.BatteryLivingStill => "\u25CF  AuraDesk \u2014 Battery Saver Still (0% GPU)",
+                    OperatingState.FocusHubActive => "\u25CF  AuraDesk \u2014 Focus Timer Active",
+                    OperatingState.AcOccludedSoftFreeze or OperatingState.AcOccludedDeepSuspend => "\u25D0  AuraDesk \u2014 Paused Behind Apps",
+                    OperatingState.SafeMode => "\u25B2  AuraDesk \u2014 Safe Mode",
+                    _ => "\u25CB  AuraDesk \u2014 Standby"
+                };
 
             _ = Win32Native.AppendMenuW(hMenu, Win32Native.MF_STRING | Win32Native.MF_GRAYED, 0, statusHeader);
             _ = Win32Native.AppendMenuW(hMenu, Win32Native.MF_SEPARATOR, 0, null);
+
+            if (powerMode == PowerOverrideMode.ForcePaused)
+            {
+                _ = Win32Native.AppendMenuW(hMenu, Win32Native.MF_STRING, (nuint)TrayMenuAction.ResumeFromPause, "Resume AuraDesk Wallpaper");
+                _ = Win32Native.AppendMenuW(hMenu, Win32Native.MF_SEPARATOR, 0, null);
+            }
 
             _ = Win32Native.AppendMenuW(hMenu, Win32Native.MF_STRING, (nuint)TrayMenuAction.OpenStudio, "Open AuraDesk...");
             _ = Win32Native.AppendMenuW(hMenu, Win32Native.MF_STRING, (nuint)TrayMenuAction.StartFocusNow, "Start 25m Focus Timer\tWin+Alt+F");
@@ -130,12 +135,10 @@ internal sealed unsafe class Win32TrayIcon : IDisposable
 
             _ = Win32Native.GetCursorPos(out Win32Native.POINT pt);
             _ = Win32Native.SetForegroundWindow(_hwnd);
-
             int cmd = Win32Native.TrackPopupMenu(
                 hMenu,
                 Win32Native.TPM_RIGHTBUTTON | Win32Native.TPM_RETURNCMD | Win32Native.TPM_NONOTIFY,
                 pt.X, pt.Y, 0, _hwnd, 0);
-
             _ = Win32Native.PostMessageW(_hwnd, Win32Native.WM_NULL, 0, 0);
             return (TrayMenuAction)cmd;
         }

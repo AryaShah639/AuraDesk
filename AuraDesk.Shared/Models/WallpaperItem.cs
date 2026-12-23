@@ -8,6 +8,13 @@ public enum WallpaperKind : byte
     Web = 3
 }
 
+public enum WallpaperFitMode : byte
+{
+    Cover = 0,
+    Contain = 1,
+    Fill = 2
+}
+
 public enum MultiMonitorMode : byte
 {
     PerMonitor = 0,
@@ -54,10 +61,11 @@ public sealed class WallpaperPropertyDef
     public string Label { get; set; } = string.Empty;
     public WallpaperPropertyKind Kind { get; set; } = WallpaperPropertyKind.Slider;
     public string Value { get; set; } = string.Empty;
-    public double? Min { get; set; }
-    public double? Max { get; set; }
-    public double? Step { get; set; }
-    public string[]? Options { get; set; }
+    public string DefaultValue { get; set; } = string.Empty;
+    public double? Min { get; set; } = null;
+    public double? Max { get; set; } = null;
+    public double? Step { get; set; } = null;
+    public string[]? Options { get; set; } = null;
 }
 
 public sealed class WallpaperItem
@@ -68,13 +76,19 @@ public sealed class WallpaperItem
     public string FolderPath { get; set; } = string.Empty;
     public string EntryFile { get; set; } = string.Empty;
     public WallpaperKind Kind { get; set; } = WallpaperKind.StaticImage;
-    public string? CustomPosterPath { get; set; }
+    public WallpaperFitMode FitMode { get; set; } = WallpaperFitMode.Cover;
+    public int BrightnessPercent { get; set; } = 100;
+    public int ContrastPercent { get; set; } = 100;
+    public int SaturationPercent { get; set; } = 100;
+    public int DimOverlayPercent { get; set; } = 0;
+    public bool SuppressDesktopClock { get; set; } = false;
+    public string? CustomPosterPath { get; set; } = null;
     public double AnchorLuminance { get; set; } = 0.25;
-    public bool AllowExternalNetwork { get; set; }
-    public bool EnableAcAudio { get; set; }
+    public bool AllowExternalNetwork { get; set; } = false;
+    public bool EnableAcAudio { get; set; } = false;
     public float AcVolume { get; set; } = 0.5f;
     public int TargetFps { get; set; } = 30;
-    public bool IsFavorite { get; set; }
-    public bool IsLaptopOptimized { get; set; }
+    public bool IsFavorite { get; set; } = false;
+    public bool IsLaptopOptimized { get; set; } = false;
     public Dictionary<string, WallpaperPropertyDef> Properties { get; set; } = new();
 }

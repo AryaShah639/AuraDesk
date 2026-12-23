@@ -11,6 +11,7 @@ internal sealed unsafe class IdleActivityGuard : IDisposable
 
     private readonly nint _controllerHwnd;
     private readonly BoundedLogWriter _log;
+    private readonly uint[] _lastXInputPackets = [uint.MaxValue, uint.MaxValue, uint.MaxValue, uint.MaxValue];
     private bool _timerArmed;
 
     public IdleActivityGuard(nint controllerHwnd, BoundedLogWriter log)
@@ -22,11 +23,9 @@ internal sealed unsafe class IdleActivityGuard : IDisposable
     public void ArmDeltaTimer(int idleMinutes, bool enabled)
     {
         if (!enabled) { Disarm(); return; }
-
         uint thresholdMs = (uint)Math.Clamp(idleMinutes, 1, 120) * 60_000u;
         uint currentIdleMs = GetCurrentUserIdleMs();
         uint remainingMs = currentIdleMs >= thresholdMs ? 250u : Math.Max(250u, thresholdMs - currentIdleMs);
-
         _ = Win32Native.SetTimer(_controllerHwnd, IdleDeltaTimerId, remainingMs, 0);
         _timerArmed = true;
     }
@@ -43,7 +42,6 @@ internal sealed unsafe class IdleActivityGuard : IDisposable
     public bool ShouldEnterFocusHub(int idleMinutes, bool isDisplayOn, bool isSessionLocked, bool bypassIdleClockForSim = false)
     {
         if (!isDisplayOn || isSessionLocked) return false;
-
         if (!bypassIdleClockForSim)
         {
             uint thresholdMs = (uint)Math.Clamp(idleMinutes, 1, 120) * 60_000u;
@@ -81,11 +79,10 @@ internal sealed unsafe class IdleActivityGuard : IDisposable
         return Win32Native.GetLastInputInfo(ref lii) != 0 ? unchecked(Win32Native.GetTickCount() - lii.dwTime) : 0;
     }
 
-    private static bool IsAnyXInputControllerActive()
+    private bool IsAnyXInputControllerActive()
     {
         nint hMod = Win32Native.LoadLibraryW("xinput1_4.dll");
         if (hMod == 0) return false;
-
         try
         {
             ReadOnlySpan<byte> procName = "XInputGetState\0"u8;
@@ -94,37 +91,24 @@ internal sealed unsafe class IdleActivityGuard : IDisposable
             if (fnPtr == 0) return false;
 
             var xinputGetState = (delegate* unmanaged[Stdcall]<uint, Win32Native.XINPUT_STATE*, uint>)fnPtr;
-            uint* initialPackets = stackalloc uint[MaxXInputSlots];
-            bool anyConnected = false;
+            bool active = false;
 
             for (uint slot = 0; slot < MaxXInputSlots; slot++)
             {
                 Win32Native.XINPUT_STATE st = default;
                 if (xinputGetState(slot, &st) == 0)
                 {
-                    anyConnected = true;
-                    *(initialPackets + slot) = st.dwPacketNumber;
-                    if (IsGamepadDeflected(in st.Gamepad)) return true;
+                    uint prev = _lastXInputPackets[slot];
+                    _lastXInputPackets[slot] = st.dwPacketNumber;
+                    if (IsGamepadDeflected(in st.Gamepad) || (prev != uint.MaxValue && prev != st.dwPacketNumber))
+                        active = true;
                 }
                 else
                 {
-                    *(initialPackets + slot) = uint.MaxValue;
+                    _lastXInputPackets[slot] = uint.MaxValue;
                 }
             }
-
-            if (!anyConnected) return false;
-
-            Thread.Sleep(120);
-            for (uint slot = 0; slot < MaxXInputSlots; slot++)
-            {
-                uint prev = *(initialPackets + slot);
-                if (prev == uint.MaxValue) continue;
-                Win32Native.XINPUT_STATE st2 = default;
-                if (xinputGetState(slot, &st2) == 0 && (st2.dwPacketNumber != prev || IsGamepadDeflected(in st2.Gamepad)))
-                    return true;
-            }
-
-            return false;
+            return active;
         }
         finally { _ = Win32Native.FreeLibrary(hMod); }
     }

@@ -96,14 +96,12 @@ internal static class Program
                 wcex.lpfnWndProc = &PumpWndProc;
                 wcex.hInstance = hInst;
                 wcex.lpszClassName = clsPtr;
-
                 if (WorkerNative.RegisterClassExW(&wcex) == 0) return 1;
 
                 _pumpHwnd = WorkerNative.CreateWindowExW(
                     WorkerNative.WS_EX_TOOLWINDOW | WorkerNative.WS_EX_NOACTIVATE,
                     clsPtr, titlePtr, WorkerNative.WS_POPUP,
                     0, 0, 0, 0, 0, 0, hInst, null);
-
                 if (_pumpHwnd == 0) return 2;
             }
 
@@ -140,21 +138,17 @@ internal static class Program
                 case WorkerNative.WM_APP_SYNC_CTX:
                     _syncCtx?.DrainQueue();
                     return 0;
-
                 case WorkerNative.WM_APP_PIPE_CMD:
                     while (_pipeQueue.TryDequeue(out PipeEnvelope? env))
                         _ = DispatchCommandAsync(env);
                     return 0;
-
                 case WorkerNative.WM_CLOSE:
                     _ = WorkerNative.DestroyWindow(hwnd);
                     return 0;
-
                 case WorkerNative.WM_DESTROY:
                     WorkerNative.PostQuitMessage(_exitCode);
                     return 0;
             }
-
             return WorkerNative.DefWindowProcW(hwnd, msg, wParam, lParam);
         }
 
@@ -204,11 +198,9 @@ internal static class Program
             {
                 case PipeCommandKind.Ping:
                     return;
-
                 case PipeCommandKind.ShutdownWorker:
                     _ = WorkerNative.PostMessageW(_pumpHwnd, WorkerNative.WM_CLOSE, 0, 0);
                     return;
-
 #if DEBUG
                 case PipeCommandKind.SimulationOverride:
                     if (string.Equals(cmd.SimFlag, "sleep-5s", StringComparison.OrdinalIgnoreCase))
@@ -219,7 +211,6 @@ internal static class Program
                     }
                     return;
 #endif
-
                 case PipeCommandKind.ConfigureMonitorSurface:
                     if (string.IsNullOrEmpty(cmd.MonitorDeviceName)) return;
                     CoreWebView2Environment? env = _envInitTask is not null ? await _envInitTask : await EnsureWebViewEnvironmentAsync();
@@ -249,7 +240,19 @@ internal static class Program
                     if (!string.IsNullOrEmpty(cmd.PropertyKey) && cmd.PropertyValue is not null)
                     {
                         foreach (WebSurfaceWindow s in _surfaces.Values)
+                        {
+                            if (!string.IsNullOrEmpty(cmd.MonitorDeviceName) &&
+                                !string.Equals(s.DeviceName, cmd.MonitorDeviceName, StringComparison.OrdinalIgnoreCase))
+                            {
+                                continue;
+                            }
+                            if (!string.IsNullOrEmpty(cmd.WallpaperId) &&
+                                !string.Equals(s.CurrentWallpaperId, cmd.WallpaperId, StringComparison.OrdinalIgnoreCase))
+                            {
+                                continue;
+                            }
                             s.PostPropertyDelta(cmd.PropertyKey, cmd.PropertyValue);
+                        }
                     }
                     return;
             }

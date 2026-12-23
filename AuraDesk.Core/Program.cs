@@ -19,9 +19,8 @@ internal static unsafe class Program
 {
     private const string MutexName = @"Local\AuraDesk_Core_SingleInstance";
     private const string WindowClassName = "AuraDesk_DaemonControllerWnd";
-    private const nuint BatteryMinuteTimerId = 0xD004;
+    private const nuint HudMinuteTimerId = 0xD004;
     private const nuint BatteryPreviewTimerId = 0xD009;
-
     private static DaemonRuntime? s_runtime;
 
     public static int Main(string[] args)
@@ -72,7 +71,6 @@ internal static unsafe class Program
         private readonly CancellationTokenSource _ipcCts = new();
         private readonly uint _taskbarCreatedMsg;
         private readonly bool _isDgpuMuxOnly;
-
 #if DEBUG
         private readonly SimulationState _simState = new();
 #endif
@@ -95,7 +93,6 @@ internal static unsafe class Program
             _log = log;
             _config = ConfigStore.LoadOrDefault();
             _lastHandledFocusReqTicks = _config.ForceFocusSessionUntilUtcTicks;
-
             if (string.IsNullOrWhiteSpace(_config.SavedOsWallpaperPath))
             {
                 _config.SavedOsWallpaperPath = DesktopAttacher.CaptureCurrentOsWallpaperPath();
@@ -105,9 +102,12 @@ internal static unsafe class Program
 
             _jobManager = new JobObjectManager(log);
             _painter = new BatteryScenePainter(log);
-            _attacher = new DesktopAttacher(log) { Painter = _painter };
+            _attacher = new DesktopAttacher(log) { Painter = _painter, HudPainter = _painter };
             _webController = new WebWorkerController(_jobManager, _attacher, log);
-            _focusOverlay = new StandbyFocusOverlay(log, OnFocusOverlayDismissRequested);
+            _focusOverlay = new StandbyFocusOverlay(
+                log,
+                OnFocusOverlayDismissRequested,
+                () => _tray?.ShowWarningToast("AuraDesk Focus", "25m Focus session completed."));
             _taskbarCreatedMsg = Win32Native.RegisterWindowMessageW("TaskbarCreated");
 
             string coreExe = Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "AuraDesk.Core.exe");
@@ -125,8 +125,8 @@ internal static unsafe class Program
                 wcex.lpfnWndProc = &WndProcThunk;
                 wcex.hInstance = hInst;
                 wcex.lpszClassName = clsPtr;
-
                 if (Win32Native.RegisterClassExW(&wcex) == 0) return 1;
+
                 _hwnd = Win32Native.CreateWindowExW(
                     Win32Native.WS_EX_TOOLWINDOW | Win32Native.WS_EX_NOACTIVATE,
                     clsPtr, titlePtr, Win32Native.WS_POPUP, 0, 0, 0, 0, 0, 0, hInst, null);
@@ -141,11 +141,10 @@ internal static unsafe class Program
             _occlusionMonitor = new GridOcclusionMonitor(_hwnd, OnOcclusionEventTriggered);
             _idleGuard = new IdleActivityGuard(_hwnd, _log);
 
-            _painter.RefreshBackdropSource(ResolveDefaultWallpaper());
             SyncPainterSettings();
             ReconcileDesktopWithGuard();
+            _painter.ConfigureMonitorBackdrops(_config, _attacher.Monitors);
             _ = _occlusionMonitor.Evaluate(_attacher.Monitors);
-
             if (_watchdog.CheckOsWallpaperConflictOnce() is { } osWarn)
                 _tray.ShowWarningToast("AuraDesk Power Guard", osWarn);
 
@@ -157,7 +156,7 @@ internal static unsafe class Program
             _ = Task.Run(() => ControlPipeChannel.RunServerLoopAsync(ControlPipeNames.ManagerToCore, EnqueuePipeMessage, _ipcCts.Token));
             _ = Task.Run(() => ControlPipeChannel.RunServerLoopAsync(ControlPipeNames.WorkerToCore, EnqueuePipeMessage, _ipcCts.Token));
 
-            RecomputeOperatingState(forceSyncPaintOnBattery: true);
+            RecomputeOperatingState(forceBackdropRepaint: true);
             ProcessHardening.TrimStartupWorkingSet();
             PublishTelemetry();
 
@@ -182,7 +181,7 @@ internal static unsafe class Program
         {
             if (!_focusOverlay.IsVisible) return;
             _ = _focusOverlay.DismissImmediate(_hwnd);
-            RecomputeOperatingState(forceSyncPaintOnBattery: true);
+            RecomputeOperatingState(forceBackdropRepaint: false);
             PublishTelemetry();
         }
 
@@ -199,7 +198,7 @@ internal static unsafe class Program
             _focusOverlay.Use12HourClock = _config.Use12HourClock;
             if (_focusOverlay.ShowOnPrimaryMonitor(_hwnd, manualLaunch: true))
             {
-                RecomputeOperatingState(forceSyncPaintOnBattery: false);
+                RecomputeOperatingState(forceBackdropRepaint: false);
                 PublishTelemetry();
             }
         }
@@ -240,15 +239,15 @@ internal static unsafe class Program
                     else if (wParam == BatteryPreviewTimerId)
                     {
                         _ = Win32Native.KillTimer(_hwnd, BatteryPreviewTimerId);
-                        RecomputeOperatingState(forceSyncPaintOnBattery: true);
+                        RecomputeOperatingState(forceBackdropRepaint: false);
                         PublishTelemetry();
                     }
-                    else if (wParam == BatteryMinuteTimerId)
+                    else if (wParam == HudMinuteTimerId)
                     {
-                        if (_operatingState == OperatingState.BatteryLivingStill)
+                        if (ShouldShowDesktopHud())
                         {
                             SyncPainterSettings();
-                            _attacher.RepaintAll(synchronous: false);
+                            _attacher.RefreshHudOverlays(allowVisible: true);
                             ArmNextMinuteAlignedTick();
                         }
                         else DisarmMinuteTick();
@@ -264,7 +263,7 @@ internal static unsafe class Program
                             _focusOverlay.Use12HourClock = _config.Use12HourClock;
                             if (_focusOverlay.ShowOnPrimaryMonitor(_hwnd, manualLaunch: false))
                             {
-                                RecomputeOperatingState(forceSyncPaintOnBattery: false);
+                                RecomputeOperatingState(forceBackdropRepaint: false);
                                 PublishTelemetry();
                             }
                         }
@@ -284,7 +283,7 @@ internal static unsafe class Program
                     {
                         var (_, _, dispOn, locked) = GetEffectiveSignals();
                         if (!dispOn || locked) _ = _focusOverlay.DismissImmediate(_hwnd);
-                        RecomputeOperatingState(forceSyncPaintOnBattery: true);
+                        RecomputeOperatingState(forceBackdropRepaint: false);
                         PublishTelemetry();
                     }
                     return 1;
@@ -293,7 +292,7 @@ internal static unsafe class Program
                     if (_sessionMonitor?.HandleSessionChange(wParam) ?? false)
                     {
                         if (_sessionMonitor.IsSessionLocked) _ = _focusOverlay.DismissImmediate(_hwnd);
-                        RecomputeOperatingState(forceSyncPaintOnBattery: true);
+                        RecomputeOperatingState(forceBackdropRepaint: false);
                         PublishTelemetry();
                     }
                     return 0;
@@ -322,6 +321,7 @@ internal static unsafe class Program
                 case Win32Native.WM_CLOSE:
                     _ = _focusOverlay.DismissImmediate(_hwnd);
                     _webController.TerminateWorkerImmediate();
+                    _attacher.DetachSurfacesOnly();
                     DesktopAttacher.RestoreWindowsDesktopWallpaper(_config.SavedOsWallpaperPath);
                     _ = Win32Native.DestroyWindow(hwnd);
                     return 0;
@@ -330,39 +330,36 @@ internal static unsafe class Program
                     Win32Native.PostQuitMessage(0);
                     return 0;
             }
-
             return Win32Native.DefWindowProcW(hwnd, msg, wParam, lParam);
         }
 
         private void ReloadAndApplyConfig()
         {
             _config = ConfigStore.LoadOrDefault();
+            bool startFocusRequested = false;
 
             if (_config.ForceFocusSessionUntilUtcTicks != _lastHandledFocusReqTicks)
             {
                 _lastHandledFocusReqTicks = _config.ForceFocusSessionUntilUtcTicks;
-                if (_config.ForceFocusSessionUntilUtcTicks > DateTime.UtcNow.Ticks)
-                {
-                    ToggleManualFocusSession(forceOpenOnly: true);
-                    return;
-                }
+                startFocusRequested = _config.ForceFocusSessionUntilUtcTicks > DateTime.UtcNow.Ticks;
             }
 
             if (_config.PowerMode == PowerOverrideMode.ForcePaused)
             {
                 _webController.TerminateWorkerImmediate();
-                _attacher.Dispose();
+                _attacher.DetachSurfacesOnly();
                 DesktopAttacher.RestoreWindowsDesktopWallpaper(_config.SavedOsWallpaperPath);
-                RecomputeOperatingState(forceSyncPaintOnBattery: false);
+                RecomputeOperatingState(forceBackdropRepaint: false);
+                if (startFocusRequested) ToggleManualFocusSession(forceOpenOnly: true);
                 PublishTelemetry();
                 return;
             }
 
             if (!_attacher.IsHealthy()) ReconcileDesktopWithGuard();
-            _painter.RefreshBackdropSource(ResolveDefaultWallpaper());
-            RecomputeOperatingState(forceSyncPaintOnBattery: true);
-            _attacher.RepaintAll(synchronous: true);
+            _painter.ConfigureMonitorBackdrops(_config, _attacher.Monitors);
+            RecomputeOperatingState(forceBackdropRepaint: true);
             _webController.PushAllMonitorWallpapers(_config, GetEffectiveOcclusionMap());
+            if (startFocusRequested) ToggleManualFocusSession(forceOpenOnly: true);
             PublishTelemetry();
         }
 
@@ -370,7 +367,7 @@ internal static unsafe class Program
         {
             if (_occlusionMonitor is not null && _occlusionMonitor.Evaluate(_attacher.Monitors))
             {
-                RecomputeOperatingState(forceSyncPaintOnBattery: true);
+                RecomputeOperatingState(forceBackdropRepaint: false);
                 PublishTelemetry();
             }
         }
@@ -396,7 +393,7 @@ internal static unsafe class Program
             {
                 _webController.TerminateWorkerImmediate();
                 _tray?.ShowWarningToast("AuraDesk Safe Mode", $"{reason} Click tray icon to resume.");
-                RecomputeOperatingState(forceSyncPaintOnBattery: true);
+                RecomputeOperatingState(forceBackdropRepaint: true);
             }
         }
 
@@ -413,7 +410,14 @@ internal static unsafe class Program
                 case TrayMenuAction.ToggleIcons:
                     _ = HotkeyController.ToggleDesktopIcons();
                     break;
+                case TrayMenuAction.ResumeFromPause:
+                    _config.PowerMode = PowerOverrideMode.Automatic;
+                    ConfigStore.SaveAtomic(_config);
+                    ReloadAndApplyConfig();
+                    break;
                 case TrayMenuAction.ToggleAllowOnBattery:
+                    if (_config.PowerMode == PowerOverrideMode.ForcePaused)
+                        _config.PowerMode = PowerOverrideMode.Automatic;
                     _config.BatteryPolicy = _config.BatteryPolicy == BatteryMotionPolicy.EcoStillOnBattery
                         ? BatteryMotionPolicy.PlayUntilBatterySaver
                         : BatteryMotionPolicy.EcoStillOnBattery;
@@ -429,6 +433,9 @@ internal static unsafe class Program
                     break;
                 case TrayMenuAction.ResetSafeMode:
                     _circuitBreaker.Reset();
+                    if (_config.PowerMode == PowerOverrideMode.ForcePaused)
+                        _config.PowerMode = PowerOverrideMode.Automatic;
+                    ConfigStore.SaveAtomic(_config);
                     ReloadAndApplyConfig();
                     break;
                 case TrayMenuAction.ExitAuraDesk:
@@ -472,7 +479,9 @@ internal static unsafe class Program
         {
             if (string.Equals(flag, "honest-audit", StringComparison.OrdinalIgnoreCase))
             {
-                SimulationCliRunner.RunHonestDebtAudit(_painter);
+                BackdropPaintMode prevMode = _painter.PaintMode;
+                try { SimulationCliRunner.RunHonestDebtAudit(_painter); }
+                finally { _painter.PaintMode = prevMode; }
                 return;
             }
             if (string.Equals(flag, "inspect-desktop", StringComparison.OrdinalIgnoreCase))
@@ -490,23 +499,19 @@ internal static unsafe class Program
             {
                 string outFile = Path.Combine(AppPaths.LogsDir, "gate4_focus.txt");
                 if (File.Exists(outFile)) File.Delete(outFile);
-
                 _ = Win32Native.SetThreadExecutionState(Win32Native.ES_CONTINUOUS | Win32Native.ES_DISPLAY_REQUIRED);
                 bool blockedByVideo;
                 try { blockedByVideo = !(_idleGuard?.ShouldEnterFocusHub(5, true, false, bypassIdleClockForSim: true) ?? true); }
                 finally { _ = Win32Native.SetThreadExecutionState(Win32Native.ES_CONTINUOUS); }
-
                 nint fgBefore = Win32Native.GetForegroundWindow();
                 _ = _focusOverlay.ShowOnPrimaryMonitor(_hwnd, manualLaunch: false);
                 bool focusPreserved = (fgBefore == Win32Native.GetForegroundWindow());
                 double wakeMs = _focusOverlay.DismissImmediate(_hwnd);
-
                 File.WriteAllText(outFile, string.Create(CultureInfo.InvariantCulture, $"PASS|BlockedDuringVideo={blockedByVideo}|FocusPreserved={focusPreserved}|WakeMs={wakeMs:F2}"));
                 return;
             }
-
             _simState.ApplyFlag(flag);
-            RecomputeOperatingState(forceSyncPaintOnBattery: true);
+            RecomputeOperatingState(forceBackdropRepaint: false);
             if (_simState.ForceOcclusion == OcclusionTier.DeepSuspend) _webController.ForceDeepSuspendNow();
             PublishTelemetry();
         }
@@ -540,15 +545,10 @@ internal static unsafe class Program
             return (_occlusionMonitor?.OccludedMonitorCount ?? 0, _occlusionMonitor?.AllMonitorsOccluded ?? false, _occlusionMonitor?.MaxTileCount ?? 0);
         }
 
-        private WallpaperItem? ResolveDefaultWallpaper()
-        {
-            if (!string.IsNullOrWhiteSpace(_config.DefaultWallpaperId))
-            {
-                foreach (WallpaperItem item in _config.Wallpapers)
-                    if (string.Equals(item.Id, _config.DefaultWallpaperId, StringComparison.OrdinalIgnoreCase)) return item;
-            }
-            return _config.Wallpapers.FirstOrDefault();
-        }
+        private bool ShouldShowDesktopHud() =>
+            _config.PowerMode != PowerOverrideMode.ForcePaused &&
+            (_config.ShowBatteryClockOverlay || _config.ShowBatteryPillOverlay || _config.ShowNowPlayingOverlay) &&
+            _operatingState is OperatingState.AcLive or OperatingState.AcOccludedSoftFreeze or OperatingState.BatteryLivingStill;
 
         private void SyncPainterSettings()
         {
@@ -579,11 +579,10 @@ internal static unsafe class Program
             return (onBat, saver, dispOn, locked);
         }
 
-        private void RecomputeOperatingState(bool forceSyncPaintOnBattery)
+        private void RecomputeOperatingState(bool forceBackdropRepaint)
         {
             var (onBat, saver, dispOn, locked) = GetEffectiveSignals();
             var (_, allOccl, maxTiles) = GetEffectiveOcclusionSummary();
-            OperatingState prevState = _operatingState;
 
             long nowUtc = DateTime.UtcNow.Ticks;
             bool previewActive = false;
@@ -626,27 +625,30 @@ internal static unsafe class Program
             _occlusionMonitor?.SetPaused(!awakeAndHealthy);
             _idleGuard?.ArmDeltaTimer(_config.FocusHubIdleMinutes, _config.EnableStandbyFocusHub && dispOn && !locked && !_focusOverlay.IsVisible);
 
-            if (awakeAndHealthy && !_attacher.IsHealthy()) ReconcileDesktopWithGuard();
+            if (awakeAndHealthy && !_attacher.IsHealthy())
+            {
+                ReconcileDesktopWithGuard();
+                _painter.ConfigureMonitorBackdrops(_config, _attacher.Monitors);
+                forceBackdropRepaint = true;
+            }
 
             SyncPainterSettings();
-            BackdropPaintMode desiredPaintMode = _operatingState == OperatingState.BatteryLivingStill ? BackdropPaintMode.BatteryLivingStill : BackdropPaintMode.AcCleanUnderlay;
-            bool modeChanged = _painter.PaintMode != desiredPaintMode || prevState != _operatingState;
-            _painter.PaintMode = desiredPaintMode;
+            _painter.PaintMode = BackdropPaintMode.AcCleanUnderlay;
 
             if (_config.PowerMode != PowerOverrideMode.ForcePaused)
             {
-                if (_operatingState == OperatingState.BatteryLivingStill)
-                {
-                    if (forceSyncPaintOnBattery || modeChanged) _attacher.RepaintAll(synchronous: true);
-                    ArmNextMinuteAlignedTick();
-                }
-                else
-                {
-                    DisarmMinuteTick();
-                    if (modeChanged && awakeAndHealthy) _attacher.RepaintAll(synchronous: true);
-                }
+                if (forceBackdropRepaint && awakeAndHealthy)
+                    _attacher.RepaintAll(synchronous: true);
+
+                bool showHud = ShouldShowDesktopHud();
+                _attacher.RefreshHudOverlays(allowVisible: showHud);
+                if (showHud) ArmNextMinuteAlignedTick();
+                else DisarmMinuteTick();
             }
-            else DisarmMinuteTick();
+            else
+            {
+                DisarmMinuteTick();
+            }
 
             ReconcileWorkerAndPublish();
         }
@@ -655,13 +657,13 @@ internal static unsafe class Program
         {
             DateTime now = DateTime.Now;
             uint delayMs = (uint)Math.Clamp(60_000 - (now.Second * 1000 + now.Millisecond) + 30, 250, 60_050);
-            _ = Win32Native.SetTimer(_hwnd, BatteryMinuteTimerId, delayMs, 0);
+            _ = Win32Native.SetTimer(_hwnd, HudMinuteTimerId, delayMs, 0);
             _minuteTimerArmed = true;
         }
 
         private void DisarmMinuteTick()
         {
-            if (_minuteTimerArmed) { _ = Win32Native.KillTimer(_hwnd, BatteryMinuteTimerId); _minuteTimerArmed = false; }
+            if (_minuteTimerArmed) { _ = Win32Native.KillTimer(_hwnd, HudMinuteTimerId); _minuteTimerArmed = false; }
         }
 
         private void PublishTelemetry()

@@ -10,7 +10,9 @@ namespace AuraDesk.Shared.Models;
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(AppConfig))]
 [JsonSerializable(typeof(WallpaperItem))]
+[JsonSerializable(typeof(WallpaperFitMode))]
 [JsonSerializable(typeof(WallpaperPropertyDef))]
+[JsonSerializable(typeof(string[]))]
 [JsonSerializable(typeof(NativeAuraManifest))]
 [JsonSerializable(typeof(LivelyInfoDto))]
 [JsonSerializable(typeof(WallpaperEngineProjectDto))]
@@ -26,7 +28,9 @@ public partial class AuraDeskJsonContext : JsonSerializerContext
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(PipeEnvelope))]
 [JsonSerializable(typeof(WallpaperItem))]
+[JsonSerializable(typeof(WallpaperFitMode))]
 [JsonSerializable(typeof(WallpaperPropertyDef))]
+[JsonSerializable(typeof(string[]))]
 [JsonSerializable(typeof(Dictionary<string, string>))]
 public partial class AuraDeskPipeJsonContext : JsonSerializerContext
 {

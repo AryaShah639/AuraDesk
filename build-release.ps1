@@ -1,6 +1,7 @@
 param(
-    [string]$Version = "2.2.1"
+    [string]$Version = "3.1.0"
 )
+
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 

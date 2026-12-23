@@ -1,10 +1,11 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
-using Microsoft.Win32;
 using System.Text;
-using AuraDesk.Shared.Paths;
+using Microsoft.Win32;
 using AuraDesk.Core.Interop;
+using AuraDesk.Core.Rendering;
 using AuraDesk.Shared.Diagnostics;
+using AuraDesk.Shared.Paths;
 
 namespace AuraDesk.Core.Desktop;
 
@@ -20,6 +21,7 @@ internal sealed unsafe class DesktopAttacher : IDisposable
 {
     private readonly BoundedLogWriter _log;
     private readonly Dictionary<string, DesktopHostWindow> _hosts = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, DesktopHudOverlayWindow> _hudWindows = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, nint> _workerWebHwnds = new(StringComparer.OrdinalIgnoreCase);
     private List<MonitorDescriptor> _lastMonitors = [];
 
@@ -32,7 +34,9 @@ internal sealed unsafe class DesktopAttacher : IDisposable
     public int ParentOriginY { get; private set; }
     public int ActiveMonitorCount => _hosts.Count;
     public IReadOnlyList<MonitorDescriptor> Monitors => _lastMonitors;
+
     public IDesktopSurfacePainter? Painter { get; set; }
+    public BatteryScenePainter? HudPainter { get; set; }
 
     public DesktopAttacher(BoundedLogWriter log)
     {
@@ -99,6 +103,14 @@ internal sealed unsafe class DesktopAttacher : IDisposable
                 _hosts.Remove(existingKey);
             }
         }
+        foreach (string existingHud in _hudWindows.Keys.ToArray())
+        {
+            if (!liveNames.Contains(existingHud))
+            {
+                _hudWindows[existingHud].Dispose();
+                _hudWindows.Remove(existingHud);
+            }
+        }
 
         nint zAnchor = ActiveBranch == DesktopBranch.BranchA_Win11LayeredProgman ? DefViewHwnd : 0;
 
@@ -106,11 +118,30 @@ internal sealed unsafe class DesktopAttacher : IDisposable
         {
             Win32Native.RECT rel = ComputeRelativeBounds(mon.ScreenRect, originX, originY);
 
+            if (!_hudWindows.TryGetValue(mon.DeviceName, out DesktopHudOverlayWindow? hud) || Win32Native.IsWindow(hud.Handle) == 0)
+            {
+                hud?.Dispose();
+                hud = new DesktopHudOverlayWindow(mon.DeviceName, targetParent, rel, _log);
+                if (hud.Handle != 0)
+                    _hudWindows[mon.DeviceName] = hud;
+            }
+
+            if (hud.Handle != 0)
+            {
+                hud.UpdateZOrderAndBounds(rel, zAnchor);
+                zAnchor = hud.Handle;
+            }
+
             if (_workerWebHwnds.TryGetValue(mon.DeviceName, out nint webHwnd))
             {
                 if (Win32Native.IsWindow(webHwnd) != 0)
                 {
-                    // Worker.Web owns and stacks webHwnd directly under DefView; Core stacks its own host directly under webHwnd!
+                    if (zAnchor != 0)
+                    {
+                        _ = Win32Native.SetWindowPos(
+                            webHwnd, zAnchor, 0, 0, 0, 0,
+                            Win32Native.SWP_ASYNCWINDOWPOS | Win32Native.SWP_NOMOVE | Win32Native.SWP_NOSIZE | Win32Native.SWP_NOACTIVATE | Win32Native.SWP_NOOWNERZORDER | Win32Native.SWP_NOSENDCHANGING);
+                    }
                     zAnchor = webHwnd;
                 }
                 else
@@ -142,6 +173,19 @@ internal sealed unsafe class DesktopAttacher : IDisposable
         return true;
     }
 
+    public nint GetZAnchorForWebSurface(string monitorDeviceName)
+    {
+        if (_hudWindows.TryGetValue(monitorDeviceName, out DesktopHudOverlayWindow? hud) && hud.Handle != 0 && Win32Native.IsWindow(hud.Handle) != 0)
+            return hud.Handle;
+        return ActiveBranch == DesktopBranch.BranchA_Win11LayeredProgman ? DefViewHwnd : 0;
+    }
+
+    public void RefreshHudOverlays(bool allowVisible)
+    {
+        foreach (DesktopHudOverlayWindow hud in _hudWindows.Values)
+            hud.RefreshAndPaint(HudPainter, allowVisible);
+    }
+
     public bool IsHealthy()
     {
         if (CurrentParentHwnd == 0 || Win32Native.IsWindow(CurrentParentHwnd) == 0 || _hosts.Count == 0)
@@ -163,6 +207,10 @@ internal sealed unsafe class DesktopAttacher : IDisposable
                 foreach (DesktopHostWindow host in _hosts.Values)
                 {
                     if (child == host.Handle && !seenDefView) return false;
+                }
+                foreach (DesktopHudOverlayWindow hud in _hudWindows.Values)
+                {
+                    if (child == hud.Handle && !seenDefView) return false;
                 }
                 child = Win32Native.GetWindow(child, Win32Native.GW_HWNDNEXT);
             }
@@ -221,6 +269,12 @@ internal sealed unsafe class DesktopAttacher : IDisposable
             host.RequestRepaint(synchronous);
     }
 
+    public void DetachSurfacesOnly()
+    {
+        _workerWebHwnds.Clear();
+        DestroyAllHosts();
+    }
+
     public static List<MonitorDescriptor> EnumerateMonitors()
     {
         List<MonitorDescriptor> list = new(4);
@@ -272,6 +326,10 @@ internal sealed unsafe class DesktopAttacher : IDisposable
 
     private void DestroyAllHosts()
     {
+        foreach (DesktopHudOverlayWindow hud in _hudWindows.Values)
+            hud.Dispose();
+        _hudWindows.Clear();
+
         foreach (DesktopHostWindow host in _hosts.Values)
             host.Dispose();
         _hosts.Clear();

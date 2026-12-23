@@ -20,14 +20,18 @@ internal sealed class WebSurfaceWindow : IDisposable
     private readonly BoundedLogWriter _log;
     private CoreWebView2Controller? _controller;
     private OcclusionTier _currentTier = OcclusionTier.Unoccluded;
+    private WallpaperItem? _activeItem;
     private string? _loadedWallpaperSignature;
     private string? _lastMappedHost;
     private bool _allowExternalNetwork;
+    private int _navEpoch;
+    private int _fadeStartedForEpoch;
     private int _fadeGeneration;
     private bool _disposed;
 
     public string DeviceName { get; }
     public nint Handle { get; private set; }
+    public string? CurrentWallpaperId => _activeItem?.Id;
 
     public WebSurfaceWindow(string deviceName, nint parentHwnd, int x, int y, int width, int height, BoundedLogWriter log)
     {
@@ -40,6 +44,8 @@ internal sealed class WebSurfaceWindow : IDisposable
     public async Task InitializeAndConfigureAsync(CoreWebView2Environment env, PipeEnvelope cfg)
     {
         if (_disposed || Handle == 0) return;
+
+        _activeItem = cfg.Wallpaper;
 
         _ = WorkerNative.SetWindowPos(
             Handle, 0, cfg.RelX, cfg.RelY, cfg.Width, cfg.Height,
@@ -66,7 +72,11 @@ internal sealed class WebSurfaceWindow : IDisposable
                     e.Response = wv.Environment.CreateWebResourceResponse(Stream.Null, 403, "BlockedByAuraDeskSandbox", "");
             };
 
-            wv.NavigationCompleted += (_, _) => StartSmoothCrossfadeIn();
+            wv.NavigationCompleted += (_, _) =>
+            {
+                SyncActiveItemStateToPage();
+                TryStartFadeOnceForEpoch(Volatile.Read(ref _navEpoch));
+            };
 
             wv.ProcessFailed += (_, e) =>
             {
@@ -80,14 +90,14 @@ internal sealed class WebSurfaceWindow : IDisposable
             _controller.Bounds = new Rectangle(0, 0, cfg.Width, cfg.Height);
         }
 
-        string sig = $"{cfg.Wallpaper?.Id ?? "builtin"}|{cfg.Wallpaper?.EntryFile}|{cfg.Wallpaper?.TargetFps}|{cfg.Wallpaper?.EnableAcAudio}|{cfg.Wallpaper?.AcVolume:F2}|{cfg.SpanOffsetX},{cfg.SpanOffsetY},{cfg.SpanTotalWidth},{cfg.SpanTotalHeight}";
+        string sig = $"{cfg.Wallpaper?.Id ?? "builtin"}|{cfg.Wallpaper?.FolderPath}|{cfg.Wallpaper?.EntryFile}|{cfg.Wallpaper?.TargetFps}|{cfg.SpanOffsetX},{cfg.SpanOffsetY},{cfg.SpanTotalWidth},{cfg.SpanTotalHeight}";
         if (!string.Equals(_loadedWallpaperSignature, sig, StringComparison.Ordinal))
         {
-            // Reveal Core's pre-painted poster underneath cleanly while WebView2 loads the next scene
-            int gen = Interlocked.Increment(ref _fadeGeneration);
+            int epoch = Interlocked.Increment(ref _navEpoch);
+            Interlocked.Increment(ref _fadeGeneration);
             _ = WorkerNative.SetLayeredWindowAttributes(Handle, 0, 0, WorkerNative.LWA_ALPHA);
-
             _controller.CoreWebView2.PostWebMessageAsJson("""{"type":"releaseMedia"}""");
+
             if (_lastMappedHost is not null)
             {
                 try { _controller.CoreWebView2.ClearVirtualHostNameToFolderMapping(_lastMappedHost); } catch { }
@@ -101,18 +111,22 @@ internal sealed class WebSurfaceWindow : IDisposable
             string startUrl = WebSandboxPolicy.PrepareWallpaperUrl(
                 _controller.CoreWebView2,
                 cfg.Wallpaper,
+                DeviceName,
                 ref _allowExternalNetwork,
                 cfg.SpanOffsetX, cfg.SpanOffsetY, cfg.SpanTotalWidth, cfg.SpanTotalHeight);
 
             _controller.CoreWebView2.Navigate(startUrl);
+            SyncActiveItemStateToPage();
 
-            // Safety fallback so local/cached pages always reach full opacity even if NavigationCompleted fires early
             _ = Task.Run(async () =>
             {
-                await Task.Delay(380).ConfigureAwait(false);
-                if (Volatile.Read(ref _fadeGeneration) == gen)
-                    StartSmoothCrossfadeIn();
+                await Task.Delay(550).ConfigureAwait(false);
+                TryStartFadeOnceForEpoch(epoch);
             });
+        }
+        else
+        {
+            SyncActiveItemStateToPage();
         }
 
         nint zAfter = (nint)cfg.DefViewHwndValue;
@@ -134,6 +148,22 @@ internal sealed class WebSurfaceWindow : IDisposable
         }, connectTimeoutMs: 500);
 
         await ApplyOcclusionTierAsync(cfg.Tier);
+    }
+
+    private void SyncActiveItemStateToPage()
+    {
+        if (_disposed || _controller is null) return;
+        CoreWebView2 wv = _controller.CoreWebView2;
+        bool playSound = _activeItem is { Kind: WallpaperKind.Video, EnableAcAudio: true, IsLaptopOptimized: false };
+        wv.IsMuted = !playSound;
+        wv.PostWebMessageAsJson(WebSandboxPolicy.BuildSyncStateJson(_activeItem));
+    }
+
+    private void TryStartFadeOnceForEpoch(int epoch)
+    {
+        if (_disposed || Handle == 0 || Volatile.Read(ref _navEpoch) != epoch) return;
+        if (Interlocked.Exchange(ref _fadeStartedForEpoch, epoch) == epoch) return;
+        StartSmoothCrossfadeIn();
     }
 
     private void StartSmoothCrossfadeIn()
@@ -169,13 +199,11 @@ internal sealed class WebSurfaceWindow : IDisposable
                 _controller.IsVisible = true;
                 wv.PostWebMessageAsJson("""{"type":"freeze","frozen":false}""");
                 break;
-
             case OcclusionTier.SoftFreeze:
                 wv.Resume();
                 _controller.IsVisible = true;
                 wv.PostWebMessageAsJson("""{"type":"freeze","frozen":true}""");
                 break;
-
             case OcclusionTier.DeepSuspend:
                 wv.PostWebMessageAsJson("""{"type":"freeze","frozen":true}""");
                 _controller.IsVisible = false;
@@ -189,9 +217,29 @@ internal sealed class WebSurfaceWindow : IDisposable
     public void PostPropertyDelta(string key, string value)
     {
         if (_disposed || _controller is null) return;
-        string ek = key.Replace("\\", "\\\\").Replace("\"", "\\\"");
-        string ev = value.Replace("\\", "\\\\").Replace("\"", "\\\"");
-        _controller.CoreWebView2.PostWebMessageAsJson($"{{\"type\":\"prop\",\"key\":\"{ek}\",\"value\":\"{ev}\"}}");
+        CoreWebView2 wv = _controller.CoreWebView2;
+
+        if (string.Equals(key, "__aura_audio_enabled", StringComparison.Ordinal))
+        {
+            bool audioAllowed = _activeItem is null || (_activeItem.Kind == WallpaperKind.Video && !_activeItem.IsLaptopOptimized);
+            bool wantSound = audioAllowed && (string.Equals(value, "true", StringComparison.OrdinalIgnoreCase) || value == "1");
+            wv.IsMuted = !wantSound;
+            if (_activeItem is not null) _activeItem.EnableAcAudio = wantSound;
+            value = wantSound ? "true" : "false";
+        }
+        else if (string.Equals(key, "__aura_audio_volume", StringComparison.Ordinal) && _activeItem is not null)
+        {
+            if (float.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float vol))
+                _activeItem.AcVolume = Math.Clamp(vol, 0f, 1f);
+        }
+        else if (_activeItem is not null && !key.StartsWith("__aura_", StringComparison.Ordinal) && _activeItem.Properties.TryGetValue(key, out var def))
+        {
+            def.Value = value;
+        }
+
+        string ek = WebSandboxPolicy.EscapeJson(key);
+        string ev = WebSandboxPolicy.EscapeJson(value);
+        wv.PostWebMessageAsJson($"{{\"type\":\"prop\",\"key\":\"{ek}\",\"value\":\"{ev}\"}}");
     }
 
     private static unsafe void EnsureClassRegistered()
@@ -251,6 +299,7 @@ internal sealed class WebSurfaceWindow : IDisposable
     {
         if (_disposed) return;
         _disposed = true;
+        Interlocked.Increment(ref _navEpoch);
         Interlocked.Increment(ref _fadeGeneration);
         try { _controller?.Close(); } catch { }
         _controller = null;
