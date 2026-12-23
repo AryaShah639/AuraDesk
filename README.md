@@ -32,7 +32,7 @@ Built on **C# 14 / .NET 10 LTS** with a pure-Win32 background daemon (`AuraDesk.
 ## Build & Package
 
 ```powershell
-dotnet build AuraDesk.sln -warnaserror
+dotnet build AuraDesk.slnx -warnaserror
 powershell -NoProfile -ExecutionPolicy Bypass -File .\build-release.ps1 -Version "3.0.0"
 ```
 
