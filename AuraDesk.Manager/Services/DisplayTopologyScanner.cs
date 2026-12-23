@@ -65,7 +65,9 @@ public static unsafe partial class DisplayTopologyScanner
         for (int i = 0; i < ordered.Count; i++)
         {
             ConnectedMonitorInfo m = ordered[i];
-            ordered[i] = m with { Index = i + 1, RefreshHz = m.IsPrimary ? (int)phz : 60 };
+            var (_, _, monHz) = LaptopOptimizerService.GetNativeDisplayMode(m.DeviceName);
+            int resolvedHz = monHz > 0 ? (int)monHz : (m.IsPrimary ? (int)phz : 60);
+            ordered[i] = m with { Index = i + 1, RefreshHz = resolvedHz };
         }
         return ordered;
     }

@@ -46,10 +46,13 @@ internal sealed class WebSurfaceWindow : IDisposable
         if (_disposed || Handle == 0) return;
 
         _activeItem = cfg.Wallpaper;
+        nint zAfter = (nint)cfg.DefViewHwndValue;
 
         _ = WorkerNative.SetWindowPos(
-            Handle, 0, cfg.RelX, cfg.RelY, cfg.Width, cfg.Height,
-            WorkerNative.SWP_NOZORDER | WorkerNative.SWP_NOACTIVATE | WorkerNative.SWP_NOOWNERZORDER | WorkerNative.SWP_NOSENDCHANGING);
+            Handle,
+            zAfter,
+            cfg.RelX, cfg.RelY, cfg.Width, cfg.Height,
+            (zAfter != 0 ? 0u : WorkerNative.SWP_NOZORDER) | WorkerNative.SWP_NOACTIVATE | WorkerNative.SWP_NOOWNERZORDER | WorkerNative.SWP_NOSENDCHANGING);
 
         if (_controller is null)
         {
@@ -129,15 +132,13 @@ internal sealed class WebSurfaceWindow : IDisposable
             SyncActiveItemStateToPage();
         }
 
-        nint zAfter = (nint)cfg.DefViewHwndValue;
+        _ = WorkerNative.ShowWindow(Handle, WorkerNative.SW_SHOWNOACTIVATE);
         if (zAfter != 0)
         {
             _ = WorkerNative.SetWindowPos(
                 Handle, zAfter, cfg.RelX, cfg.RelY, cfg.Width, cfg.Height,
                 WorkerNative.SWP_NOACTIVATE | WorkerNative.SWP_NOOWNERZORDER | WorkerNative.SWP_NOSENDCHANGING);
         }
-
-        _ = WorkerNative.ShowWindow(Handle, WorkerNative.SW_SHOWNOACTIVATE);
 
         await ControlPipeChannel.SendOnceAsync(ControlPipeNames.WorkerToCore, new PipeEnvelope
         {

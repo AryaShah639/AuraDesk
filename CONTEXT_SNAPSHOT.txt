@@ -1,9 +1,10 @@
 ====================================================================
 AURADESK -- COMPLETE REPOSITORY SNAPSHOT (AryaShah639/AuraDesk)
-Generated UTC: 2026-12-23 16.40.17Z
+Generated UTC: 2026-12-23 17.13.32Z
 ====================================================================
 
 === 1. GIT COMMIT LOG ===
+d44d1b6 feat(core,web): persistent AC/battery desktop HUD clock, WebView2 property/audio sync & IPC hardening
 304e937 Fix snapshot generator encoding and publish full CONTEXT_SNAPSHOT.txt
 42fa20e Add README.md, CONTEXT_SNAPSHOT.txt and snapshot updater for GitHub
 060eaf4 Docs: Write full unabridged ARCHITECTURE_v3.0.md and v3.0 Word blueprint
@@ -25,10 +26,10 @@ a51943c Sprint 0 complete: Pure-Win32 daemon, 26H2 Branch A attacher, 8x8 occlus
 === 3. TRACKED SOURCE TREE (82 FILES) ===
   - .gitattributes (22 bytes)
   - .gitignore (8557 bytes)
-  - ARCHITECTURE_v3.0.md (18294 bytes)
+  - ARCHITECTURE_v3.0.md (2221 bytes)
   - AuraDesk.Core\app.manifest (824 bytes)
   - AuraDesk.Core\AuraDesk.Core.csproj (1077 bytes)
-  - AuraDesk.Core\Desktop\DesktopAttacher.cs (13870 bytes)
+  - AuraDesk.Core\Desktop\DesktopAttacher.cs (13604 bytes)
   - AuraDesk.Core\Desktop\DesktopHostWindow.cs (5227 bytes)
   - AuraDesk.Core\Desktop\DesktopHudOverlayWindow.cs (8732 bytes)
   - AuraDesk.Core\Desktop\DesktopWatchdog.cs (3256 bytes)
@@ -58,26 +59,26 @@ a51943c Sprint 0 complete: Pure-Win32 daemon, 26H2 Branch A attacher, 8x8 occlus
   - AuraDesk.Core\Tray\TrayDarkThemeHelper.cs (825 bytes)
   - AuraDesk.Core\Tray\Win32TrayIcon.cs (7341 bytes)
   - AuraDesk.Manager\App.xaml (783 bytes)
-  - AuraDesk.Manager\App.xaml.cs (6762 bytes)
+  - AuraDesk.Manager\App.xaml.cs (6726 bytes)
   - AuraDesk.Manager\AssemblyInfo.cs (643 bytes)
   - AuraDesk.Manager\AuraDesk.Manager.csproj (863 bytes)
   - AuraDesk.Manager\MainWindow.xaml (20980 bytes)
-  - AuraDesk.Manager\MainWindow.xaml.cs (18980 bytes)
-  - AuraDesk.Manager\Services\DisplayTopologyScanner.cs (2960 bytes)
-  - AuraDesk.Manager\Services\LaptopOptimizerService.cs (22576 bytes)
-  - AuraDesk.Manager\Services\LibraryManagerService.cs (7278 bytes)
-  - AuraDesk.Manager\Services\PropertySchemaRenderer.cs (19425 bytes)
-  - AuraDesk.Manager\Services\StarterSceneSeeder.cs (18760 bytes)
+  - AuraDesk.Manager\MainWindow.xaml.cs (19463 bytes)
+  - AuraDesk.Manager\Services\DisplayTopologyScanner.cs (3120 bytes)
+  - AuraDesk.Manager\Services\LaptopOptimizerService.cs (22865 bytes)
+  - AuraDesk.Manager\Services\LibraryManagerService.cs (11838 bytes)
+  - AuraDesk.Manager\Services\PropertySchemaRenderer.cs (35936 bytes)
+  - AuraDesk.Manager\Services\StarterSceneSeeder.cs (20054 bytes)
   - AuraDesk.Manager\Services\ThumbnailService.cs (4328 bytes)
   - AuraDesk.Manager\Themes\FieldIcons.xaml (2584 bytes)
-  - AuraDesk.Manager\Themes\FieldInstrumentTheme.xaml (19058 bytes)
-  - AuraDesk.Manager\ViewModels\WallpaperCardViewModel.cs (6223 bytes)
-  - AuraDesk.Manager\Views\LibraryPage.xaml (20763 bytes)
-  - AuraDesk.Manager\Views\LibraryPage.xaml.cs (19423 bytes)
-  - AuraDesk.Manager\Views\OverlaysPage.xaml (17027 bytes)
+  - AuraDesk.Manager\Themes\FieldInstrumentTheme.xaml (24384 bytes)
+  - AuraDesk.Manager\ViewModels\WallpaperCardViewModel.cs (6801 bytes)
+  - AuraDesk.Manager\Views\LibraryPage.xaml (20933 bytes)
+  - AuraDesk.Manager\Views\LibraryPage.xaml.cs (20066 bytes)
+  - AuraDesk.Manager\Views\OverlaysPage.xaml (16682 bytes)
   - AuraDesk.Manager\Views\OverlaysPage.xaml.cs (9590 bytes)
   - AuraDesk.Manager\Views\PowerRulesPage.xaml (11953 bytes)
-  - AuraDesk.Manager\Views\PowerRulesPage.xaml.cs (5191 bytes)
+  - AuraDesk.Manager\Views\PowerRulesPage.xaml.cs (5208 bytes)
   - AuraDesk.Shared\AssemblyInfo.cs (75 bytes)
   - AuraDesk.Shared\AuraDesk.Shared.csproj (288 bytes)
   - AuraDesk.Shared\Diagnostics\BoundedLogWriter.cs (1582 bytes)
@@ -98,7 +99,7 @@ a51943c Sprint 0 complete: Pure-Win32 daemon, 26H2 Branch A attacher, 8x8 occlus
   - AuraDesk.Worker.Web\Interop\WorkerNative.cs (6189 bytes)
   - AuraDesk.Worker.Web\Program.cs (11106 bytes)
   - AuraDesk.Worker.Web\WebSandboxPolicy.cs (17984 bytes)
-  - AuraDesk.Worker.Web\WebSurfaceWindow.cs (12836 bytes)
+  - AuraDesk.Worker.Web\WebSurfaceWindow.cs (12885 bytes)
   - AuraDesk.Worker.Web\Win32StaSynchronizationContext.cs (1500 bytes)
   - build-release.ps1 (1909 bytes)
   - global.json (87 bytes)
@@ -606,9 +607,9 @@ AuraDesk_Full_Codebase_*.txt
 --------------------------------------------------------------------
 FILE: ARCHITECTURE_v3.0.md
 --------------------------------------------------------------------
-# AuraDesk: Master Execution & Architecture Blueprint (v3.0.0)
+# AuraDesk: Master Execution & Architecture Blueprint (v3.1.0)
 
-* **Document Status:** Definitive Production Reference — Verified & Packaged (`v3.0.0`, Supersedes `v2.1` & `v2.2`)
+* **Document Status:** Definitive Production Reference — Verified & Packaged (`v3.1.0`, Supersedes `v3.0.0`)
 * **Target Runtime:** C# 14 on `.NET 10.0 LTS` (`net10.0` / `net10.0-windows` / `net10.0-windows10.0.19041.0`)
 * **Target OS:** Windows 10 (`19041+`) & Windows 11 (Hardened & Verified on `24H2` / `25H2` / `26H2`, Build `26100+` / `26300`)
 * **Design System:** **Field Chromatic** Tactile Instrument UI (WCAG-AA contrast, 20 vector glyphs, 3-destination human workflow)
@@ -618,165 +619,30 @@ FILE: ARCHITECTURE_v3.0.md
 ## 1. Project Identity, Vision & Verified Production SLAs
 
 * **Working Codename:** AuraDesk
-* **Primary Target Hardware:** Modern Windows laptops — hybrid GPU topologies (Intel/AMD iGPU + NVIDIA/AMD dGPU with Optimus / Advanced Optimus / MUX switches), high-DPI panels (`125%–250%` scaling), Dynamic Refresh Rate (`60Hz–240Hz`) displays, OLED panels, and multi-monitor USB-C/HDMI setups (including negative virtual coordinates).
-* **Core Product Vision:** A laptop-first, tactile live wallpaper and ambient desktop instrument delivering hardware-accelerated WebGL2 and video motion when desired while dropping to **0% continuous GPU, 0 Chromium processes, and `< 6 MB` daemon RAM** on battery power, session lock, or Modern Standby — with explicit user choice over unplugged behavior.
+* **Primary Target Hardware:** Modern Windows laptops — hybrid GPU topologies (Intel/AMD iGPU + NVIDIA/AMD dGPU with Optimus / Advanced Optimus / MUX switches), high-DPI panels (`125%–250%` scaling), Dynamic Refresh Rate (`60Hz–240Hz`) displays, OLED panels, and multi-monitor USB-C/HDMI setups.
+* **Core Product Vision:** A laptop-first, tactile live wallpaper and ambient desktop instrument delivering hardware-accelerated WebGL2 and video motion when desired while dropping to **0% continuous GPU, 0 Chromium processes, and `< 10 MB` daemon RAM** on battery power, session lock, or Modern Standby — with persistent Smoked-Glass Desktop Clock continuity across AC and Battery.
 
-### 1.1 Four Deterministic Operating States (`v3.0`)
-
-1. **AC / Permitted Live Mode (`AcLive`):**
-   * Renders hardware-decoded video (`.mp4`, `.webm`), GIFs, and interactive HTML/Canvas/WebGL2 GLSL scenes via an isolated, sandboxed, single-instance multi-head `AuraDesk.Worker.Web.exe`.
-   * Uses a **`220 ms` layered alpha crossfade (`LWA_ALPHA`)** over `AuraDesk.Core.exe`'s pre-painted poster backdrop to eliminate white/black flashes during wallpaper switches.
-2. **Battery "Living Still" Mode & Explicit User Choice (`BatteryLivingStill`):**
-   * Honors three user-selectable policies in `AppConfig.BatteryPolicy`:
-     * **`EcoStillOnBattery` *(Default / Recommended)*:** Immediately terminates `Worker.Web.exe` (`0 MB` Edge RAM) and paints a crisp, event-driven smoked-glass Field Chromatic HUD on `WM_PAINT`.
-     * **`PlayUntilBatterySaver`:** Keeps live wallpapers playing on battery and transitions to `BatteryLivingStill` automatically when Windows Battery Saver engages.
-     * **`AlwaysPlayLive`:** Keeps live motion active whenever the display is on and unlocked.
-   * Supports a zero-polling **20-second Live Battery Preview** via one-shot Win32 timer `BatteryPreviewTimerId` (`0xD009`), returning automatically to `0% GPU` upon expiry.
-   * **Customizable 6-Anchor Desktop HUD:** Supports 6 screen anchors (`BottomLeft`, `BottomCenter`, `BottomRight`, `TopLeft`, `TopCenter`, `TopRight`), `12-Hour` / `24-Hour` formatting, `80%–130%` badge scale, `55%–96%` smoked-glass opacity, 5-cell charge indicator, `+/- 8px` Lissajous OLED burn-in drift, and optional raw-COM Now Playing metadata.
-3. **Deep Hibernation / S0 Sleep & Lock Mode (`SleepOrLocked`):**
-   * Triggered immediately via `GUID_CONSOLE_DISPLAY_STATE == 0` or `WTS_SESSION_LOCK` (`Win + L`), even on AC power.
-   * Disarms 100% of Win32 timers, pauses window event hooks, dismisses Focus overlays, and terminates active WebView2 workers for clean `powercfg /sleepstudy` reports.
-4. **OLED Focus Chronometer (`FocusHubActive`):**
-   * Fullscreen pure-black (`#000000`) 60-tick precision `25m` Pomodoro & clock overlay (`WS_EX_TOPMOST | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | WS_EX_LAYERED`).
-   * Activated automatically after configurable desktop inactivity (`5 / 10 / 15 min` — strictly suppressed during fullscreen apps, video playback, or calls via `QUNS` + `!ES_DISPLAY_REQUIRED`) **or** manually on demand via **`Win + Alt + F`**, Studio header button, or the system tray menu (with a `750 ms` manual-launch raw-input grace window).
-   * Dismisses in **`< 2 ms`** via `RIDEV_INPUTSINK` (`SetLayeredWindowAttributes` alpha `0` + `SWP_HIDEWINDOW | SWP_NOSENDCHANGING`) without stealing foreground window focus or blocking OS sleep timers.
-
-### 1.2 Strict Performance SLAs vs. Verified `v3.0.0` Hardware Benchmarks
-
-| Metric / Gate | Blueprint Target SLA | Verified `v3.0.0` Result (Build 26300) | Status |
-|---|---|---|---|
-| **Closed Studio UI (`AuraDesk.Manager.exe`)** | `0 MB` RAM | **`0 MB` RAM** (process exits completely on close) | PASS |
-| **Daemon Steady-State RAM (`AuraDesk.Core.exe`)** | `< 25.0 MB` Private WS | **`5.96 MB`** post-4K paint (`ZeroWinRtDll=True`) | **PASS (4.2x Better)** |
-| **Battery / Crash Worker Reap Latency** | `< 500 ms`, `0` orphans | **`240 ms`**, `0` orphaned `Worker.Web` / Edge PIDs | **PASS (2.1x Faster)** |
-| **Desktop Occlusion & Pause (`>= 61/64` tiles)** | `0%` GPU in `<= 250 ms` | Two-tier `SoftFreeze` (`>=61`) + `DeepSuspend` (`64`) | PASS |
-| **Live Wallpaper Switch Latency** | `< 150 ms` | **`21 ms`** IPC + **`220 ms`** smooth alpha fade | **PASS (7.1x Faster)** |
-| **In-Place Hardware Video Optimizer** | `>= 50%` iGPU load cut | **`93.7%`** pixel-rate cut, **`0.0`** loop seam delta | PASS |
-| **OLED Focus Chronometer Wake Latency** | `< 16.0 ms` | **`1.69 ms`** (`FocusPreserved=True`) | **PASS (9.4x Faster)** |
-| **60Hz Live Property Drag (`ControlPipeChannel`)** | `0 B` disk writes on drag | **`0 B`** during drag; atomic save on release | PASS |
-| **Hermetic Test Profile Isolation** | `0` live profile touches | **`0` touches** to `%LocalAppData%\AuraDesk` | PASS |
-
----
-
-## 2. Locked-In Architectural Decisions & Retired Anti-Patterns (`v3.0`)
-
-| Subsystem | Locked-In `v3.0` Architecture | Forbidden / Retired Anti-Pattern & Why |
-|---|---|---|
-| **Runtime & Daemon UI** | C# 14 on `.NET 10 LTS`, Pure Win32 (`CsWin32` / `LibraryImport`) in `Core` & `Worker.Web`, `GC.ConserveMemory = 9`, EcoQoS E-core pinning | **NO** WinForms in `Core`/`Worker.Web` (`+6–10 MB` RAM). **NO** `.NET 8/9`. |
-| **Single Z-Order Authority** | `AuraDesk.Core.exe` owns all window parenting & Z-order under `Progman` (`24H2+` Branch A) or `WorkerW` (`<=23H2` Branch B), pushing `WorkerW` below Core HWNDs | **NO** cross-process Z-order racing (`SiblingAttacher` retired to prevent Win11 theme-switch flicker). |
-| **Zero-Retention Battery Painter** | Compressed JPEG `byte[]` (`~1–2 MB`) -> raw Win32 `VirtualAlloc` -> `SKCodec.GetPixels` -> `SKSurface` HUD -> `SetDIBitsToDevice` -> `VirtualFree(MEM_RELEASE)` + cached `SKTypeface` handles | **NO** persistent 4K `HBITMAP` (`33–66 MB` RAM). **NO** `SKBitmap` GC heap retention or per-paint font lookups. |
-| **Per-Session Job Containment** | Per-session non-breakaway kernel Job Object (`JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`) attached atomically at `CreateProcessW` via `PROC_THREAD_ATTRIBUTE_JOB_LIST` | **NO** multiple `Worker.Web.exe` sharing one UDF (`0x800700AA` crash). **NO** breakaway browser children. |
-| **Raw-COM SMTC Media Reader** | Lazy raw-COM WinRT vtable interop (`RoGetActivationFactory` + `IGlobalSystemMediaTransportControlsSessionManager` in `SmTcComInterop.cs`) | **NO** `WinRT.Runtime.dll` (`windows10.0.19041.0` TFM) inside `Core.exe` (`+12–15 MB` baseline RAM). |
-| **Hybrid GPU Pinning** | `HKCU\Software\Microsoft\DirectX\UserGpuPreferences` (`GpuPreference=1;`) + `--force_low_power_gpu` + one-shot non-waking DXGI adapter enum | **NO** repeated `D3D11CreateDevice` probes (wakes dGPUs from `D3cold` for `15–25W` spikes). |
-| **Lock-Free Hybrid IPC** | SeqLock 4 KB `TelemetryMmfStore` + `ConfigStore` atomic swap (`5x` Defender backoff) + conflated 60Hz `PropertyDeltaConflator` over NamedPipes (`AuraDeskJsonContext`) | **NO** disk writes during slider/color drags. **NO** reflection JSON serialization. |
-| **In-Place Video Optimizer** | `LaptopOptimizerService.OptimizeExistingItemInPlaceAsync` (panel-matched H.264 + 1.0s head-trimmed `MediaComposition` crossfade, graceful `<3.2s` fallback, zero-lock old folder cleanup) | **NO** bundling `ffmpeg.exe`. **NO** separate manual Transcoder tab or duplicate `"opt_..."` items. |
-| **Studio UX & Accessibility** | 3 plain-English views, reactive MVVM `ObservableCollection<WallpaperCardViewModel>`, unified file/`.zip`/folder import, 6s **Undo** toast bar, WCAG-AA contrast (`#B0BAC9` / `#8E9BAE`) & Cobalt focus rings | **NO** `WrapPanel.Children.Clear()` rebuilds on click, silent drop failures, destructive instant deletes, or stock WPF controls. |
-| **Release & Packaging** | `PublishReadyToRun=true` (`win-x64`), explicit `static void Main` entry point for `VelopackApp.Build().Run()`, per-user `AuraDesk-win-Setup.exe` + `AuraDesk-win-Portable.zip` | **NO** `PublishTrimmed=true` on WPF `Manager.exe` (`NETSDK1175` XAML crash). **NO** UAC MSI prompts. |
-
----
-
-## 3. Complete Solution Architecture & File Structure (`v3.0.0`)
+### 1.1 Deterministic Desktop Z-Order Stack (`Progman` / `WorkerW`)
 
 ```text
-E:\DevDrive\AuraDesk\
-├── AuraDesk.sln
-├── build-release.ps1                         # ReadyToRun win-x64 publish + Velopack Setup.exe & Portable.zip bundler
-├── ARCHITECTURE_v3.0.md                      # Complete v3.0.0 architectural specification (this document)
-├── Project plan assessment.docx              # Styled OpenXML Word specification for Project Files
-├── Assets\
-│   └── AuraDesk.ico                          # Multi-DPI (16/32/48/256px) Field Chromatic aperture brand icon
-│
-├── AuraDesk.Shared\                          # Zero-UI contracts, source-gen JSON & lock-free IPC (net10.0)
-│   ├── Diagnostics\BoundedLogWriter.cs       # Size-capped rolling diagnostic log writer
-│   ├── Models\AppConfig.cs                   # BatteryMotionPolicy, DesktopHudAnchor, HUD scale/opacity, per-monitor map
-│   ├── Models\WallpaperItem.cs               # Metadata, IsFavorite, IsLaptopOptimized, AC audio/volume, Properties map
-│   ├── Models\RuntimeStatusSnapshot.cs       # Blittable struct for 4 KB SeqLock MemoryMappedFile telemetry
-│   ├── Models\AuraDeskJsonContext.cs         # System.Text.Json source generator (zero reflection overhead)
-│   ├── Ipc\ConfigStore.cs                    # Atomic swap (config.tmp -> config.json) + 5x Defender retry backoff
-│   ├── Ipc\ReloadSignal.cs                   # Named EventWaitHandle ("Local\AuraDesk_ReloadConfig")
-│   ├── Ipc\ControlPipeChannel.cs             # Concurrent NamedPipe server + 60Hz PropertyDeltaConflator
-│   ├── Ipc\TelemetryMmfStore.cs              # Lock-free SeqLock 4 KB MemoryMappedFile ("Local\AuraDesk_TelemetryMmf")
-│   └── Paths\AppPaths.cs                     # Safe %LocalAppData%\AuraDesk resolver + AURADESK_PROFILE_DIR sandbox
-│
-├── AuraDesk.Core\                            # Pure Win32 daemon (< 6 MB RAM, zero WinForms, zero WinRT)
-│   ├── Program.cs                            # Win32 message loop, BatteryPolicy, 20s preview timer, single-click tray
-│   ├── Interop\Win32Native.cs                # Pure P/Invoke surface (VirtualAlloc, Job Objects, RawInput, Shell_NotifyIconW)
-│   ├── System\ProcessHardening.cs            # EcoQoS E-core pinning, BelowNormal CPU, Low MemoryPriority
-│   ├── System\JobObjectManager.cs            # Per-session KILL_ON_JOB_CLOSE + PROC_THREAD_ATTRIBUTE_JOB_LIST
-│   ├── System\GpuAdapterGuard.cs             # HKCU UserGpuPreferences=1 + non-waking DXGI MUX check
-│   ├── System\CircuitBreaker.cs              # 3-strike crash/detachment guard (60s window -> Safe Mode)
-│   ├── System\SimulationCliRunner.cs         # Debug hermetic SLA verification harness (--sim honest-audit / gate4-focus)
-│   ├── Desktop\DesktopHostWindow.cs          # Per-monitor native HWND, on-demand WM_PAINT
-│   ├── Desktop\DesktopAttacher.cs            # Single Z-order authority: Progman (24H2+) / WorkerW (<=23H2)
-│   ├── Desktop\DesktopWatchdog.cs            # TaskbarCreated, stabilized WM_DISPLAYCHANGE, OS conflict check
-│   ├── Monitors\GridOcclusionMonitor.cs      # Per-HMONITOR 8x8 ulong grid, Progman Z-stop, CLOAKED + HUD filters
-│   ├── Monitors\PowerStateMonitor.cs         # AC/Battery, Battery Saver notifications
-│   ├── Monitors\DisplayAndSessionMonitor.cs  # GUID_CONSOLE_DISPLAY_STATE (S0) + WTS_SESSION_LOCK (Win+L)
-│   ├── Monitors\IdleActivityGuard.cs         # Delta-sleep idle timer + QUNS + !ES_DISPLAY_REQUIRED guards
-│   ├── Monitors\SmTcComInterop.cs            # Zero-dependency raw-COM vtable WinRT SMTC Now Playing reader
-│   ├── Rendering\BatteryScenePainter.cs      # VirtualAlloc JPEG -> 6-anchor Field Chromatic HUD -> VirtualFree
-│   ├── Rendering\ContrastAnalyzer.cs         # WCAG relative luminance sampler over HUD region
-│   ├── Rendering\OledOrbitShifter.cs         # +/- 8px 10-min Lissajous pixel drift
-│   ├── Rendering\WebWorkerController.cs      # Multi-head Worker.Web lifecycle + occlusion reap timer
-│   ├── Rendering\StandbyFocusOverlay.cs      # Pure-black 60-tick 25m OLED Focus Chronometer (< 2 ms raw-input wake)
-│   ├── Tray\Win32TrayIcon.cs                 # Dark-mode Shell_NotifyIconW quick menu (Studio, 25m Focus, Battery, Icons)
-│   └── Tray\HotkeyController.cs              # Win+Alt+D (Desktop Icons) + Win+Alt+F (Instant 25m Focus Chronometer)
-│
-├── AuraDesk.Worker.Web\                      # Pure Win32 STA multi-head WebView2 host (0 MB when terminated)
-│   ├── Program.cs                            # EcoQoS init, shared CoreWebView2Environment, pipe listener
-│   ├── WebSandboxPolicy.cs                   # Offline *.auradesk.local host mapping, rAF FPS throttle, releaseMedia hook
-│   └── WebSurfaceWindow.cs                   # Layered child HWND + 220ms LWA_ALPHA crossfade + SoftFreeze/DeepSuspend
-│
-└── AuraDesk.Manager\                         # Closeable WPF Field Chromatic Studio (0 MB when closed)
-    ├── Program.cs / App.xaml(.cs)            # Explicit Velopack Main entry, single-instance activation, Field theme merge
-    ├── Themes\FieldInstrumentTheme.xaml      # Graphite chassis, WCAG-AA tokens, FieldFaderSlider, FieldSlideSwitch
-    ├── Themes\FieldIcons.xaml                # 20 crisp PathGeometry vector icons
-    ├── MainWindow.xaml(.cs)                  # 3-view shell, unplugged battery bar, .ZIP/file/folder drop, 6s Undo toasts
-    ├── ViewModels\WallpaperCardViewModel.cs  # Reactive INotifyPropertyChanged card state (zero UI rebuild flicker)
-    ├── Views\LibraryPage.xaml(.cs)           # Wallpapers: adaptive display bar, search (Ctrl+F), Favorites, inline rename
-    ├── Views\OverlaysPage.xaml(.cs)          # Clock & Focus: interactive click/drag 6-anchor monitor preview, 12h/24h
-    ├── Views\PowerRulesPage.xaml(.cs)        # Preferences: battery policy cards, Windows startup toggle, auto-optimize
-    └── Services\
-        ├── LibraryManagerService.cs          # Package/media importer, zero-lock active wallpaper deletion
-        ├── StarterSceneSeeder.cs             # Seeds 5 built-in WebGL2 GLSL / Braun Clock / Dot Matrix / WQXGA Still scenes
-        ├── ThumbnailService.cs               # Memory-only BitmapCacheOption.OnLoad + Freeze() (zero file locks)
-        ├── LaptopOptimizerService.cs         # OptimizeExistingItemInPlaceAsync (H.264 panel res + 1.0s loop)
-        ├── PropertySchemaRenderer.cs         # Tactile Customize drawer (FieldFaderSlider, 8 swatches, Hue/Lum, #HEX)
-        └── DisplayTopologyScanner.cs         # Per-monitor resolution & refresh-rate topology query
+SHELLDLL_DefView (Desktop Icons — Always Interactive)
+  └── AuraDesk_DesktopHudWnd (Click-Through UpdateLayeredWindow Clock & Battery Pill — AC & Battery)
+        └── AuraDesk_WebSurfaceWnd (WebView2 Live Scene / Video — AC Live Only)
+              └── AuraDesk_DesktopHostWnd (Zero-Retention Skia Backdrop & Crossfade Underlay)
+                    └── WorkerW (Pushed to HWND_BOTTOM)
 ```
 
----
-
-## 4. Field Chromatic Design System & Human Usability Model (`v3.0`)
-
-1. **Three Plain-English Destinations:**
-   * **Wallpapers:** Adaptive display header (compact 1-line strip on single-screen laptops; interactive bezel stage on multi-monitor setups), instant search (`Ctrl+F`), category pills (*All*, *Favorites*, *Animated*, *Images*), 1-click in-place video optimization, inline rename (`F2`), and 6-second **Undo** deletion.
-   * **Clock & Focus:** Direct-manipulation 16:9 monitor preview (click or drag to snap the clock to any of 6 screen anchors), `24h / 12h` toggle, Clock Size (`80%–130%`) and Glass Opacity (`55%–96%`) faders, and 1-click `25m Focus` trigger.
-   * **Preferences:** Explicit unplugged battery choice cards (*Save Maximum Battery*, *Play Until Battery Saver*, *Always Play Live*), 1-click *Launch Automatically When Windows Starts* (`HKCU\...\Run`), and *Auto-Optimize Imported Videos*.
-2. **Surface & Signal Palette (WCAG-AA Verified):**
-   * **Surfaces:** Recessed Well `#0B0E13` -> Base Chassis `#12161D` -> Module Bay `#191F28` -> Keycap `#232B38`.
-   * **Typography:** Warm Bone `#F3F1EA` (Primary), Anodized Pewter `#B0BAC9` (Secondary, `>= 7.4:1`), Etched Label `#8E9BAE` (`>= 4.8:1`).
-   * **Functional Signals:** Signal Vermilion `#FF5A36` (Primary Action / Focus), Phosphor Jade `#2AD88E` (Eco / Battery Saved), Cobalt Pulse `#3898FF` (Live Motion / Keyboard Focus Ring), Ochre Amber `#F5A524` (Notice / Override).
-3. **Five Built-In Showcase Scenes (`StarterSceneSeeder.cs`):**
-   * *Topographic Field* (WebGL2 GLSL FBM isolines), *Solaris Twilight* (WebGL2 GLSL horizon & water reflections), *Braun Studio Clock* (60-tick sweeping desk chronometer), *Kinetic Dot Matrix* (harmonic micro-LED grid), and *Obsidian Dunes* (`2560x1600` zero-GPU procedural still).
-
----
-
-## 5. Build, Hermetic Verification & Release Commands
+### 1.2 Solution Root & Build Commands
 
 ```powershell
 # 1. Strict Zero-Warning Build
-dotnet build E:\DevDrive\AuraDesk\AuraDesk.sln -warnaserror
+dotnet build E:\DevDrive\AuraDesk\AuraDesk.slnx -warnaserror
 
-# 2. Hermetic SLA Verification (Zero touches to %LocalAppData%\AuraDesk)
-$env:AURADESK_PROFILE_DIR = "$env:TEMP\AuraDesk_Hermetic_Check"
-Start-Process .\AuraDesk.Core\bin\Debug\net10.0-windows\AuraDesk.Core.exe
-.\AuraDesk.Core\bin\Debug\net10.0-windows\AuraDesk.Core.exe --sim honest-audit
-.\AuraDesk.Core\bin\Debug\net10.0-windows\AuraDesk.Core.exe --sim gate4-focus
-.\AuraDesk.Core\bin\Debug\net10.0-windows\AuraDesk.Core.exe --sim exit
-Remove-Item Env:\AURADESK_PROFILE_DIR -ErrorAction SilentlyContinue
+# 2. Hermetic Regression Suite (Zero touches to %LocalAppData%\AuraDesk)
+pwsh -NoProfile -File .\tools\Invoke-HermeticRegressionSuite.ps1
 
-# 3. Production ReadyToRun win-x64 Packaging (Outputs Releases\AuraDesk-win-Setup.exe & Portable.zip)
-powershell -NoProfile -ExecutionPolicy Bypass -File .\build-release.ps1 -Version "3.0.0"
+# 3. Production ReadyToRun win-x64 Packaging
+pwsh -NoProfile -File .\build-release.ps1 -Version "3.1.0"
 ```
 
 --------------------------------------------------------------------
@@ -967,12 +833,7 @@ internal sealed unsafe class DesktopAttacher : IDisposable
             {
                 if (Win32Native.IsWindow(webHwnd) != 0)
                 {
-                    if (zAnchor != 0)
-                    {
-                        _ = Win32Native.SetWindowPos(
-                            webHwnd, zAnchor, 0, 0, 0, 0,
-                            Win32Native.SWP_ASYNCWINDOWPOS | Win32Native.SWP_NOMOVE | Win32Native.SWP_NOSIZE | Win32Native.SWP_NOACTIVATE | Win32Native.SWP_NOOWNERZORDER | Win32Native.SWP_NOSENDCHANGING);
-                    }
+                    // Worker.Web positions webHwnd directly under hud.Handle on its own STA thread; Core stacks host under webHwnd.
                     zAnchor = webHwnd;
                 }
                 else
@@ -6312,16 +6173,16 @@ public partial class App : Application
             await Task.Delay(300);
             var wp = await window.Service.ImportPackageDirectoryAsync(pkgDir)
                      ?? throw new InvalidOperationException("Failed importing web package.");
+
             _ = await window.Service.ActivateWallpaperAsync(wp.Id);
             await Task.Delay(500);
 
             DateTime writeBefore = File.GetLastWriteTimeUtc(AppPaths.ConfigPath);
-            await using PropertySchemaRenderer renderer = new(() => window.Service.SaveSettingsAndNotify());
+            await using PropertySchemaRenderer renderer = new(window.Service);
 
             for (int step = 0; step < 120; step++)
             {
                 string colorVal = $"hsl({(step * 3) % 360}, 85%, 50%)";
-                wp.Properties["accentHue"].Value = colorVal;
                 renderer.StreamLiveDeltaWithoutDiskWrite(wp.Id, "accentHue", colorVal);
                 await Task.Delay(10);
             }
@@ -6329,7 +6190,7 @@ public partial class App : Application
             DateTime writeDuringDrag = File.GetLastWriteTimeUtc(AppPaths.ConfigPath);
             bool zeroDiskWritesDuringDrag = (writeBefore == writeDuringDrag);
 
-            window.Service.SaveSettingsAndNotify();
+            _ = window.Service.MutateWallpaper(wp.Id, w => w.Properties["accentHue"].Value = "#22D3EE");
             DateTime writeAfterRelease = File.GetLastWriteTimeUtc(AppPaths.ConfigPath);
             bool persistedOnRelease = (writeAfterRelease > writeDuringDrag);
 
@@ -6730,10 +6591,9 @@ public partial class MainWindow : FluentWindow
     private readonly DispatcherTimer _telemetryTimer;
     private readonly DispatcherTimer _toastTimer;
 
-    private LibraryPage _libraryPage;
+    private readonly LibraryPage _libraryPage;
     private readonly OverlaysPage _overlaysPage;
     private readonly PowerRulesPage _powerPage;
-
     private int _activeBayIndex;
     private bool _inspectorOpen;
     private Action? _pendingToastUndo;
@@ -6746,7 +6606,7 @@ public partial class MainWindow : FluentWindow
         InitializeComponent();
         EnsureCoreDaemonRunning();
 
-        _inspectorRenderer = new PropertySchemaRenderer(() => _libraryService.SaveSettingsAndNotify());
+        _inspectorRenderer = new PropertySchemaRenderer(_libraryService, msg => ShowToast(msg));
         _libraryPage = new LibraryPage(_libraryService, OnWallpaperSelectedForInspector);
         _overlaysPage = new OverlaysPage(_libraryService);
         _powerPage = new PowerRulesPage(_libraryService);
@@ -6800,6 +6660,7 @@ public partial class MainWindow : FluentWindow
         _pendingToastUndo = null;
         _pendingToastCommit = null;
         ToastBanner.Visibility = Visibility.Collapsed;
+
         undo?.Invoke();
         await _libraryPage.RefreshGalleryAsync();
     }
@@ -6809,6 +6670,7 @@ public partial class MainWindow : FluentWindow
         _toastTimer.Stop();
         ToastBanner.Visibility = Visibility.Collapsed;
         _pendingToastUndo = null;
+
         Func<Task>? commit = _pendingToastCommit;
         _pendingToastCommit = null;
         if (commit is not null)
@@ -6820,15 +6682,20 @@ public partial class MainWindow : FluentWindow
     private void OnWallpaperSelectedForInspector(WallpaperItem? item)
     {
         _inspectorRenderer.PopulateInspectorControls(InspectorStack, item);
-        if (item is not null && item.Properties.Count > 0 && _activeBayIndex == 0 && !_inspectorOpen)
-            SetInspectorDrawerOpen(true);
+    }
+
+    public void OpenInspectorForWallpaper(WallpaperItem? item)
+    {
+        if (_activeBayIndex != 0) SwitchToBay(0);
+        _inspectorRenderer.PopulateInspectorControls(InspectorStack, item);
+        SetInspectorDrawerOpen(true);
     }
 
     private void SetInspectorDrawerOpen(bool open)
     {
         _inspectorOpen = open;
         bool visible = open && _activeBayIndex == 0;
-        InspectorColumn.Width = visible ? new GridLength(292) : new GridLength(0);
+        InspectorColumn.Width = visible ? new GridLength(304) : new GridLength(0);
         InspectorBayBorder.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
         ToggleInspectorBtn.Background = (Brush)FindResource(visible ? "CobaltPulseBrush" : "KeycapRestBrush");
     }
@@ -6841,14 +6708,8 @@ public partial class MainWindow : FluentWindow
 
     private void OnCloseInspectorClick(object sender, RoutedEventArgs e) => SetInspectorDrawerOpen(false);
 
-    private static void EnsureCoreDaemonRunning()
+    public static string ResolveCoreDaemonExePath()
     {
-        if (Mutex.TryOpenExisting(@"Local\AuraDesk_Core_SingleInstance", out Mutex? existing))
-        {
-            existing.Dispose();
-            return;
-        }
-
         string corePath = Path.Combine(AppContext.BaseDirectory, "AuraDesk.Core.exe");
         if (!File.Exists(corePath))
         {
@@ -6857,7 +6718,18 @@ public partial class MainWindow : FluentWindow
                 AppContext.BaseDirectory, "..", "..", "..", "..",
                 "AuraDesk.Core", "bin", cfg, "net10.0-windows", "AuraDesk.Core.exe"));
         }
+        return corePath;
+    }
 
+    private static void EnsureCoreDaemonRunning()
+    {
+        if (Mutex.TryOpenExisting(@"Local\AuraDesk_Core_SingleInstance", out Mutex? existing))
+        {
+            existing.Dispose();
+            return;
+        }
+
+        string corePath = ResolveCoreDaemonExePath();
         if (File.Exists(corePath))
             _ = Process.Start(new ProcessStartInfo(corePath) { UseShellExecute = false });
     }
@@ -6923,6 +6795,7 @@ public partial class MainWindow : FluentWindow
         _libraryService.ReloadFromDisk();
         _libraryService.Config.BatteryPolicy = BatteryMotionPolicy.PlayUntilBatterySaver;
         _libraryService.SaveSettingsAndNotify();
+
         ShowToast("Live wallpapers enabled on battery (auto-pauses in Battery Saver).", "Undo", () =>
         {
             _libraryService.ReloadFromDisk();
@@ -6988,6 +6861,7 @@ public partial class MainWindow : FluentWindow
         {
             Button b = buttons.ElementAt(i);
             b.ApplyTemplate();
+
             if (b.Template.FindName("NavCard", b) is Border card &&
                 b.Template.FindName("ActiveBar", b) is Border bar &&
                 b.Template.FindName("NavIcon", b) is ShapePath icon &&
@@ -7008,9 +6882,9 @@ public partial class MainWindow : FluentWindow
     {
         OpenFileDialog dlg = new()
         {
-            Title = "Add Wallpaper (Video, Image, or .ZIP Pack)",
+            Title = "Add Wallpaper (Video, Image, HTML Scene, or .ZIP Pack)",
             Multiselect = true,
-            Filter = "All Supported Wallpapers|*.mp4;*.webm;*.mkv;*.mov;*.gif;*.jpg;*.jpeg;*.png;*.webp;*.bmp;*.zip;*.html|Videos (*.mp4;*.webm;*.mov;*.mkv)|*.mp4;*.webm;*.mov;*.mkv|Images & GIFs (*.jpg;*.png;*.webp;*.gif)|*.jpg;*.jpeg;*.png;*.webp;*.gif;*.bmp|Wallpaper Packs (*.zip)|*.zip"
+            Filter = "All Supported Wallpapers|*.mp4;*.webm;*.mkv;*.mov;*.gif;*.jpg;*.jpeg;*.png;*.webp;*.bmp;*.zip;*.html;*.htm|Videos (*.mp4;*.webm;*.mov;*.mkv)|*.mp4;*.webm;*.mov;*.mkv|Images & GIFs (*.jpg;*.png;*.webp;*.gif)|*.jpg;*.jpeg;*.png;*.webp;*.gif;*.bmp|Web Scenes & Packs (*.zip;*.html)|*.zip;*.html;*.htm"
         };
 
         if (dlg.ShowDialog(this) == true)
@@ -7069,7 +6943,7 @@ public partial class MainWindow : FluentWindow
         {
             if (Directory.Exists(p))
             {
-                WallpaperItem? pkg = await _libraryService.ImportPackageDirectoryAsync(p);
+                WallpaperItem? pkg = await _libraryService.ImportPackageDirectoryAsync(p, allowSingleHtmlFallback: true);
                 if (pkg is not null) lastImported = pkg;
                 else unsupportedCount++;
             }
@@ -7084,9 +6958,9 @@ public partial class MainWindow : FluentWindow
                 }
                 else if (string.Equals(ext, ".html", StringComparison.OrdinalIgnoreCase) || string.Equals(ext, ".htm", StringComparison.OrdinalIgnoreCase))
                 {
-                    string? parentDir = Path.GetDirectoryName(p);
-                    if (parentDir is not null)
-                        lastImported = await _libraryService.ImportPackageDirectoryAsync(parentDir) ?? lastImported;
+                    WallpaperItem? htmlItem = await _libraryService.ImportStandaloneHtmlFileAsync(p);
+                    if (htmlItem is not null) lastImported = htmlItem;
+                    else unsupportedCount++;
                 }
                 else if (DirectMediaExtensions.Contains(ext))
                 {
@@ -7104,12 +6978,12 @@ public partial class MainWindow : FluentWindow
             _ = await _libraryService.ActivateWallpaperAsync(lastImported.Id);
             await _libraryPage.RefreshGalleryAsync();
             SwitchToBay(0);
-            OnWallpaperSelectedForInspector(lastImported);
+            OnWallpaperSelectedForInspector(_libraryService.GetWallpaperById(lastImported.Id) ?? lastImported);
             ShowToast($"Applied '{lastImported.Title}' to your desktop.");
         }
         else if (unsupportedCount > 0)
         {
-            ShowToast("Unsupported file format — try MP4, WebM, GIF, PNG, JPG, or a .ZIP wallpaper pack.", isWarning: true);
+            ShowToast("Unsupported file or folder — try MP4, WebM, GIF, PNG, JPG, HTML, or a .ZIP wallpaper pack.", isWarning: true);
         }
     }
 
@@ -7121,32 +6995,32 @@ public partial class MainWindow : FluentWindow
         {
             ZipFile.ExtractToDirectory(zipPath, extractDir);
 
-            // Check root or single nested subfolder for scene package
-            WallpaperItem? pkg = await _libraryService.ImportPackageDirectoryAsync(extractDir);
+            WallpaperItem? pkg = await _libraryService.ImportPackageDirectoryAsync(extractDir, allowSingleHtmlFallback: true);
             if (pkg is not null)
             {
-                if (pkg.Title == "Untitled Wallpaper") pkg.Title = Path.GetFileNameWithoutExtension(zipPath);
-                _libraryService.SaveSettingsAndNotify();
-                return pkg;
+                if (pkg.Title == "Untitled Wallpaper" || pkg.Title.StartsWith("auradesk_zip_", StringComparison.OrdinalIgnoreCase))
+                {
+                    _ = _libraryService.MutateWallpaper(pkg.Id, w => w.Title = Path.GetFileNameWithoutExtension(zipPath));
+                }
+                return _libraryService.GetWallpaperById(pkg.Id) ?? pkg;
             }
 
             string[] subDirs = Directory.GetDirectories(extractDir);
             if (subDirs.Length == 1)
             {
-                pkg = await _libraryService.ImportPackageDirectoryAsync(subDirs.First());
+                pkg = await _libraryService.ImportPackageDirectoryAsync(subDirs[0], allowSingleHtmlFallback: true);
                 if (pkg is not null) return pkg;
             }
 
-            // Otherwise import first valid video/image inside the archive
             string? media = Directory.EnumerateFiles(extractDir, "*.*", SearchOption.AllDirectories)
                 .FirstOrDefault(f => DirectMediaExtensions.Contains(Path.GetExtension(f)));
             if (media is not null)
             {
                 WallpaperItem item = await _libraryService.ImportMediaFileAsync(media);
-                item.Title = Path.GetFileNameWithoutExtension(zipPath);
-                _libraryService.SaveSettingsAndNotify();
-                return item;
+                _ = _libraryService.MutateWallpaper(item.Id, w => w.Title = Path.GetFileNameWithoutExtension(zipPath));
+                return _libraryService.GetWallpaperById(item.Id) ?? item;
             }
+
             return null;
         }
         catch
@@ -7240,7 +7114,9 @@ public static unsafe partial class DisplayTopologyScanner
         for (int i = 0; i < ordered.Count; i++)
         {
             ConnectedMonitorInfo m = ordered[i];
-            ordered[i] = m with { Index = i + 1, RefreshHz = m.IsPrimary ? (int)phz : 60 };
+            var (_, _, monHz) = LaptopOptimizerService.GetNativeDisplayMode(m.DeviceName);
+            int resolvedHz = monHz > 0 ? (int)monHz : (m.IsPrimary ? (int)phz : 60);
+            ordered[i] = m with { Index = i + 1, RefreshHz = resolvedHz };
         }
         return ordered;
     }
@@ -7324,17 +7200,39 @@ public static partial class LaptopOptimizerService
     [LibraryImport("user32.dll", EntryPoint = "EnumDisplaySettingsW", StringMarshalling = StringMarshalling.Utf16)]
     private static unsafe partial int EnumDisplaySettingsW(string? lpszDeviceName, int iModeNum, DEVMODEW* lpDevMode);
 
-    public static unsafe (uint Width, uint Height, uint RefreshHz) GetNativePrimaryPanelMode()
+    public static (uint Width, uint Height, uint RefreshHz) GetNativePrimaryPanelMode() =>
+        GetNativeDisplayMode(null);
+
+    public static unsafe (uint Width, uint Height, uint RefreshHz) GetNativeDisplayMode(string? deviceName)
     {
         DEVMODEW dm = default;
         dm.dmSize = (ushort)sizeof(DEVMODEW);
-        if (EnumDisplaySettingsW(null, EnumCurrentSettings, &dm) != 0 && dm.dmPelsWidth >= 640 && dm.dmPelsHeight >= 480)
+        if (EnumDisplaySettingsW(deviceName, EnumCurrentSettings, &dm) != 0 && dm.dmPelsWidth >= 640 && dm.dmPelsHeight >= 480)
         {
             uint evenW = dm.dmPelsWidth & ~1u;
             uint evenH = dm.dmPelsHeight & ~1u;
             return (evenW, evenH, dm.dmDisplayFrequency > 0 ? dm.dmDisplayFrequency : 60u);
         }
         return (1920u, 1080u, 60u);
+    }
+
+    public static (uint Width, uint Height) GetBestTargetPanelDimensions()
+    {
+        var (maxW, maxH, _) = GetNativePrimaryPanelMode();
+        try
+        {
+            foreach (var mon in DisplayTopologyScanner.QueryConnectedMonitors())
+            {
+                var (mw, mh, _) = GetNativeDisplayMode(mon.DeviceName);
+                if ((ulong)mw * mh > (ulong)maxW * maxH)
+                {
+                    maxW = mw;
+                    maxH = mh;
+                }
+            }
+        }
+        catch { }
+        return (Math.Min(maxW, 3840u), Math.Min(maxH, 2160u));
     }
 
     public static async Task<bool> IsHevcHardwareEncoderAvailableAsync()
@@ -7392,7 +7290,6 @@ public static partial class LaptopOptimizerService
         return tempOut;
     }
 
-    // Effortless 1-Click / Auto In-Place Video Optimization (Zero Duplicate Clutter!)
     public static async Task<double> OptimizeExistingItemInPlaceAsync(
         WallpaperItem target,
         LibraryManagerService libraryService,
@@ -7418,9 +7315,8 @@ public static partial class LaptopOptimizerService
             : 60.0;
         TimeSpan srcDuration = probeClip.OriginalDuration;
 
-        // Gracefully bake 1.0s seamless loop whenever clip is >= 3.2s; shorter loops transcode cleanly without failing
         bool bakeLoop = srcDuration >= TimeSpan.FromSeconds(3.2);
-        var (panelW, panelH, _) = GetNativePrimaryPanelMode();
+        var (panelW, panelH) = GetBestTargetPanelDimensions();
         var (outW, outH) = ComputeAspectPreservingEvenDimensions(srcW, srcH, panelW, panelH);
         uint targetFps = target.TargetFps == 60 ? 60u : 30u;
 
@@ -7428,7 +7324,6 @@ public static partial class LaptopOptimizerService
         string oldFolder = target.FolderPath;
         string newDir = Path.Combine(AppPaths.LibraryDir, $"opt_{Guid.NewGuid():N}"[..16]);
         Directory.CreateDirectory(newDir);
-
         const string entryName = "optimized_loop.mp4";
         string finalOutPath = Path.Combine(newDir, entryName);
         string? stage1TempPath = null;
@@ -7436,6 +7331,7 @@ public static partial class LaptopOptimizerService
         try
         {
             StorageFile transcodeInput = srcFile;
+
             if (bakeLoop)
             {
                 stage1TempPath = Path.Combine(Path.GetTempPath(), $"auradesk_inplace_{Guid.NewGuid():N}.mp4");
@@ -7444,11 +7340,13 @@ public static partial class LaptopOptimizerService
 
                 MediaComposition comp = await BuildHeadTrimmedSeamlessLoopCompositionAsync(srcFile, srcDuration, srcW, srcH);
                 MediaEncodingProfile stage1Profile = CreateTargetProfile(useHevc: false, outW, outH, targetFps, highIntermediateBitrate: true);
+
                 var stage1Op = comp.RenderToFileAsync(stage1File, MediaTrimmingPreference.Precise, stage1Profile);
                 stage1Op.Progress = (_, p) => progress?.Report(p * 0.55);
                 var stage1Res = await stage1Op.AsTask(ct);
                 if (stage1Res != TranscodeFailureReason.None)
                     throw new InvalidOperationException($"Loop composition failed: {stage1Res}");
+
                 transcodeInput = stage1File;
             }
 
@@ -7474,32 +7372,30 @@ public static partial class LaptopOptimizerService
 
             MediaClip outClip = await MediaClip.CreateFromFileAsync(finalFile);
             VideoEncodingProperties outProps = outClip.GetVideoEncodingProperties();
+
             double srcPixelRate = (double)srcW * srcH * srcFps;
             double outPixelRate = (double)outProps.Width * outProps.Height * targetFps;
             double reductionPct = srcPixelRate > 0 ? Math.Max(0.0, (1.0 - (outPixelRate / srcPixelRate)) * 100.0) : 0.0;
-
-            // Swap target item in-place and notify Core.exe so Chromium immediately switches to newDir!
-            libraryService.ReloadFromDisk();
-            WallpaperItem? persisted = libraryService.Config.Wallpapers.FirstOrDefault(w => w.Id == target.Id);
-            if (persisted is not null)
-            {
-                persisted.FolderPath = newDir;
-                persisted.EntryFile = entryName;
-                persisted.Kind = WallpaperKind.Video;
-                persisted.TargetFps = (int)targetFps;
-                persisted.IsLaptopOptimized = true;
-            }
 
             target.FolderPath = newDir;
             target.EntryFile = entryName;
             target.Kind = WallpaperKind.Video;
             target.TargetFps = (int)targetFps;
+            target.EnableAcAudio = false;
             target.IsLaptopOptimized = true;
-
             _ = await ThumbnailService.EnsurePosterCachedAsync(target);
-            libraryService.SaveSettingsAndNotify();
 
-            // Clean up old heavy raw directory once Chromium drops handle
+            libraryService.ReloadFromDisk();
+            libraryService.MutateWallpaper(target.Id, w =>
+            {
+                w.FolderPath = newDir;
+                w.EntryFile = entryName;
+                w.Kind = WallpaperKind.Video;
+                w.TargetFps = (int)targetFps;
+                w.EnableAcAudio = false;
+                w.IsLaptopOptimized = true;
+            }, persistAndNotify: true);
+
             if (!string.IsNullOrWhiteSpace(oldFolder) &&
                 !string.Equals(oldFolder, newDir, StringComparison.OrdinalIgnoreCase) &&
                 Directory.Exists(oldFolder) &&
@@ -7556,7 +7452,7 @@ public static partial class LaptopOptimizerService
         if (options.BakeSeamlessOneSecondLoop && srcDuration < TimeSpan.FromSeconds(3.0))
             throw new InvalidOperationException($"Seamless 1.0s loop requires a clip >= 3.0s (current: {srcDuration.TotalSeconds:F1}s).");
 
-        var (panelW, panelH, _) = GetNativePrimaryPanelMode();
+        var (panelW, panelH) = GetBestTargetPanelDimensions();
         var (outW, outH) = ComputeAspectPreservingEvenDimensions(srcW, srcH, panelW, panelH);
         uint targetFps = options.TargetFps == 60 ? 60u : 30u;
 
@@ -7564,7 +7460,6 @@ public static partial class LaptopOptimizerService
         string id = Guid.NewGuid().ToString("N")[..12];
         string itemDir = Path.Combine(AppPaths.LibraryDir, $"opt_{id}");
         Directory.CreateDirectory(itemDir);
-
         string entryName = "optimized_loop.mp4";
         string finalOutPath = Path.Combine(itemDir, entryName);
         string? stage1TempPath = null;
@@ -7572,6 +7467,7 @@ public static partial class LaptopOptimizerService
         try
         {
             StorageFile transcodeInput = srcFile;
+
             if (options.BakeSeamlessOneSecondLoop)
             {
                 stage1TempPath = Path.Combine(Path.GetTempPath(), $"auradesk_loopstage_{id}.mp4");
@@ -7580,16 +7476,19 @@ public static partial class LaptopOptimizerService
 
                 MediaComposition comp = await BuildHeadTrimmedSeamlessLoopCompositionAsync(srcFile, srcDuration, srcW, srcH);
                 MediaEncodingProfile stage1Profile = CreateTargetProfile(useHevc: false, outW, outH, targetFps, highIntermediateBitrate: true);
+
                 var stage1Op = comp.RenderToFileAsync(stage1File, MediaTrimmingPreference.Precise, stage1Profile);
                 stage1Op.Progress = (_, p) => progress?.Report(p * 0.55);
                 var stage1Res = await stage1Op.AsTask(ct);
                 if (stage1Res != TranscodeFailureReason.None)
                     throw new InvalidOperationException($"Loop composition failed: {stage1Res}");
+
                 transcodeInput = stage1File;
             }
 
             bool canHevc = options.UseHevc && await IsHevcHardwareEncoderAvailableAsync();
             MediaEncodingProfile finalProfile = CreateTargetProfile(canHevc, outW, outH, targetFps, highIntermediateBitrate: false);
+
             using (File.Create(finalOutPath)) { }
             StorageFile finalFile = await StorageFile.GetFileFromPathAsync(finalOutPath);
 
@@ -7618,6 +7517,7 @@ public static partial class LaptopOptimizerService
             double srcPixelRate = (double)srcW * srcH * srcFps;
             double outPixelRate = (double)outProps.Width * outProps.Height * outFpsActual;
             double reductionPct = srcPixelRate > 0 ? (1.0 - (outPixelRate / srcPixelRate)) * 100.0 : 0.0;
+
             double seamDelta = options.BakeSeamlessOneSecondLoop
                 ? await MeasureBoundaryMeanRgbDeltaAsync(finalFile, outClip.OriginalDuration)
                 : 0.0;
@@ -7673,6 +7573,7 @@ public static partial class LaptopOptimizerService
         {
             TimeSpan sliceStart = TimeSpan.FromTicks((step * oneSec.Ticks) / CrossfadeSteps);
             TimeSpan sliceEnd = TimeSpan.FromTicks(((step + 1) * oneSec.Ticks) / CrossfadeSteps);
+
             MediaClip slice = headBase.Clone();
             slice.TrimTimeFromStart = sliceStart;
             slice.TrimTimeFromEnd = originalDuration - sliceEnd;
@@ -7709,7 +7610,6 @@ public static partial class LaptopOptimizerService
         uint targetBitrate = (uint)Math.Clamp(pixelsPerSec * (useHevc ? 0.055 : 0.075), 1_200_000, 14_000_000);
         if (highIntermediateBitrate)
             targetBitrate = Math.Min(targetBitrate * 2, 24_000_000u);
-
         profile.Video.Bitrate = targetBitrate;
         return profile;
     }
@@ -7735,6 +7635,7 @@ public static partial class LaptopOptimizerService
 
         byte[] firstPixels = await GrabBgraThumbnailBytesAsync(comp, TimeSpan.Zero);
         byte[] lastPixels = await GrabBgraThumbnailBytesAsync(comp, tailSample);
+
         int len = Math.Min(firstPixels.Length, lastPixels.Length);
         if (len < 4) return 255.0;
 
@@ -7769,6 +7670,7 @@ FILE: AuraDesk.Manager\Services\LibraryManagerService.cs
 --------------------------------------------------------------------
 using System.Diagnostics;
 using System.IO;
+using System.Text.Json;
 using AuraDesk.Shared.Import;
 using AuraDesk.Shared.Ipc;
 using AuraDesk.Shared.Models;
@@ -7778,6 +7680,7 @@ namespace AuraDesk.Manager.Services;
 
 public sealed class LibraryManagerService : IDisposable
 {
+    private const int MaxPackageFileCount = 400;
     private static readonly int[] DeleteBackoffMs = [25, 50, 100, 200, 350];
     private readonly ReloadSignal _reloadSignal = new();
 
@@ -7790,6 +7693,28 @@ public sealed class LibraryManagerService : IDisposable
     }
 
     public void ReloadFromDisk() => Config = ConfigStore.LoadOrDefault();
+
+    public WallpaperItem? GetWallpaperById(string? wallpaperId)
+    {
+        if (string.IsNullOrWhiteSpace(wallpaperId)) return null;
+        return Config.Wallpapers.FirstOrDefault(w => string.Equals(w.Id, wallpaperId, StringComparison.OrdinalIgnoreCase));
+    }
+
+    public WallpaperItem? MutateWallpaper(string wallpaperId, Action<WallpaperItem> mutator, bool persistAndNotify = true)
+    {
+        WallpaperItem? live = GetWallpaperById(wallpaperId);
+        if (live is null)
+        {
+            ReloadFromDisk();
+            live = GetWallpaperById(wallpaperId);
+            if (live is null) return null;
+        }
+
+        mutator(live);
+        if (persistAndNotify)
+            SaveSettingsAndNotify();
+        return live;
+    }
 
     public async Task<long> ActivateWallpaperAsync(string wallpaperId, string? specificMonitor = null)
     {
@@ -7859,21 +7784,45 @@ public sealed class LibraryManagerService : IDisposable
         };
 
         _ = await ThumbnailService.EnsurePosterCachedAsync(item).ConfigureAwait(false);
-
         Config.Wallpapers.Add(item);
         Config.DefaultWallpaperId ??= item.Id;
         SaveSettingsAndNotify();
         return item;
     }
 
-    public async Task<WallpaperItem?> ImportPackageDirectoryAsync(string packageFolder)
+    public async Task<WallpaperItem?> ImportStandaloneHtmlFileAsync(string htmlFilePath)
     {
-        WallpaperItem? loaded = ManifestLoader.TryLoadFromDirectory(packageFolder);
-        if (loaded is null) return null;
+        if (!File.Exists(htmlFilePath)) return null;
+        string? parentDir = Path.GetDirectoryName(htmlFilePath);
+
+        if (parentDir is not null && IsDedicatedSmallPackageFolder(parentDir))
+        {
+            WallpaperItem? asPkg = await ImportPackageDirectoryAsync(parentDir).ConfigureAwait(false);
+            if (asPkg is not null) return asPkg;
+        }
 
         string id = Guid.NewGuid().ToString("N")[..12];
         string destDir = Path.Combine(AppPaths.LibraryDir, $"pkg_{id}");
-        CopyDirectoryRecursive(packageFolder, destDir);
+        Directory.CreateDirectory(destDir);
+
+        string title = Path.GetFileNameWithoutExtension(htmlFilePath);
+        if (string.IsNullOrWhiteSpace(title) || string.Equals(title, "index", StringComparison.OrdinalIgnoreCase))
+            title = "Custom Web Scene";
+
+        File.Copy(htmlFilePath, Path.Combine(destDir, "index.html"), overwrite: true);
+        NativeAuraManifest manifest = new()
+        {
+            Title = title,
+            Author = "Imported",
+            EntryFile = "index.html",
+            TargetFps = Config.DefaultAcFpsCap
+        };
+        File.WriteAllText(
+            Path.Combine(destDir, "auradesk.json"),
+            JsonSerializer.Serialize(manifest, AuraDeskJsonContext.Default.NativeAuraManifest));
+
+        WallpaperItem? loaded = ManifestLoader.TryLoadFromDirectory(destDir);
+        if (loaded is null) return null;
 
         loaded.Id = id;
         loaded.FolderPath = destDir;
@@ -7885,16 +7834,45 @@ public sealed class LibraryManagerService : IDisposable
         return loaded;
     }
 
+    public async Task<WallpaperItem?> ImportPackageDirectoryAsync(string packageFolder, bool allowSingleHtmlFallback = false)
+    {
+        if (!Directory.Exists(packageFolder) || IsUserShellRootFolder(packageFolder)) return null;
+        if (Directory.EnumerateFiles(packageFolder, "*", SearchOption.AllDirectories).Skip(MaxPackageFileCount).Any())
+            return null;
+
+        WallpaperItem? loaded = ManifestLoader.TryLoadFromDirectory(packageFolder, allowInferredSingleEntry: allowSingleHtmlFallback);
+        if (loaded is null) return null;
+
+        string id = Guid.NewGuid().ToString("N")[..12];
+        string destDir = Path.Combine(AppPaths.LibraryDir, $"pkg_{id}");
+        CopyDirectoryRecursive(packageFolder, destDir);
+
+        loaded.Id = id;
+        loaded.FolderPath = destDir;
+        if (!string.IsNullOrWhiteSpace(loaded.CustomPosterPath))
+        {
+            string relPoster = Path.GetRelativePath(packageFolder, loaded.CustomPosterPath);
+            if (AppPaths.IsSafeRelativeSubPath(destDir, relPoster, out string copiedPoster) && File.Exists(copiedPoster))
+                loaded.CustomPosterPath = copiedPoster;
+        }
+
+        _ = await ThumbnailService.EnsurePosterCachedAsync(loaded).ConfigureAwait(false);
+
+        Config.Wallpapers.Add(loaded);
+        Config.DefaultWallpaperId ??= loaded.Id;
+        SaveSettingsAndNotify();
+        return loaded;
+    }
+
     public async Task DeleteWallpaperZeroLockAsync(string wallpaperId, bool deleteLibraryFiles = true)
     {
-        WallpaperItem? target = Config.Wallpapers.FirstOrDefault(w => string.Equals(w.Id, wallpaperId, StringComparison.OrdinalIgnoreCase));
+        WallpaperItem? target = GetWallpaperById(wallpaperId);
         if (target is null) return;
 
         bool wasActive = string.Equals(Config.DefaultWallpaperId, wallpaperId, StringComparison.OrdinalIgnoreCase) ||
                          Config.MonitorAssignments.Values.Any(v => string.Equals(v, wallpaperId, StringComparison.OrdinalIgnoreCase));
 
         Config.Wallpapers.Remove(target);
-
         foreach (string key in Config.MonitorAssignments.Keys.ToArray())
         {
             if (string.Equals(Config.MonitorAssignments[key], wallpaperId, StringComparison.OrdinalIgnoreCase))
@@ -7904,7 +7882,6 @@ public sealed class LibraryManagerService : IDisposable
         if (string.Equals(Config.DefaultWallpaperId, wallpaperId, StringComparison.OrdinalIgnoreCase))
             Config.DefaultWallpaperId = Config.Wallpapers.FirstOrDefault()?.Id;
 
-        // 1. Switch Core & Worker.Web away FIRST so Chromium unmaps virtual host & closes <video> stream!
         ConfigStore.SaveAtomic(Config);
         _reloadSignal.Pulse();
 
@@ -7917,20 +7894,16 @@ public sealed class LibraryManagerService : IDisposable
                     new PipeEnvelope { Command = PipeCommandKind.ConfigureMonitorSurface },
                     connectTimeoutMs: 200).ConfigureAwait(false);
             }
-            catch
-            {
-            }
+            catch { }
             await Task.Delay(120).ConfigureAwait(false);
         }
 
-        // 2. Delete cached poster
         string posterPath = AppPaths.GetPosterCachePath(wallpaperId);
         if (File.Exists(posterPath))
         {
             try { File.Delete(posterPath); } catch { }
         }
 
-        // 3. Delete folder inside %LocalAppData%\AuraDesk\Library with brief backoff while Chromium closes handle
         if (deleteLibraryFiles &&
             !string.IsNullOrWhiteSpace(target.FolderPath) &&
             Directory.Exists(target.FolderPath) &&
@@ -7952,12 +7925,38 @@ public sealed class LibraryManagerService : IDisposable
         }
     }
 
+    private static bool IsDedicatedSmallPackageFolder(string dir)
+    {
+        if (IsUserShellRootFolder(dir)) return false;
+        bool hasManifest = File.Exists(Path.Combine(dir, "auradesk.json"))
+                        || File.Exists(Path.Combine(dir, "LivelyInfo.json"))
+                        || File.Exists(Path.Combine(dir, "project.json"));
+        if (!hasManifest) return false;
+        return !Directory.EnumerateFiles(dir, "*", SearchOption.AllDirectories).Skip(80).Any();
+    }
+
+    private static bool IsUserShellRootFolder(string dir)
+    {
+        string full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(dir));
+        string profile = Path.TrimEndingDirectorySeparator(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
+        string downloads = Path.Combine(profile, "Downloads");
+        string desktop = Path.TrimEndingDirectorySeparator(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory));
+        string docs = Path.TrimEndingDirectorySeparator(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments));
+        string temp = Path.TrimEndingDirectorySeparator(Path.GetTempPath());
+
+        return string.Equals(full, profile, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(full, downloads, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(full, desktop, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(full, docs, StringComparison.OrdinalIgnoreCase)
+            || string.Equals(full, temp, StringComparison.OrdinalIgnoreCase)
+            || Path.GetPathRoot(full)?.TrimEnd('\\', '/') == full.TrimEnd('\\', '/');
+    }
+
     private static void CopyDirectoryRecursive(string srcDir, string dstDir)
     {
         Directory.CreateDirectory(dstDir);
         foreach (string file in Directory.GetFiles(srcDir))
             File.Copy(file, Path.Combine(dstDir, Path.GetFileName(file)), overwrite: true);
-
         foreach (string sub in Directory.GetDirectories(srcDir))
             CopyDirectoryRecursive(sub, Path.Combine(dstDir, Path.GetFileName(sub)));
     }
@@ -7996,15 +7995,19 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
     ];
 
     private readonly PropertyDeltaConflator _conflator = new(ControlPipeNames.ManagerToCore);
-    private readonly Action _persistToDiskCallback;
+    private readonly LibraryManagerService _libraryService;
+    private readonly Action<string>? _onToast;
+    private int _renderVersion;
 
-    public PropertySchemaRenderer(Action persistToDiskCallback)
+    public PropertySchemaRenderer(LibraryManagerService libraryService, Action<string>? onToast = null)
     {
-        _persistToDiskCallback = persistToDiskCallback;
+        _libraryService = libraryService;
+        _onToast = onToast;
     }
 
-    public async void PopulateInspectorControls(StackPanel hostPanel, WallpaperItem? item)
+    public async void PopulateInspectorControls(StackPanel hostPanel, WallpaperItem? snapshotItem)
     {
+        int myVersion = Interlocked.Increment(ref _renderVersion);
         hostPanel.Children.Clear();
 
         Brush wellBg     = GetBrush("WellRecessedBrush", Color.FromRgb(11, 14, 19));
@@ -8015,6 +8018,7 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
         Brush inkSec     = GetBrush("InkSecondaryBrush", Color.FromRgb(176, 186, 201));
         Brush cobalt     = GetBrush("CobaltPulseBrush", Color.FromRgb(56, 152, 255));
         Brush jade       = GetBrush("PhosphorJadeBrush", Color.FromRgb(42, 216, 142));
+        Brush amber      = GetBrush("OchreAmberBrush", Color.FromRgb(245, 165, 36));
         Brush restCap    = GetBrush("KeycapRestBrush", Color.FromRgb(35, 43, 56));
         FontFamily mono  = Application.Current?.TryFindResource("InstrumentMonoFont") as FontFamily ?? new FontFamily("Cascadia Mono, Consolas");
 
@@ -8022,7 +8026,9 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
         Style? switchStyle = Application.Current?.TryFindResource("FieldSlideSwitchStyle") as Style;
         Style? faderStyle  = Application.Current?.TryFindResource("FieldFaderSliderStyle") as Style;
         Style? inputStyle  = Application.Current?.TryFindResource("FieldInputBoxStyle") as Style;
+        Style? comboStyle  = Application.Current?.TryFindResource("FieldComboBoxStyle") as Style;
 
+        WallpaperItem? item = snapshotItem is not null ? (_libraryService.GetWallpaperById(snapshotItem.Id) ?? snapshotItem) : null;
         if (item is null)
         {
             hostPanel.Children.Add(new Border
@@ -8031,29 +8037,30 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
                 CornerRadius = new CornerRadius(8), Padding = new Thickness(14),
                 Child = new TextBlock
                 {
-                    Text = "Select any wallpaper to adjust its motion smoothness, sound, or live colors.",
+                    Text = "Select any wallpaper to adjust its motion smoothness, sound, visual legibility, or live colors.",
                     Foreground = inkSec, FontSize = 12.5, TextWrapping = TextWrapping.Wrap
                 }
             });
             return;
         }
 
-        // 1. Preview Header Card
+        string itemId = item.Id;
+        ImageSource thumb = await ThumbnailService.LoadZeroLockThumbnailAsync(item, 260);
+        if (myVersion != Volatile.Read(ref _renderVersion)) return;
+
+        // 1. Preview Header + Actions
         Border previewWell = new()
         {
             Background = wellBg, BorderBrush = wellBorder, BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(8), Padding = new Thickness(10), Margin = new Thickness(0, 0, 0, 14)
+            CornerRadius = new CornerRadius(8), Padding = new Thickness(10), Margin = new Thickness(0, 0, 0, 12)
         };
-
         StackPanel previewStack = new();
-        ImageSource thumb = await ThumbnailService.LoadZeroLockThumbnailAsync(item, 260);
         previewStack.Children.Add(new Border
         {
-            Height = 112, CornerRadius = new CornerRadius(5), ClipToBounds = true,
-            Background = Brushes.Black, Margin = new Thickness(0, 0, 0, 9),
+            Height = 108, CornerRadius = new CornerRadius(5), ClipToBounds = true,
+            Background = Brushes.Black, Margin = new Thickness(0, 0, 0, 8),
             Child = new Image { Source = thumb, Stretch = Stretch.UniformToFill }
         });
-
         previewStack.Children.Add(new TextBlock
         {
             Text = item.Title, FontSize = 14.5, FontWeight = FontWeights.SemiBold,
@@ -8061,7 +8068,7 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
         });
 
         string ext = Path.GetExtension(item.EntryFile).ToLowerInvariant();
-        bool isVideo = ext is ".mp4" or ".webm" or ".mkv" or ".mov";
+        bool isVideo = item.Kind == WallpaperKind.Video || ext is ".mp4" or ".webm" or ".mkv" or ".mov";
         previewStack.Children.Add(new TextBlock
         {
             Text = item.Kind == WallpaperKind.StaticImage ? "Still Image (0% GPU)" : (isVideo ? "Video Wallpaper" : "Interactive Scene"),
@@ -8069,97 +8076,249 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
             Margin = new Thickness(0, 2, 0, 8)
         });
 
-        if (Directory.Exists(item.FolderPath))
-        {
-            Button revealBtn = new() { Content = "Show in Explorer", HorizontalAlignment = HorizontalAlignment.Stretch };
-            if (secBtnStyle is not null) revealBtn.Style = secBtnStyle;
-            revealBtn.Click += (_, _) =>
-            {
-                try { _ = Process.Start(new ProcessStartInfo("explorer.exe", $"\"{item.FolderPath}\"") { UseShellExecute = true }); }
-                catch { }
-            };
-            previewStack.Children.Add(revealBtn);
-        }
+        UniformGrid actionGrid = new() { Rows = 1, Columns = 2 };
+        Button revealBtn = new() { Content = "Show Files", FontSize = 11.5, Padding = new Thickness(8, 5, 8, 5), Margin = new Thickness(0, 0, 4, 0) };
+        Button resetBtn  = new() { Content = "Reset Defaults", FontSize = 11.5, Padding = new Thickness(8, 5, 8, 5), Margin = new Thickness(4, 0, 0, 0) };
+        if (secBtnStyle is not null) { revealBtn.Style = secBtnStyle; resetBtn.Style = secBtnStyle; }
 
+        revealBtn.IsEnabled = Directory.Exists(item.FolderPath);
+        revealBtn.Click += (_, _) =>
+        {
+            WallpaperItem? cur = _libraryService.GetWallpaperById(itemId) ?? item;
+            if (Directory.Exists(cur.FolderPath))
+            {
+                try { _ = Process.Start(new ProcessStartInfo("explorer.exe", $"\"{cur.FolderPath}\"") { UseShellExecute = true }); } catch { }
+            }
+        };
+        resetBtn.Click += (_, _) =>
+        {
+            WallpaperItem? updated = _libraryService.MutateWallpaper(itemId, w =>
+            {
+                w.FitMode = WallpaperFitMode.Cover;
+                w.BrightnessPercent = 100;
+                w.ContrastPercent = 100;
+                w.SaturationPercent = 100;
+                w.DimOverlayPercent = 0;
+                w.SuppressDesktopClock = w.Title.Contains("Clock", StringComparison.OrdinalIgnoreCase);
+                foreach (WallpaperPropertyDef p in w.Properties.Values)
+                {
+                    if (!string.IsNullOrEmpty(p.DefaultValue))
+                        p.Value = p.DefaultValue;
+                }
+            }, persistAndNotify: true);
+
+            if (updated is not null)
+            {
+                _conflator.EnqueueLatest(itemId, "__aura_fit", "cover");
+                _conflator.EnqueueLatest(itemId, "__aura_brightness", "100");
+                _conflator.EnqueueLatest(itemId, "__aura_contrast", "100");
+                _conflator.EnqueueLatest(itemId, "__aura_saturation", "100");
+                _conflator.EnqueueLatest(itemId, "__aura_dim", "0");
+                foreach (WallpaperPropertyDef p in updated.Properties.Values)
+                    _conflator.EnqueueLatest(itemId, p.Key, p.Value);
+
+                PopulateInspectorControls(hostPanel, updated);
+                _onToast?.Invoke($"Reset '{updated.Title}' to default settings.");
+            }
+        };
+        actionGrid.Children.Add(revealBtn);
+        actionGrid.Children.Add(resetBtn);
+        previewStack.Children.Add(actionGrid);
         previewWell.Child = previewStack;
         hostPanel.Children.Add(previewWell);
 
-        // 2. Smoothness & Audio Card (For Animated Wallpapers)
+        // 2. Smoothness, Desktop Clock & Audio Card
+        Border hwCard = new()
+        {
+            Background = moduleBg, BorderBrush = catchlight, BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 10, 12, 10), Margin = new Thickness(0, 0, 0, 12)
+        };
+        StackPanel hwStack = new();
+
         if (item.Kind != WallpaperKind.StaticImage)
         {
-            Border hwCard = new()
-            {
-                Background = moduleBg, BorderBrush = catchlight, BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 10, 12, 10), Margin = new Thickness(0, 0, 0, 14)
-            };
-
-            StackPanel hwStack = new();
             hwStack.Children.Add(new TextBlock
             {
-                Text = "Motion Smoothness", FontSize = 13, FontWeight = FontWeights.SemiBold,
-                Foreground = inkPri, Margin = new Thickness(0, 0, 0, 8)
+                Text = "Motion Smoothness", FontSize = 12.5, FontWeight = FontWeights.SemiBold,
+                Foreground = inkPri, Margin = new Thickness(0, 0, 0, 6)
             });
 
-            UniformGrid fpsGrid = new() { Rows = 1, Columns = 2, Margin = new Thickness(0, 0, 0, isVideo ? 12 : 2) };
-            Button btn30 = new() { Content = "30 FPS (Battery Friendly)", FontSize = 11.5, Padding = new Thickness(8, 6, 8, 6), Margin = new Thickness(0, 0, 4, 0) };
-            Button btn60 = new() { Content = "60 FPS (Smooth)", FontSize = 11.5, Padding = new Thickness(8, 6, 8, 6), Margin = new Thickness(4, 0, 0, 0) };
+            UniformGrid fpsGrid = new() { Rows = 1, Columns = 2, Margin = new Thickness(0, 0, 0, 10) };
+            Button btn30 = new() { Content = "30 FPS (Eco)", FontSize = 11.5, Padding = new Thickness(8, 5, 8, 5), Margin = new Thickness(0, 0, 4, 0) };
+            Button btn60 = new() { Content = "60 FPS (Smooth)", FontSize = 11.5, Padding = new Thickness(8, 5, 8, 5), Margin = new Thickness(4, 0, 0, 0) };
             if (secBtnStyle is not null) { btn30.Style = secBtnStyle; btn60.Style = secBtnStyle; }
 
+            int currentFps = item.TargetFps;
             void SyncFpsButtons()
             {
-                btn30.Background = item.TargetFps != 60 ? cobalt : restCap;
-                btn60.Background = item.TargetFps == 60 ? cobalt : restCap;
+                btn30.Background = currentFps != 60 ? cobalt : restCap;
+                btn60.Background = currentFps == 60 ? cobalt : restCap;
             }
             SyncFpsButtons();
 
-            btn30.Click += (_, _) => { item.TargetFps = 30; SyncFpsButtons(); _persistToDiskCallback(); };
-            btn60.Click += (_, _) => { item.TargetFps = 60; SyncFpsButtons(); _persistToDiskCallback(); };
+            btn30.Click += (_, _) => { currentFps = 30; SyncFpsButtons(); _ = _libraryService.MutateWallpaper(itemId, w => w.TargetFps = 30); };
+            btn60.Click += (_, _) => { currentFps = 60; SyncFpsButtons(); _ = _libraryService.MutateWallpaper(itemId, w => w.TargetFps = 60); };
+
             fpsGrid.Children.Add(btn30);
             fpsGrid.Children.Add(btn60);
             hwStack.Children.Add(fpsGrid);
+        }
 
-            if (isVideo)
+        DockPanel clockRow = new() { LastChildFill = false, Margin = new Thickness(0, 0, 0, isVideo ? 10 : 0) };
+        TextBlock clockLbl = new() { Text = "Show Desktop Clock", FontSize = 12.5, Foreground = inkPri, VerticalAlignment = VerticalAlignment.Center };
+        CheckBox clockToggle = new() { IsChecked = !item.SuppressDesktopClock };
+        if (switchStyle is not null) clockToggle.Style = switchStyle;
+        DockPanel.SetDock(clockLbl, Dock.Left);
+        DockPanel.SetDock(clockToggle, Dock.Right);
+        clockToggle.Click += (_, _) =>
+        {
+            bool suppress = clockToggle.IsChecked != true;
+            _ = _libraryService.MutateWallpaper(itemId, w => w.SuppressDesktopClock = suppress);
+        };
+        clockRow.Children.Add(clockLbl);
+        clockRow.Children.Add(clockToggle);
+        hwStack.Children.Add(clockRow);
+
+        if (isVideo)
+        {
+            if (item.IsLaptopOptimized)
             {
-                StackPanel volPanel = new() { Visibility = item.EnableAcAudio ? Visibility.Visible : Visibility.Collapsed, Margin = new Thickness(0, 10, 0, 0) };
+                hwStack.Children.Add(new Border
+                {
+                    Background = wellBg, BorderBrush = wellBorder, BorderThickness = new Thickness(1),
+                    CornerRadius = new CornerRadius(5), Padding = new Thickness(8, 6, 8, 6),
+                    Child = new TextBlock
+                    {
+                        Text = "Audio removed during seamless battery loop optimization.",
+                        FontSize = 11.5, Foreground = amber, TextWrapping = TextWrapping.Wrap
+                    }
+                });
+            }
+            else
+            {
+                StackPanel volPanel = new() { Visibility = item.EnableAcAudio ? Visibility.Visible : Visibility.Collapsed, Margin = new Thickness(0, 8, 0, 0) };
                 DockPanel audioRow = new() { LastChildFill = false };
-                TextBlock audioLbl = new() { Text = "Play Wallpaper Sound", FontSize = 13, Foreground = inkPri, VerticalAlignment = VerticalAlignment.Center };
+                TextBlock audioLbl = new() { Text = "Play Wallpaper Sound", FontSize = 12.5, Foreground = inkPri, VerticalAlignment = VerticalAlignment.Center };
                 CheckBox audioToggle = new() { IsChecked = item.EnableAcAudio };
                 if (switchStyle is not null) audioToggle.Style = switchStyle;
+
                 DockPanel.SetDock(audioLbl, Dock.Left);
                 DockPanel.SetDock(audioToggle, Dock.Right);
                 audioRow.Children.Add(audioLbl);
                 audioRow.Children.Add(audioToggle);
                 hwStack.Children.Add(audioRow);
 
-                Slider volSlider = new() { Minimum = 5, Maximum = 100, Value = Math.Clamp(item.AcVolume * 100.0, 5, 100) };
+                int initVolPct = (int)Math.Round(Math.Clamp(item.AcVolume * 100f, 0f, 100f));
+                DockPanel volHdr = new() { LastChildFill = false, Margin = new Thickness(0, 0, 0, 4) };
+                TextBlock volTitle = new() { Text = "Volume", FontSize = 12, Foreground = inkSec };
+                TextBlock volBadge = new() { Text = $"{initVolPct}%", FontFamily = mono, FontSize = 11.5, Foreground = cobalt };
+                DockPanel.SetDock(volTitle, Dock.Left);
+                DockPanel.SetDock(volBadge, Dock.Right);
+                volHdr.Children.Add(volTitle);
+                volHdr.Children.Add(volBadge);
+
+                bool volReady = false;
+                Slider volSlider = new() { Minimum = 0, Maximum = 100, SmallChange = 5, Value = initVolPct };
                 if (faderStyle is not null) volSlider.Style = faderStyle;
+                volReady = true;
+
+                volSlider.ValueChanged += (_, ve) =>
+                {
+                    if (!volReady) return;
+                    float norm = (float)Math.Clamp(ve.NewValue / 100.0, 0.0, 1.0);
+                    volBadge.Text = $"{ve.NewValue:F0}%";
+                    _conflator.EnqueueLatest(itemId, "__aura_audio_volume", norm.ToString("F3", CultureInfo.InvariantCulture));
+                };
                 volSlider.AddHandler(Thumb.DragCompletedEvent, new DragCompletedEventHandler((_, _) =>
                 {
-                    item.AcVolume = (float)(volSlider.Value / 100.0);
-                    _persistToDiskCallback();
+                    float norm = (float)Math.Clamp(volSlider.Value / 100.0, 0.0, 1.0);
+                    _ = _libraryService.MutateWallpaper(itemId, w => w.AcVolume = norm);
                 }));
-                volPanel.Children.Add(new TextBlock { Text = "Volume", FontSize = 12, Foreground = inkSec, Margin = new Thickness(0, 0, 0, 4) });
+
+                volPanel.Children.Add(volHdr);
                 volPanel.Children.Add(volSlider);
                 hwStack.Children.Add(volPanel);
 
                 audioToggle.Click += (_, _) =>
                 {
-                    item.EnableAcAudio = audioToggle.IsChecked == true;
-                    volPanel.Visibility = item.EnableAcAudio ? Visibility.Visible : Visibility.Collapsed;
-                    _persistToDiskCallback();
+                    bool on = audioToggle.IsChecked == true;
+                    volPanel.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+                    _conflator.EnqueueLatest(itemId, "__aura_audio_enabled", on ? "true" : "false");
+                    _ = _libraryService.MutateWallpaper(itemId, w => w.EnableAcAudio = on);
                 };
             }
-
-            hwCard.Child = hwStack;
-            hostPanel.Children.Add(hwCard);
         }
 
-        // 3. Custom Live Scene Controls (60Hz Zero-Disk-Wear Faders & Color Studio)
+        hwCard.Child = hwStack;
+        hostPanel.Children.Add(hwCard);
+
+        // 3. Universal Visual Adjustments (Works on Web, Video, GIF, and Static Images!)
+        Border visCard = new()
+        {
+            Background = moduleBg, BorderBrush = catchlight, BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 10, 12, 10), Margin = new Thickness(0, 0, 0, 12)
+        };
+        StackPanel visStack = new();
+        visStack.Children.Add(new TextBlock
+        {
+            Text = "Visual Adjustments", FontSize = 12.5, FontWeight = FontWeights.SemiBold,
+            Foreground = inkPri, Margin = new Thickness(0, 0, 0, 8)
+        });
+
+        if (item.Kind != WallpaperKind.Web)
+        {
+            UniformGrid fitGrid = new() { Rows = 1, Columns = 3, Margin = new Thickness(0, 0, 0, 10) };
+            Button fitCover   = new() { Content = "Cover", FontSize = 11.5, Padding = new Thickness(6, 4, 6, 4), Margin = new Thickness(0, 0, 3, 0) };
+            Button fitContain = new() { Content = "Contain", FontSize = 11.5, Padding = new Thickness(6, 4, 6, 4), Margin = new Thickness(3, 0, 3, 0) };
+            Button fitFill    = new() { Content = "Fill", FontSize = 11.5, Padding = new Thickness(6, 4, 6, 4), Margin = new Thickness(3, 0, 0, 0) };
+            if (secBtnStyle is not null) { fitCover.Style = secBtnStyle; fitContain.Style = secBtnStyle; fitFill.Style = secBtnStyle; }
+
+            WallpaperFitMode curFit = item.FitMode;
+            void SyncFitButtons()
+            {
+                fitCover.Background   = curFit == WallpaperFitMode.Cover ? cobalt : restCap;
+                fitContain.Background = curFit == WallpaperFitMode.Contain ? cobalt : restCap;
+                fitFill.Background    = curFit == WallpaperFitMode.Fill ? cobalt : restCap;
+            }
+            SyncFitButtons();
+
+            void ApplyFit(WallpaperFitMode mode, string cssToken)
+            {
+                curFit = mode;
+                SyncFitButtons();
+                _conflator.EnqueueLatest(itemId, "__aura_fit", cssToken);
+                _ = _libraryService.MutateWallpaper(itemId, w => w.FitMode = mode);
+            }
+
+            fitCover.Click   += (_, _) => ApplyFit(WallpaperFitMode.Cover, "cover");
+            fitContain.Click += (_, _) => ApplyFit(WallpaperFitMode.Contain, "contain");
+            fitFill.Click    += (_, _) => ApplyFit(WallpaperFitMode.Fill, "fill");
+
+            fitGrid.Children.Add(fitCover);
+            fitGrid.Children.Add(fitContain);
+            fitGrid.Children.Add(fitFill);
+            visStack.Children.Add(fitGrid);
+        }
+
+        AddPercentFilterFader(visStack, "Dim Background", "__aura_dim", 0, 70, item.DimOverlayPercent,
+            (w, v) => w.DimOverlayPercent = v, itemId, inkPri, cobalt, mono, faderStyle);
+        AddPercentFilterFader(visStack, "Brightness", "__aura_brightness", 50, 150, item.BrightnessPercent,
+            (w, v) => w.BrightnessPercent = v, itemId, inkPri, cobalt, mono, faderStyle);
+        AddPercentFilterFader(visStack, "Contrast", "__aura_contrast", 50, 150, item.ContrastPercent,
+            (w, v) => w.ContrastPercent = v, itemId, inkPri, cobalt, mono, faderStyle);
+        AddPercentFilterFader(visStack, "Saturation", "__aura_saturation", 0, 180, item.SaturationPercent,
+            (w, v) => w.SaturationPercent = v, itemId, inkPri, cobalt, mono, faderStyle, isLast: true);
+
+        visCard.Child = visStack;
+        hostPanel.Children.Add(visCard);
+
+        // 4. Scene-Specific Custom Properties
         if (item.Properties.Count == 0)
             return;
 
         foreach (WallpaperPropertyDef prop in item.Properties.Values)
         {
+            string propKey = prop.Key;
             Border propCard = new()
             {
                 Background = moduleBg, BorderBrush = catchlight, BorderThickness = new Thickness(1),
@@ -8172,11 +8331,15 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
                 {
                     StackPanel sp = new();
                     DockPanel header = new() { LastChildFill = false, Margin = new Thickness(0, 0, 0, 6) };
-                    TextBlock lbl = new() { Text = prop.Label, FontSize = 13, FontWeight = FontWeights.Medium, Foreground = inkPri };
-                    double initVal = double.TryParse(prop.Value, CultureInfo.InvariantCulture, out double v) ? v : (prop.Min ?? 0);
+                    TextBlock lbl = new() { Text = prop.Label, FontSize = 12.5, FontWeight = FontWeights.Medium, Foreground = inkPri };
+                    double minV = prop.Min ?? 0.0;
+                    double maxV = prop.Max ?? 100.0;
+                    double stepV = prop.Step ?? 1.0;
+                    bool fractional = stepV < 1.0;
+                    double initVal = Math.Clamp(double.TryParse(prop.Value, CultureInfo.InvariantCulture, out double v) ? v : minV, minV, maxV);
                     TextBlock valBadge = new()
                     {
-                        Text = initVal.ToString("F0", CultureInfo.InvariantCulture),
+                        Text = initVal.ToString(fractional ? "F2" : "F0", CultureInfo.InvariantCulture),
                         FontFamily = mono, FontSize = 11.5, Foreground = cobalt
                     };
                     DockPanel.SetDock(lbl, Dock.Left);
@@ -8184,15 +8347,26 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
                     header.Children.Add(lbl);
                     header.Children.Add(valBadge);
 
-                    Slider slider = new() { Minimum = prop.Min ?? 0, Maximum = prop.Max ?? 100, SmallChange = prop.Step ?? 1, Value = initVal };
+                    bool sliderReady = false;
+                    Slider slider = new() { Minimum = minV, Maximum = maxV, SmallChange = stepV, Value = initVal };
                     if (faderStyle is not null) slider.Style = faderStyle;
+                    sliderReady = true;
+
                     slider.ValueChanged += (_, e) =>
                     {
-                        prop.Value = e.NewValue.ToString("F2", CultureInfo.InvariantCulture);
-                        valBadge.Text = e.NewValue.ToString("F0", CultureInfo.InvariantCulture);
-                        _conflator.EnqueueLatest(item.Id, prop.Key, prop.Value);
+                        if (!sliderReady) return;
+                        string formatted = e.NewValue.ToString("F2", CultureInfo.InvariantCulture);
+                        valBadge.Text = e.NewValue.ToString(fractional ? "F2" : "F0", CultureInfo.InvariantCulture);
+                        _conflator.EnqueueLatest(itemId, propKey, formatted);
                     };
-                    slider.AddHandler(Thumb.DragCompletedEvent, new DragCompletedEventHandler((_, _) => _persistToDiskCallback()));
+                    slider.AddHandler(Thumb.DragCompletedEvent, new DragCompletedEventHandler((_, _) =>
+                    {
+                        string formatted = slider.Value.ToString("F2", CultureInfo.InvariantCulture);
+                        _ = _libraryService.MutateWallpaper(itemId, w =>
+                        {
+                            if (w.Properties.TryGetValue(propKey, out var p)) p.Value = formatted;
+                        });
+                    }));
 
                     sp.Children.Add(header);
                     sp.Children.Add(slider);
@@ -8203,12 +8377,16 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
                 case WallpaperPropertyKind.Color:
                 {
                     StackPanel sp = new();
+                    Color initialRgb = TryParseHexColor(prop.Value, out Color parsedInit) ? parsedInit : Color.FromRgb(255, 90, 54);
+                    (double curH, double curS, double curL) = RgbToHsl(initialRgb);
+                    string normalizedHex = $"#{initialRgb.R:X2}{initialRgb.G:X2}{initialRgb.B:X2}";
+
                     DockPanel header = new() { LastChildFill = false, Margin = new Thickness(0, 0, 0, 8) };
-                    TextBlock lbl = new() { Text = prop.Label, FontSize = 13, FontWeight = FontWeights.Medium, Foreground = inkPri, VerticalAlignment = VerticalAlignment.Center };
+                    TextBlock lbl = new() { Text = prop.Label, FontSize = 12.5, FontWeight = FontWeights.Medium, Foreground = inkPri, VerticalAlignment = VerticalAlignment.Center };
                     Border liveSwatch = new()
                     {
                         Width = 20, Height = 20, CornerRadius = new CornerRadius(4),
-                        Background = TryParseBrush(prop.Value, cobalt),
+                        Background = new SolidColorBrush(initialRgb),
                         BorderBrush = new SolidColorBrush(Color.FromArgb(95, 255, 255, 255)), BorderThickness = new Thickness(1)
                     };
                     DockPanel.SetDock(lbl, Dock.Left);
@@ -8217,62 +8395,88 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
                     header.Children.Add(liveSwatch);
                     sp.Children.Add(header);
 
-                    TextBox hexBox = new() { Text = prop.Value.StartsWith('#') ? prop.Value : "#FF5A36", Margin = new Thickness(0, 8, 0, 0) };
+                    bool syncingColorUi = true;
+                    TextBox hexBox = new() { Text = normalizedHex, Margin = new Thickness(0, 8, 0, 0) };
                     if (inputStyle is not null) hexBox.Style = inputStyle;
 
-                    // 8 Curated Swatch Keycaps (2x4 Grid)
+                    Slider hueFader = new() { Minimum = 0, Maximum = 360, Value = curH };
+                    Slider lumFader = new() { Minimum = 12, Maximum = 95, Value = Math.Clamp(curL * 100.0, 12.0, 95.0), Margin = new Thickness(0, 6, 0, 0) };
+                    if (faderStyle is not null) { hueFader.Style = faderStyle; lumFader.Style = faderStyle; }
+                    syncingColorUi = false;
+
+                    void PersistHex(string hex)
+                    {
+                        _ = _libraryService.MutateWallpaper(itemId, w =>
+                        {
+                            if (w.Properties.TryGetValue(propKey, out var p)) p.Value = hex;
+                        });
+                    }
+
+                    void ApplyExplicitRgb(Color rgb, bool persistNow)
+                    {
+                        syncingColorUi = true;
+                        try
+                        {
+                            (curH, curS, curL) = RgbToHsl(rgb);
+                            hueFader.Value = curH;
+                            lumFader.Value = Math.Clamp(curL * 100.0, 12.0, 95.0);
+                            string hex = $"#{rgb.R:X2}{rgb.G:X2}{rgb.B:X2}";
+                            hexBox.Text = hex;
+                            liveSwatch.Background = new SolidColorBrush(rgb);
+                            _conflator.EnqueueLatest(itemId, propKey, hex);
+                            if (persistNow) PersistHex(hex);
+                        }
+                        finally
+                        {
+                            syncingColorUi = false;
+                        }
+                    }
+
                     UniformGrid swatchGrid = new() { Rows = 2, Columns = 4, Margin = new Thickness(0, 0, 0, 8) };
                     foreach (var (swName, swHex) in CuratedSwatches)
                     {
-                        Brush swBrush = TryParseBrush(swHex, cobalt);
+                        Color swRgb = TryParseHexColor(swHex, out Color sc) ? sc : Colors.Coral;
                         Border swCap = new()
                         {
                             Height = 24, Margin = new Thickness(2), CornerRadius = new CornerRadius(4),
-                            Background = swBrush, BorderBrush = new SolidColorBrush(Color.FromArgb(75, 255, 255, 255)),
+                            Background = new SolidColorBrush(swRgb),
+                            BorderBrush = new SolidColorBrush(Color.FromArgb(75, 255, 255, 255)),
                             BorderThickness = new Thickness(1), Cursor = Cursors.Hand, ToolTip = swName
                         };
-                        swCap.MouseLeftButtonUp += (_, _) =>
-                        {
-                            prop.Value = swHex;
-                            hexBox.Text = swHex;
-                            liveSwatch.Background = swBrush;
-                            _conflator.EnqueueLatest(item.Id, prop.Key, swHex);
-                            _persistToDiskCallback();
-                        };
+                        swCap.MouseLeftButtonUp += (_, _) => ApplyExplicitRgb(swRgb, persistNow: true);
                         swatchGrid.Children.Add(swCap);
                     }
                     sp.Children.Add(swatchGrid);
 
-                    Slider hueFader = new() { Minimum = 0, Maximum = 360, Value = 18 };
-                    Slider lumFader = new() { Minimum = 35, Maximum = 75, Value = 56, Margin = new Thickness(0, 6, 0, 0) };
-                    if (faderStyle is not null) { hueFader.Style = faderStyle; lumFader.Style = faderStyle; }
-
-                    void PushHslLive()
+                    void PushSliderColorLive(bool hueMoved)
                     {
-                        Color rgb = HslToRgb(hueFader.Value, 0.86, lumFader.Value / 100.0);
+                        if (syncingColorUi) return;
+                        curH = hueFader.Value;
+                        curL = lumFader.Value / 100.0;
+                        if (hueMoved && curS < 0.25) curS = 0.86;
+                        Color rgb = HslToRgb(curH, curS, curL);
                         string hex = $"#{rgb.R:X2}{rgb.G:X2}{rgb.B:X2}";
-                        prop.Value = hex;
+                        syncingColorUi = true;
                         hexBox.Text = hex;
+                        syncingColorUi = false;
                         liveSwatch.Background = new SolidColorBrush(rgb);
-                        _conflator.EnqueueLatest(item.Id, prop.Key, hex);
+                        _conflator.EnqueueLatest(itemId, propKey, hex);
                     }
 
-                    hueFader.ValueChanged += (_, _) => PushHslLive();
-                    lumFader.ValueChanged += (_, _) => PushHslLive();
-                    hueFader.AddHandler(Thumb.DragCompletedEvent, new DragCompletedEventHandler((_, _) => _persistToDiskCallback()));
-                    lumFader.AddHandler(Thumb.DragCompletedEvent, new DragCompletedEventHandler((_, _) => _persistToDiskCallback()));
+                    hueFader.ValueChanged += (_, _) => PushSliderColorLive(hueMoved: true);
+                    lumFader.ValueChanged += (_, _) => PushSliderColorLive(hueMoved: false);
+                    hueFader.AddHandler(Thumb.DragCompletedEvent, new DragCompletedEventHandler((_, _) => PersistHex(hexBox.Text.Trim())));
+                    lumFader.AddHandler(Thumb.DragCompletedEvent, new DragCompletedEventHandler((_, _) => PersistHex(hexBox.Text.Trim())));
 
-                    hexBox.KeyDown += (_, ke) =>
+                    void CommitHexInput()
                     {
-                        if (ke.Key == Key.Enter && hexBox.Text.Trim().StartsWith('#'))
-                        {
-                            string candidate = hexBox.Text.Trim();
-                            liveSwatch.Background = TryParseBrush(candidate, cobalt);
-                            prop.Value = candidate;
-                            _conflator.EnqueueLatest(item.Id, prop.Key, candidate);
-                            _persistToDiskCallback();
-                        }
-                    };
+                        if (syncingColorUi) return;
+                        if (TryParseHexColor(hexBox.Text.Trim(), out Color parsed))
+                            ApplyExplicitRgb(parsed, persistNow: true);
+                    }
+
+                    hexBox.KeyDown += (_, ke) => { if (ke.Key == Key.Enter) { CommitHexInput(); ke.Handled = true; } };
+                    hexBox.LostFocus += (_, _) => CommitHexInput();
 
                     sp.Children.Add(new TextBlock { Text = "Hue & Brightness", FontSize = 11.5, Foreground = inkSec, Margin = new Thickness(0, 0, 0, 4) });
                     sp.Children.Add(hueFader);
@@ -8282,19 +8486,52 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
                     break;
                 }
 
+                case WallpaperPropertyKind.Dropdown when prop.Options is { Length: > 0 }:
+                {
+                    StackPanel sp = new();
+                    sp.Children.Add(new TextBlock { Text = prop.Label, FontSize = 12.5, FontWeight = FontWeights.Medium, Foreground = inkPri, Margin = new Thickness(0, 0, 0, 6) });
+
+                    bool comboReady = false;
+                    ComboBox combo = new();
+                    if (comboStyle is not null) combo.Style = comboStyle;
+                    foreach (string opt in prop.Options)
+                        combo.Items.Add(opt);
+
+                    int selIdx = Array.FindIndex(prop.Options, o => string.Equals(o, prop.Value, StringComparison.OrdinalIgnoreCase));
+                    combo.SelectedIndex = selIdx >= 0 ? selIdx : 0;
+                    comboReady = true;
+
+                    combo.SelectionChanged += (_, _) =>
+                    {
+                        if (!comboReady || combo.SelectedItem is not string chosen) return;
+                        _conflator.EnqueueLatest(itemId, propKey, chosen);
+                        _ = _libraryService.MutateWallpaper(itemId, w =>
+                        {
+                            if (w.Properties.TryGetValue(propKey, out var p)) p.Value = chosen;
+                        });
+                    };
+
+                    sp.Children.Add(combo);
+                    propCard.Child = sp;
+                    break;
+                }
+
                 case WallpaperPropertyKind.Checkbox:
                 {
                     DockPanel row = new() { LastChildFill = false };
-                    TextBlock lbl = new() { Text = prop.Label, FontSize = 13, FontWeight = FontWeights.Medium, Foreground = inkPri, VerticalAlignment = VerticalAlignment.Center };
+                    TextBlock lbl = new() { Text = prop.Label, FontSize = 12.5, FontWeight = FontWeights.Medium, Foreground = inkPri, VerticalAlignment = VerticalAlignment.Center };
                     CheckBox cb = new() { IsChecked = string.Equals(prop.Value, "true", StringComparison.OrdinalIgnoreCase) };
                     if (switchStyle is not null) cb.Style = switchStyle;
                     DockPanel.SetDock(lbl, Dock.Left);
                     DockPanel.SetDock(cb, Dock.Right);
                     cb.Click += (_, _) =>
                     {
-                        prop.Value = cb.IsChecked == true ? "true" : "false";
-                        _conflator.EnqueueLatest(item.Id, prop.Key, prop.Value);
-                        _persistToDiskCallback();
+                        string val = cb.IsChecked == true ? "true" : "false";
+                        _conflator.EnqueueLatest(itemId, propKey, val);
+                        _ = _libraryService.MutateWallpaper(itemId, w =>
+                        {
+                            if (w.Properties.TryGetValue(propKey, out var p)) p.Value = val;
+                        });
                     };
                     row.Children.Add(lbl);
                     row.Children.Add(cb);
@@ -8308,8 +8545,15 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
                     sp.Children.Add(new TextBlock { Text = prop.Label, FontSize = 12.5, Foreground = inkSec, Margin = new Thickness(0, 0, 0, 4) });
                     TextBox tb = new() { Text = prop.Value };
                     if (inputStyle is not null) tb.Style = inputStyle;
-                    tb.TextChanged += (_, _) => _conflator.EnqueueLatest(item.Id, prop.Key, tb.Text);
-                    tb.LostFocus += (_, _) => { prop.Value = tb.Text; _persistToDiskCallback(); };
+                    tb.TextChanged += (_, _) => _conflator.EnqueueLatest(itemId, propKey, tb.Text);
+                    tb.LostFocus += (_, _) =>
+                    {
+                        string val = tb.Text;
+                        _ = _libraryService.MutateWallpaper(itemId, w =>
+                        {
+                            if (w.Properties.TryGetValue(propKey, out var p)) p.Value = val;
+                        });
+                    };
                     sp.Children.Add(tb);
                     propCard.Child = sp;
                     break;
@@ -8320,25 +8564,110 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
         }
     }
 
+    private void AddPercentFilterFader(
+        StackPanel parent,
+        string label,
+        string auraPropKey,
+        int min,
+        int max,
+        int current,
+        Action<WallpaperItem, int> setter,
+        string itemId,
+        Brush inkPri,
+        Brush cobalt,
+        FontFamily mono,
+        Style? faderStyle,
+        bool isLast = false)
+    {
+        int clamped = Math.Clamp(current, min, max);
+        DockPanel hdr = new() { LastChildFill = false, Margin = new Thickness(0, 0, 0, 3) };
+        TextBlock lbl = new() { Text = label, FontSize = 12, Foreground = inkPri };
+        TextBlock badge = new() { Text = $"{clamped}%", FontFamily = mono, FontSize = 11, Foreground = cobalt };
+        DockPanel.SetDock(lbl, Dock.Left);
+        DockPanel.SetDock(badge, Dock.Right);
+        hdr.Children.Add(lbl);
+        hdr.Children.Add(badge);
+
+        bool ready = false;
+        Slider fader = new()
+        {
+            Minimum = min, Maximum = max, SmallChange = 5, Value = clamped,
+            Margin = new Thickness(0, 0, 0, isLast ? 0 : 8)
+        };
+        if (faderStyle is not null) fader.Style = faderStyle;
+        ready = true;
+
+        fader.ValueChanged += (_, e) =>
+        {
+            if (!ready) return;
+            int v = (int)Math.Round(e.NewValue);
+            badge.Text = $"{v}%";
+            _conflator.EnqueueLatest(itemId, auraPropKey, v.ToString(CultureInfo.InvariantCulture));
+        };
+        fader.AddHandler(Thumb.DragCompletedEvent, new DragCompletedEventHandler((_, _) =>
+        {
+            int v = (int)Math.Round(fader.Value);
+            _ = _libraryService.MutateWallpaper(itemId, w => setter(w, v));
+        }));
+
+        parent.Children.Add(hdr);
+        parent.Children.Add(fader);
+    }
+
     private static Brush GetBrush(string key, Color fallback) =>
         Application.Current?.TryFindResource(key) as Brush ?? new SolidColorBrush(fallback);
 
-    private static Brush TryParseBrush(string raw, Brush fallback)
+    public static bool TryParseHexColor(string? raw, out Color color)
     {
-        try
+        color = default;
+        if (string.IsNullOrWhiteSpace(raw)) return false;
+        ReadOnlySpan<char> s = raw.AsSpan().Trim();
+        if (s.StartsWith("#")) s = s[1..];
+        if (s.Length == 6 &&
+            byte.TryParse(s[0..2], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out byte r) &&
+            byte.TryParse(s[2..4], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out byte g) &&
+            byte.TryParse(s[4..6], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out byte b))
         {
-            if (raw.StartsWith('#'))
-                return new SolidColorBrush((Color)ColorConverter.ConvertFromString(raw));
+            color = Color.FromRgb(r, g, b);
+            return true;
         }
-        catch { }
-        return fallback;
+        if (s.Length == 8 &&
+            byte.TryParse(s[2..4], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out byte r8) &&
+            byte.TryParse(s[4..6], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out byte g8) &&
+            byte.TryParse(s[6..8], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out byte b8))
+        {
+            color = Color.FromRgb(r8, g8, b8);
+            return true;
+        }
+        return false;
     }
 
-    private static Color HslToRgb(double h, double s, double l)
+    public static (double H, double S, double L) RgbToHsl(Color c)
     {
+        double r = c.R / 255.0, g = c.G / 255.0, b = c.B / 255.0;
+        double max = Math.Max(r, Math.Max(g, b));
+        double min = Math.Min(r, Math.Min(g, b));
+        double d = max - min;
+        double l = (max + min) * 0.5;
+        if (d < 1e-6) return (0.0, 0.0, l);
+
+        double s = d / (1.0 - Math.Abs(2.0 * l - 1.0));
+        double h = max == r
+            ? 60.0 * (((g - b) / d) % 6.0)
+            : (max == g ? 60.0 * (((b - r) / d) + 2.0) : 60.0 * (((r - g) / d) + 4.0));
+        if (h < 0.0) h += 360.0;
+        return (Math.Clamp(h, 0.0, 360.0), Math.Clamp(s, 0.0, 1.0), Math.Clamp(l, 0.0, 1.0));
+    }
+
+    public static Color HslToRgb(double h, double s, double l)
+    {
+        h = ((h % 360.0) + 360.0) % 360.0;
+        s = Math.Clamp(s, 0.0, 1.0);
+        l = Math.Clamp(l, 0.0, 1.0);
         double c = (1.0 - Math.Abs(2.0 * l - 1.0)) * s;
         double x = c * (1.0 - Math.Abs((h / 60.0) % 2.0 - 1.0));
         double m = l - c / 2.0;
+
         (double r1, double g1, double b1) = h switch
         {
             < 60  => (c, x, 0.0),
@@ -8348,10 +8677,11 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
             < 300 => (x, 0.0, c),
             _     => (c, 0.0, x)
         };
+
         return Color.FromRgb(
-            (byte)Math.Clamp((r1 + m) * 255.0, 0, 255),
-            (byte)Math.Clamp((g1 + m) * 255.0, 0, 255),
-            (byte)Math.Clamp((b1 + m) * 255.0, 0, 255));
+            (byte)Math.Clamp((int)Math.Round((r1 + m) * 255.0), 0, 255),
+            (byte)Math.Clamp((int)Math.Round((g1 + m) * 255.0), 0, 255),
+            (byte)Math.Clamp((int)Math.Round((b1 + m) * 255.0), 0, 255));
     }
 
     public void StreamLiveDeltaWithoutDiskWrite(string wallpaperId, string key, string value) =>
@@ -8374,7 +8704,7 @@ namespace AuraDesk.Manager.Services;
 
 public static class StarterSceneSeeder
 {
-    private const string SeedMarkerName = ".starters_v30_seeded";
+    private const string SeedMarkerName = ".starters_v31_seeded";
 
     public static async Task EnsureFirstRunStartersAsync(LibraryManagerService service, bool forceReseed = false)
     {
@@ -8386,8 +8716,28 @@ public static class StarterSceneSeeder
             return;
 
         service.ReloadFromDisk();
+        bool upgradedExisting = false;
 
-        // Cleanly retire prototype v2.3 sine-wave demos during upgrade
+        // Backfill DefaultValue & Braun double-clock guard on existing v3.0 libraries
+        foreach (WallpaperItem existing in service.Config.Wallpapers)
+        {
+            if (string.Equals(existing.Title, "Braun Studio Clock", StringComparison.OrdinalIgnoreCase) && !existing.SuppressDesktopClock)
+            {
+                existing.SuppressDesktopClock = true;
+                upgradedExisting = true;
+            }
+            foreach (WallpaperPropertyDef prop in existing.Properties.Values)
+            {
+                if (string.IsNullOrEmpty(prop.DefaultValue) && !string.IsNullOrEmpty(prop.Value))
+                {
+                    prop.DefaultValue = prop.Value;
+                    upgradedExisting = true;
+                }
+            }
+        }
+        if (upgradedExisting)
+            service.SaveSettingsAndNotify();
+
         foreach (string legacyTitle in new[] { "Field Horizon // Telemetry", "Cobalt Harmonic // Orbit" })
         {
             WallpaperItem? old = service.Config.Wallpapers.FirstOrDefault(
@@ -8402,6 +8752,7 @@ public static class StarterSceneSeeder
             primaryHex: "#FF5A36",
             secondaryHex: "#2AD88E",
             favorite: true,
+            suppressDesktopClock: false,
             scaleLabel: "Contour Density",
             html: BuildTopographicWebGlHtml());
 
@@ -8411,6 +8762,7 @@ public static class StarterSceneSeeder
             primaryHex: "#F5A524",
             secondaryHex: "#3898FF",
             favorite: true,
+            suppressDesktopClock: false,
             scaleLabel: "Sun Elevation",
             html: BuildSolarisWebGlHtml());
 
@@ -8420,6 +8772,7 @@ public static class StarterSceneSeeder
             primaryHex: "#FF5A36",
             secondaryHex: "#F3F1EA",
             favorite: false,
+            suppressDesktopClock: true,
             scaleLabel: "Dial Scale",
             html: BuildStudioClockHtml());
 
@@ -8429,6 +8782,7 @@ public static class StarterSceneSeeder
             primaryHex: "#3898FF",
             secondaryHex: "#2AD88E",
             favorite: false,
+            suppressDesktopClock: false,
             scaleLabel: "Matrix Density",
             html: BuildDotMatrixHtml());
 
@@ -8446,6 +8800,7 @@ public static class StarterSceneSeeder
         string primaryHex,
         string secondaryHex,
         bool favorite,
+        bool suppressDesktopClock,
         string scaleLabel,
         string html)
     {
@@ -8456,8 +8811,10 @@ public static class StarterSceneSeeder
         Directory.CreateDirectory(tempPkg);
         try
         {
+            string suppressJson = suppressDesktopClock ? "true" : "false";
             File.WriteAllText(Path.Combine(tempPkg, "auradesk.json"),
-                $$"""{"title":"{{title}}","entryFile":"index.html","targetFps":60}""");
+                $$"""{"title":"{{title}}","entryFile":"index.html","targetFps":60,"suppressDesktopClock":{{suppressJson}}}""");
+
             File.WriteAllText(Path.Combine(tempPkg, "Properties.json"),
                 $$"""
                 {
@@ -8466,6 +8823,7 @@ public static class StarterSceneSeeder
                   "detailScale": { "type": "slider", "text": "{{scaleLabel}}", "min": 20, "max": 100, "step": 5, "value": 55 }
                 }
                 """);
+
             File.WriteAllText(Path.Combine(tempPkg, "index.html"), html);
 
             string posterTmp = Path.Combine(tempPkg, "preview.png");
@@ -8474,12 +8832,15 @@ public static class StarterSceneSeeder
             WallpaperItem? item = await service.ImportPackageDirectoryAsync(tempPkg);
             if (item is not null)
             {
-                item.Author = "Built-in";
-                item.IsFavorite = favorite;
                 string installedPoster = Path.Combine(item.FolderPath, "preview.png");
-                item.CustomPosterPath = installedPoster;
                 File.Copy(installedPoster, AppPaths.GetPosterCachePath(item.Id), overwrite: true);
-                service.SaveSettingsAndNotify();
+                _ = service.MutateWallpaper(item.Id, w =>
+                {
+                    w.Author = "Built-in";
+                    w.IsFavorite = favorite;
+                    w.SuppressDesktopClock = suppressDesktopClock;
+                    w.CustomPosterPath = installedPoster;
+                });
             }
             return item;
         }
@@ -8499,9 +8860,11 @@ public static class StarterSceneSeeder
         {
             RenderScenePosterPng(tmpImg, title, "#FF5A36", "#3898FF", w: 2560, h: 1600, isDunesLandscape: true);
             WallpaperItem item = await service.ImportMediaFileAsync(tmpImg);
-            item.Title = title;
-            item.Author = "Built-in";
-            service.SaveSettingsAndNotify();
+            _ = service.MutateWallpaper(item.Id, w =>
+            {
+                w.Title = title;
+                w.Author = "Built-in";
+            });
             return item;
         }
         finally
@@ -8561,6 +8924,7 @@ public static class StarterSceneSeeder
 
         RenderTargetBitmap rtb = new(w, h, 96, 96, PixelFormats.Pbgra32);
         rtb.Render(dv);
+
         PngBitmapEncoder enc = new();
         enc.Frames.Add(BitmapFrame.Create(rtb));
         using FileStream fs = File.Create(outputPath);
@@ -9222,6 +9586,86 @@ FILE: AuraDesk.Manager\Themes\FieldInstrumentTheme.xaml
         </Setter>
     </Style>
 
+    <!-- Bespoke Field Chromatic Selector Dropdown -->
+    <Style x:Key="FieldComboBoxItemStyle" TargetType="ComboBoxItem">
+        <Setter Property="FontFamily" Value="{StaticResource InstrumentSansFont}"/>
+        <Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="Foreground" Value="{StaticResource InkPrimaryBrush}"/>
+        <Setter Property="Padding" Value="10,6"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBoxItem">
+                    <Border x:Name="ItemBg" CornerRadius="4" Background="Transparent" Padding="{TemplateBinding Padding}" Margin="2,1">
+                        <ContentPresenter VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter TargetName="ItemBg" Property="Background" Value="#253040"/>
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="ItemBg" Property="Background" Value="{StaticResource CobaltPulseWellBrush}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="FieldComboBoxStyle" TargetType="ComboBox">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource FieldKeyboardFocusVisual}"/>
+        <Setter Property="FontFamily" Value="{StaticResource InstrumentSansFont}"/>
+        <Setter Property="FontSize" Value="12.5"/>
+        <Setter Property="Foreground" Value="{StaticResource InkPrimaryBrush}"/>
+        <Setter Property="ItemContainerStyle" Value="{StaticResource FieldComboBoxItemStyle}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="SnapsToDevicePixels" Value="True"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBox">
+                    <Grid>
+                        <ToggleButton x:Name="ToggleButton" Focusable="False" ClickMode="Press"
+                                      IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Border x:Name="Well" CornerRadius="6" Background="{StaticResource WellRecessedBrush}"
+                                            BorderBrush="#263142" BorderThickness="1" Padding="10,7">
+                                        <DockPanel LastChildFill="False">
+                                            <TextBlock DockPanel.Dock="Right" Text="&#x25BE;" FontSize="11"
+                                                       Foreground="{StaticResource InkSecondaryBrush}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                        </DockPanel>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Well" Property="BorderBrush" Value="#39485F"/>
+                                        </Trigger>
+                                        <Trigger Property="IsChecked" Value="True">
+                                            <Setter TargetName="Well" Property="BorderBrush" Value="{StaticResource CobaltPulseBrush}"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                        </ToggleButton>
+                        <ContentPresenter x:Name="ContentSite" IsHitTestVisible="False"
+                                          Content="{TemplateBinding SelectionBoxItem}"
+                                          ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                          Margin="11,6,28,6" VerticalAlignment="Center" HorizontalAlignment="Left"/>
+                        <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" Focusable="False"
+                               IsOpen="{TemplateBinding IsDropDownOpen}" PopupAnimation="Fade">
+                            <Border MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                                    MaxHeight="240" Margin="0,3,0,0" Padding="3" CornerRadius="6"
+                                    Background="#181F2A" BorderBrush="#324054" BorderThickness="1">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                </ScrollViewer>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
 </ResourceDictionary>
 
 --------------------------------------------------------------------
@@ -9246,7 +9690,7 @@ public sealed class WallpaperCardViewModel : INotifyPropertyChanged
     private bool _isOptimizing;
     private string _optimizeStatusText = "Optimize";
 
-    public WallpaperItem Model { get; }
+    public WallpaperItem Model { get; private set; }
     public string Id => Model.Id;
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -9256,6 +9700,24 @@ public sealed class WallpaperCardViewModel : INotifyPropertyChanged
         Model = model;
         _title = model.Title;
         _isFavorite = model.IsFavorite;
+    }
+
+    public void RebindModel(WallpaperItem latestModel)
+    {
+        Model = latestModel;
+        if (_title != latestModel.Title)
+        {
+            _title = latestModel.Title;
+            Notify(nameof(Title));
+        }
+        if (_isFavorite != latestModel.IsFavorite)
+        {
+            _isFavorite = latestModel.IsFavorite;
+            Notify(nameof(IsFavorite));
+            Notify(nameof(StarFillBrush));
+            Notify(nameof(StarStrokeBrush));
+        }
+        RefreshComputedState();
     }
 
     public ImageSource? Thumbnail
@@ -9408,6 +9870,7 @@ public sealed class WallpaperCardViewModel : INotifyPropertyChanged
     {
         Notify(nameof(NeedsOptimization));
         Notify(nameof(OptimizeActionVisibility));
+        Notify(nameof(CustomizeBadgeVisibility));
         Notify(nameof(KindSubtitle));
         Notify(nameof(BadgeLabel));
         Notify(nameof(BadgeForeground));
@@ -9433,6 +9896,7 @@ FILE: AuraDesk.Manager\Views\LibraryPage.xaml
     <UserControl.Resources>
         <ContextMenu x:Key="WallpaperCardContextMenu" Background="#181F2A" BorderBrush="#324054" BorderThickness="1" Padding="4">
             <MenuItem Header="Apply to Desktop" Click="OnMenuApplyClick" Foreground="#F3F1EA"/>
+            <MenuItem Header="Customize..." Click="OnMenuCustomizeClick" Foreground="#3898FF"/>
             <MenuItem Header="Favorite / Unfavorite" Click="OnMenuFavoriteClick" Foreground="#F3F1EA"/>
             <MenuItem Header="Rename..." Click="OnMenuRenameClick" Foreground="#F3F1EA"/>
             <MenuItem Header="Optimize Video for Battery" Click="OnMenuOptimizeClick" Foreground="#2AD88E"/>
@@ -9466,6 +9930,8 @@ FILE: AuraDesk.Manager\Views\LibraryPage.xaml
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                             <Button x:Name="ModeCloneBtn" Content="Same on All Screens" Click="OnTargetCloneClick"
                                     Style="{StaticResource FieldSecondaryKeycapStyle}" Padding="10,4" FontSize="11.5"/>
+                            <Button x:Name="ModeSpanBtn" Content="Span Across Screens" Click="OnTargetSpanClick"
+                                    Style="{StaticResource FieldSecondaryKeycapStyle}" Padding="10,4" FontSize="11.5" Margin="6,0,0,0"/>
                             <Button x:Name="ModePerScreenBtn" Content="Different Per Screen" Click="OnTargetPerScreenClick"
                                     Style="{StaticResource FieldSecondaryKeycapStyle}" Padding="10,4" FontSize="11.5" Margin="6,0,0,0"/>
                         </StackPanel>
@@ -9560,7 +10026,6 @@ FILE: AuraDesk.Manager\Views\LibraryPage.xaml
                         <WrapPanel Orientation="Horizontal"/>
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
-
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="{x:Type vm:WallpaperCardViewModel}">
                         <Button Margin="0,0,16,16" Cursor="Hand"
@@ -9569,7 +10034,7 @@ FILE: AuraDesk.Manager\Views\LibraryPage.xaml
                                 ContextMenu="{StaticResource WallpaperCardContextMenu}"
                                 FocusVisualStyle="{StaticResource FieldKeyboardFocusVisual}"
                                 AutomationProperties.Name="{Binding Title}"
-                                ToolTip="Click to apply to desktop • Right-click for more options">
+                                ToolTip="Click to apply to desktop • Right-click for Customize &amp; more options">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
                                     <Border x:Name="CardRoot" Width="256" Padding="6" CornerRadius="8"
@@ -9619,7 +10084,6 @@ FILE: AuraDesk.Manager\Views\LibraryPage.xaml
                                             <!-- Card Footer: Title + Favorite Star + Trash Button -->
                                             <DockPanel LastChildFill="True" Margin="4,9,2,3">
                                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0,0,0">
-                                                    <!-- Favorite Star Button -->
                                                     <Button Click="OnCardFavoriteClick" Padding="5" Cursor="Hand"
                                                             ToolTip="Toggle Favorite" FocusVisualStyle="{StaticResource FieldKeyboardFocusVisual}">
                                                         <Button.Template>
@@ -9638,7 +10102,6 @@ FILE: AuraDesk.Manager\Views\LibraryPage.xaml
                                                         </Button.Template>
                                                     </Button>
 
-                                                    <!-- Quick Trash Button (Protected by 6s Undo Toast!) -->
                                                     <Button Click="OnCardDeleteClick" Padding="5" Cursor="Hand"
                                                             ToolTip="Move to Trash (with Undo)" FocusVisualStyle="{StaticResource FieldKeyboardFocusVisual}">
                                                         <Button.Template>
@@ -9737,7 +10200,6 @@ public partial class LibraryPage : UserControl
         _monitors = DisplayTopologyScanner.QueryConnectedMonitors();
         _targetMonitorDevice ??= _monitors.FirstOrDefault()?.DeviceName;
 
-        // Preserve existing ViewModel instances where possible so ongoing optimizations keep live progress!
         Dictionary<string, WallpaperCardViewModel> existingMap = _allCards.ToDictionary(c => c.Id, StringComparer.OrdinalIgnoreCase);
         _allCards.Clear();
 
@@ -9750,9 +10212,7 @@ public partial class LibraryPage : UserControl
             }
             else
             {
-                vm.Title = item.Title;
-                vm.IsFavorite = item.IsFavorite;
-                vm.RefreshComputedState();
+                vm.RebindModel(item);
                 vm.Thumbnail ??= await ThumbnailService.LoadZeroLockThumbnailAsync(item, 320);
             }
 
@@ -9763,7 +10223,6 @@ public partial class LibraryPage : UserControl
         SyncSelectionAndFilter();
         await RefreshDisplayHeaderAsync();
 
-        // Automatically optimize newly imported raw videos in background when enabled!
         if (_service.Config.AutoOptimizeImportedVideos && !AppPaths.IsHermeticTestProfile)
         {
             WallpaperCardViewModel? newestRawVideo = _allCards.LastOrDefault(c => c.NeedsOptimization && !c.IsOptimizing && c.IsActiveOnDesktop);
@@ -9779,6 +10238,7 @@ public partial class LibraryPage : UserControl
 
         Brush vermil  = (Brush)FindResource("SignalVermilionBrush");
         Brush restCap = (Brush)FindResource("KeycapRestBrush");
+
         foreach (Button fb in new[] { FilterAllBtn, FilterFavBtn, FilterAnimBtn, FilterImgBtn })
             fb.Background = string.Equals(fb.Tag?.ToString(), _activeFilter, StringComparison.OrdinalIgnoreCase) ? vermil : restCap;
 
@@ -9796,7 +10256,7 @@ public partial class LibraryPage : UserControl
             EmptyTitleText.Text = _allCards.Count == 0 ? "Your wallpaper library is empty" : "No matching wallpapers";
             EmptyDescText.Text = _activeFilter == "FAV"
                 ? "Click the star icon on any wallpaper card to pin it to your Favorites."
-                : "Drop any MP4 video, image, or .ZIP pack anywhere in this window—or restore the built-in scenes.";
+                : "Drop any MP4 video, image, HTML scene, or .ZIP pack anywhere in this window—or restore the built-in scenes.";
         }
 
         if (_selectedVm is null || !_allCards.Contains(_selectedVm))
@@ -9822,7 +10282,6 @@ public partial class LibraryPage : UserControl
         {
             SingleDisplayStrip.Visibility = Visibility.Visible;
             MultiDisplayStage.Visibility = Visibility.Collapsed;
-
             ConnectedMonitorInfo? m = _monitors.FirstOrDefault();
             SingleDisplayText.Text = m is not null
                 ? $"Laptop Display ({m.Width}\u00D7{m.Height} \u2022 {m.RefreshHz} Hz)"
@@ -9839,26 +10298,31 @@ public partial class LibraryPage : UserControl
 
         Brush cobalt  = (Brush)FindResource("CobaltPulseBrush");
         Brush restCap = (Brush)FindResource("KeycapRestBrush");
-        Brush inkPri  = (Brush)FindResource("InkPrimaryBrush");
-        bool perScreen = _service.Config.MonitorLayout == MultiMonitorMode.PerMonitor;
+        MultiMonitorMode layout = _service.Config.MonitorLayout;
+        bool perScreen = layout == MultiMonitorMode.PerMonitor;
 
-        ModeCloneBtn.Background     = !perScreen ? cobalt : restCap;
+        ModeCloneBtn.Background     = layout == MultiMonitorMode.Clone ? cobalt : restCap;
+        ModeSpanBtn.Background      = layout == MultiMonitorMode.Span ? cobalt : restCap;
         ModePerScreenBtn.Background = perScreen ? cobalt : restCap;
-        MultiStageTitle.Text = perScreen && _targetMonitorDevice is not null
-            ? $"Choose a wallpaper for {_targetMonitorDevice}"
-            : $"Showing same wallpaper on all {_monitors.Count} displays";
+
+        MultiStageTitle.Text = layout switch
+        {
+            MultiMonitorMode.PerMonitor when _targetMonitorDevice is not null => $"Choose a wallpaper for {_targetMonitorDevice}",
+            MultiMonitorMode.Span => $"Spanning wallpaper continuously across {_monitors.Count} displays",
+            _ => $"Showing same wallpaper on all {_monitors.Count} displays"
+        };
 
         foreach (ConnectedMonitorInfo mon in _monitors)
         {
             string? assignedId = perScreen && _service.Config.MonitorAssignments.TryGetValue(mon.DeviceName, out string? cid)
                 ? cid
                 : _service.Config.DefaultWallpaperId;
-
-            WallpaperItem? activeWp = _service.Config.Wallpapers.FirstOrDefault(w => w.Id == assignedId);
+            WallpaperItem? activeWp = _service.GetWallpaperById(assignedId);
             bool targeted = !perScreen || string.Equals(_targetMonitorDevice, mon.DeviceName, StringComparison.OrdinalIgnoreCase);
 
             double h = 76.0;
             double w = Math.Clamp(h * mon.Width / Math.Max(1.0, mon.Height), 112.0, 184.0);
+
             Border bezel = new()
             {
                 Width = w, Height = h, Margin = new Thickness(8, 2, 8, 2),
@@ -9866,7 +10330,8 @@ public partial class LibraryPage : UserControl
                 Background = new SolidColorBrush(Color.FromRgb(18, 23, 31)),
                 BorderBrush = targeted ? cobalt : new SolidColorBrush(Color.FromRgb(44, 54, 70)),
                 BorderThickness = new Thickness(targeted ? 2 : 1),
-                Padding = new Thickness(3), Cursor = Cursors.Hand
+                Padding = new Thickness(3), Cursor = Cursors.Hand,
+                ToolTip = $"{mon.DeviceName} ({mon.Width}\u00D7{mon.Height} @ {mon.RefreshHz} Hz)"
             };
 
             if (activeWp is not null)
@@ -9887,7 +10352,6 @@ public partial class LibraryPage : UserControl
                 foreach (var c in _allCards) c.IsActiveOnDesktop = IsItemActiveOnCurrentTarget(c.Id);
                 await RefreshDisplayHeaderAsync();
             };
-
             MonitorStagePanel.Children.Add(bezel);
         }
     }
@@ -9906,17 +10370,20 @@ public partial class LibraryPage : UserControl
     private async Task ApplyCardToDesktopAsync(WallpaperCardViewModel vm)
     {
         _selectedVm = vm;
-        foreach (WallpaperCardViewModel c in _allCards)
-        {
-            c.IsSelected = ReferenceEquals(c, vm);
-            c.IsActiveOnDesktop = ReferenceEquals(c, vm);
-        }
-
-        _onSelectionChanged(vm.Model);
         _service.ReloadFromDisk();
         _service.Config.PowerMode = PowerOverrideMode.Automatic;
         string? targetMon = _service.Config.MonitorLayout == MultiMonitorMode.PerMonitor ? _targetMonitorDevice : null;
         _ = await _service.ActivateWallpaperAsync(vm.Id, targetMon);
+
+        foreach (WallpaperCardViewModel c in _allCards)
+        {
+            if (_service.GetWallpaperById(c.Id) is { } fresh)
+                c.RebindModel(fresh);
+            c.IsSelected = ReferenceEquals(c, vm);
+            c.IsActiveOnDesktop = IsItemActiveOnCurrentTarget(c.Id);
+        }
+
+        _onSelectionChanged(vm.Model);
         await RefreshDisplayHeaderAsync();
     }
 
@@ -9938,7 +10405,6 @@ public partial class LibraryPage : UserControl
         if (vm.IsOptimizing || !vm.NeedsOptimization) return;
         vm.IsOptimizing = true;
         vm.OptimizeStatusText = "0%";
-
         if (!silentStart)
             HostWindow?.ShowToast($"Optimizing '{vm.Title}' for smooth looping & battery life...");
 
@@ -9946,9 +10412,13 @@ public partial class LibraryPage : UserControl
         {
             Progress<double> prog = new(p => vm.OptimizeStatusText = $"{p:F0}%");
             double savedPct = await LaptopOptimizerService.OptimizeExistingItemInPlaceAsync(vm.Model, _service, prog);
+            if (_service.GetWallpaperById(vm.Id) is { } fresh)
+                vm.RebindModel(fresh);
             vm.Thumbnail = await ThumbnailService.LoadZeroLockThumbnailAsync(vm.Model, 320);
             vm.IsOptimizing = false;
             vm.RefreshComputedState();
+            if (ReferenceEquals(_selectedVm, vm))
+                _onSelectionChanged(vm.Model);
 
             HostWindow?.ShowToast(savedPct >= 5.0
                 ? $"Optimized '{vm.Title}' — {savedPct:F0}% lower GPU power & seamless loop ready."
@@ -9972,11 +10442,9 @@ public partial class LibraryPage : UserControl
 
     private void ToggleFavorite(WallpaperCardViewModel vm)
     {
-        vm.IsFavorite = !vm.IsFavorite;
-        _service.ReloadFromDisk();
-        WallpaperItem? persisted = _service.Config.Wallpapers.FirstOrDefault(w => w.Id == vm.Id);
-        if (persisted is not null) persisted.IsFavorite = vm.IsFavorite;
-        _service.SaveSettingsAndNotify();
+        bool nextFav = !vm.IsFavorite;
+        vm.IsFavorite = nextFav;
+        _ = _service.MutateWallpaper(vm.Id, w => w.IsFavorite = nextFav);
         if (_activeFilter == "FAV") SyncSelectionAndFilter();
     }
 
@@ -9996,12 +10464,10 @@ public partial class LibraryPage : UserControl
         _allCards.Remove(vm);
         _visibleCards.Remove(vm);
 
-        // Remove from config immediately (keeping files on disk until 6s Undo window expires!)
         await _service.DeleteWallpaperZeroLockAsync(vm.Id, deleteLibraryFiles: false);
 
         foreach (var c in _allCards)
             c.IsActiveOnDesktop = IsItemActiveOnCurrentTarget(c.Id);
-
         SyncSelectionAndFilter();
         await RefreshDisplayHeaderAsync();
 
@@ -10042,10 +10508,9 @@ public partial class LibraryPage : UserControl
         {
             string clean = RenameInputBox.Text.Trim();
             _renamingVm.Title = clean;
-            _service.ReloadFromDisk();
-            WallpaperItem? persisted = _service.Config.Wallpapers.FirstOrDefault(w => w.Id == _renamingVm.Id);
-            if (persisted is not null) persisted.Title = clean;
-            _service.SaveSettingsAndNotify();
+            _ = _service.MutateWallpaper(_renamingVm.Id, w => w.Title = clean);
+            if (ReferenceEquals(_selectedVm, _renamingVm))
+                _onSelectionChanged(_renamingVm.Model);
             _ = RefreshDisplayHeaderAsync();
         }
         _renamingVm = null;
@@ -10054,6 +10519,7 @@ public partial class LibraryPage : UserControl
 
     private void OnRenameCommitClick(object sender, RoutedEventArgs e) => CommitInlineRename();
     private void OnRenameCancelClick(object sender, RoutedEventArgs e) { _renamingVm = null; RenameBar.Visibility = Visibility.Collapsed; }
+
     private void OnRenameBoxKeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.Enter) { CommitInlineRename(); e.Handled = true; }
@@ -10066,10 +10532,21 @@ public partial class LibraryPage : UserControl
             : null;
 
     private async void OnMenuApplyClick(object sender, RoutedEventArgs e) { if (GetMenuCardVm(sender) is { } vm) await ApplyCardToDesktopAsync(vm); }
+    private void OnMenuCustomizeClick(object sender, RoutedEventArgs e)
+    {
+        if (GetMenuCardVm(sender) is { } vm)
+        {
+            _selectedVm = vm;
+            foreach (WallpaperCardViewModel c in _allCards)
+                c.IsSelected = ReferenceEquals(c, vm);
+            HostWindow?.OpenInspectorForWallpaper(vm.Model);
+        }
+    }
     private void OnMenuFavoriteClick(object sender, RoutedEventArgs e) { if (GetMenuCardVm(sender) is { } vm) ToggleFavorite(vm); }
     private void OnMenuRenameClick(object sender, RoutedEventArgs e) { if (GetMenuCardVm(sender) is { } vm) BeginInlineRename(vm); }
     private async void OnMenuOptimizeClick(object sender, RoutedEventArgs e) { if (GetMenuCardVm(sender) is { } vm) await OptimizeCardInPlaceAsync(vm, silentStart: false); }
     private async void OnMenuDeleteClick(object sender, RoutedEventArgs e) { if (GetMenuCardVm(sender) is { } vm) await StageUndoableDeleteAsync(vm); }
+
     private void OnMenuRevealClick(object sender, RoutedEventArgs e)
     {
         if (GetMenuCardVm(sender) is { } vm && Directory.Exists(vm.Model.FolderPath))
@@ -10114,6 +10591,13 @@ public partial class LibraryPage : UserControl
         await RefreshGalleryAsync();
     }
 
+    private async void OnTargetSpanClick(object sender, RoutedEventArgs e)
+    {
+        _service.Config.MonitorLayout = MultiMonitorMode.Span;
+        _service.SaveSettingsAndNotify();
+        await RefreshGalleryAsync();
+    }
+
     private async void OnTargetPerScreenClick(object sender, RoutedEventArgs e)
     {
         _service.Config.MonitorLayout = MultiMonitorMode.PerMonitor;
@@ -10148,6 +10632,7 @@ FILE: AuraDesk.Manager\Views\OverlaysPage.xaml
 <UserControl x:Class="AuraDesk.Manager.Views.OverlaysPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="24,18">
         <StackPanel MaxWidth="860" HorizontalAlignment="Left">
             <!-- Header & Preview Mode Switcher -->
@@ -10157,7 +10642,6 @@ FILE: AuraDesk.Manager\Views\OverlaysPage.xaml
                     <TextBlock Text="Click or drag inside the preview screen to position your desktop clock."
                                Style="{StaticResource FieldBodySecondaryStyle}" Margin="0,2,0,0"/>
                 </StackPanel>
-
                 <Border DockPanel.Dock="Right" VerticalAlignment="Bottom" Style="{StaticResource FieldRecessedWellStyle}" CornerRadius="6" Padding="3">
                     <StackPanel Orientation="Horizontal">
                         <Button x:Name="PreviewStillBtn" Content="Desktop Clock" Click="OnPreviewStillClick"
@@ -10176,7 +10660,6 @@ FILE: AuraDesk.Manager\Views\OverlaysPage.xaml
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
 
-                    <!-- Interactive Monitor Bezel (Click or drag anywhere inside to move clock anchor!) -->
                     <Border Grid.Column="0" Width="364" Height="206" CornerRadius="8" Background="#161D27"
                             BorderBrush="#2F3B4E" BorderThickness="1.5" Padding="5">
                         <Grid ClipToBounds="True">
@@ -10188,8 +10671,6 @@ FILE: AuraDesk.Manager\Views\OverlaysPage.xaml
                                     ToolTip="Click or drag to snap the clock to any corner or edge">
                                 <Grid>
                                     <Image x:Name="PreviewBackdropImg" Stretch="UniformToFill" Opacity="0.88" IsHitTestVisible="False"/>
-
-                                    <!-- Subtle 6-Point Snap Anchor Guides -->
                                     <UniformGrid Rows="2" Columns="3" Margin="14,12" IsHitTestVisible="False" Opacity="0.35">
                                         <Ellipse Width="5" Height="5" Fill="#96A1B0" HorizontalAlignment="Left" VerticalAlignment="Top"/>
                                         <Ellipse Width="5" Height="5" Fill="#96A1B0" HorizontalAlignment="Center" VerticalAlignment="Top"/>
@@ -10224,7 +10705,6 @@ FILE: AuraDesk.Manager\Views\OverlaysPage.xaml
                                 </Grid>
                             </Border>
 
-                            <!-- Focus Chronometer Preview -->
                             <Border x:Name="FocusPreviewLayer" Visibility="Collapsed" CornerRadius="4" Background="#030406">
                                 <Grid>
                                     <Ellipse Width="128" Height="128" Stroke="#1E2634" StrokeThickness="2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -10242,7 +10722,6 @@ FILE: AuraDesk.Manager\Views\OverlaysPage.xaml
                         </Grid>
                     </Border>
 
-                    <!-- Right Quick Controls beside Preview -->
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="22,0,0,0">
                         <TextBlock x:Name="AnchorReadoutText" Text="Position: Bottom Left"
                                    FontSize="14.5" FontWeight="SemiBold" Foreground="{StaticResource InkPrimaryBrush}"/>
@@ -10250,7 +10729,6 @@ FILE: AuraDesk.Manager\Views\OverlaysPage.xaml
                                    Text="Click any corner or top/bottom center inside the preview monitor on the left to move your desktop clock."
                                    Style="{StaticResource FieldBodySecondaryStyle}" TextWrapping="Wrap" Margin="0,4,0,14"/>
 
-                        <!-- Time Format 12h / 24h -->
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                             <Button x:Name="Fmt24Btn" Content="24-Hour (18:34)" Click="OnFormat24Click"
                                     Style="{StaticResource FieldSecondaryKeycapStyle}" Padding="11,5" FontSize="12"/>
@@ -10293,7 +10771,7 @@ FILE: AuraDesk.Manager\Views\OverlaysPage.xaml
                     <DockPanel LastChildFill="False" Margin="0,0,0,12">
                         <StackPanel DockPanel.Dock="Left">
                             <TextBlock Text="Show Time &amp; Date" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource InkPrimaryBrush}"/>
-                            <TextBlock Text="Displays time and date when motion is paused on battery." Style="{StaticResource FieldBodySecondaryStyle}"/>
+                            <TextBlock Text="Displays time and date seamlessly across both AC live wallpapers and battery mode." Style="{StaticResource FieldBodySecondaryStyle}"/>
                         </StackPanel>
                         <CheckBox x:Name="ClockSwitch" DockPanel.Dock="Right" Style="{StaticResource FieldSlideSwitchStyle}" Click="OnSettingToggled"/>
                     </DockPanel>
@@ -10733,7 +11211,6 @@ public partial class PowerRulesPage : UserControl
 {
     private const string RunRegPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string RunValueName = "AuraDesk";
-
     private readonly LibraryManagerService _service;
 
     public PowerRulesPage(LibraryManagerService service)
@@ -10766,8 +11243,9 @@ public partial class PowerRulesPage : UserControl
             using RegistryKey? key = Registry.CurrentUser.CreateSubKey(RunRegPath, writable: true);
             if (StartupSwitch.IsChecked == true)
             {
-                string coreExe = System.IO.Path.Combine(AppContext.BaseDirectory, "AuraDesk.Core.exe");
-                key?.SetValue(RunValueName, $"\"{coreExe}\" --silent", RegistryValueKind.String);
+                string coreExe = MainWindow.ResolveCoreDaemonExePath();
+                if (File.Exists(coreExe))
+                    key?.SetValue(RunValueName, $"\"{coreExe}\" --silent", RegistryValueKind.String);
             }
             else
             {
@@ -10783,9 +11261,9 @@ public partial class PowerRulesPage : UserControl
         _service.SaveSettingsAndNotify();
     }
 
-    private void OnBatteryEcoClick(object sender, RoutedEventArgs e)       => SetBatteryPolicy(BatteryMotionPolicy.EcoStillOnBattery);
-    private void OnBatterySmartPlayClick(object sender, RoutedEventArgs e) => SetBatteryPolicy(BatteryMotionPolicy.PlayUntilBatterySaver);
-    private void OnBatteryAlwaysPlayClick(object sender, RoutedEventArgs e)=> SetBatteryPolicy(BatteryMotionPolicy.AlwaysPlayLive);
+    private void OnBatteryEcoClick(object sender, RoutedEventArgs e)        => SetBatteryPolicy(BatteryMotionPolicy.EcoStillOnBattery);
+    private void OnBatterySmartPlayClick(object sender, RoutedEventArgs e)  => SetBatteryPolicy(BatteryMotionPolicy.PlayUntilBatterySaver);
+    private void OnBatteryAlwaysPlayClick(object sender, RoutedEventArgs e) => SetBatteryPolicy(BatteryMotionPolicy.AlwaysPlayLive);
 
     private void SetBatteryPolicy(BatteryMotionPolicy policy)
     {
@@ -12938,10 +13416,13 @@ internal sealed class WebSurfaceWindow : IDisposable
         if (_disposed || Handle == 0) return;
 
         _activeItem = cfg.Wallpaper;
+        nint zAfter = (nint)cfg.DefViewHwndValue;
 
         _ = WorkerNative.SetWindowPos(
-            Handle, 0, cfg.RelX, cfg.RelY, cfg.Width, cfg.Height,
-            WorkerNative.SWP_NOZORDER | WorkerNative.SWP_NOACTIVATE | WorkerNative.SWP_NOOWNERZORDER | WorkerNative.SWP_NOSENDCHANGING);
+            Handle,
+            zAfter,
+            cfg.RelX, cfg.RelY, cfg.Width, cfg.Height,
+            (zAfter != 0 ? 0u : WorkerNative.SWP_NOZORDER) | WorkerNative.SWP_NOACTIVATE | WorkerNative.SWP_NOOWNERZORDER | WorkerNative.SWP_NOSENDCHANGING);
 
         if (_controller is null)
         {
@@ -13021,15 +13502,13 @@ internal sealed class WebSurfaceWindow : IDisposable
             SyncActiveItemStateToPage();
         }
 
-        nint zAfter = (nint)cfg.DefViewHwndValue;
+        _ = WorkerNative.ShowWindow(Handle, WorkerNative.SW_SHOWNOACTIVATE);
         if (zAfter != 0)
         {
             _ = WorkerNative.SetWindowPos(
                 Handle, zAfter, cfg.RelX, cfg.RelY, cfg.Width, cfg.Height,
                 WorkerNative.SWP_NOACTIVATE | WorkerNative.SWP_NOOWNERZORDER | WorkerNative.SWP_NOSENDCHANGING);
         }
-
-        _ = WorkerNative.ShowWindow(Handle, WorkerNative.SW_SHOWNOACTIVATE);
 
         await ControlPipeChannel.SendOnceAsync(ControlPipeNames.WorkerToCore, new PipeEnvelope
         {

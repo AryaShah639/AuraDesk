@@ -54,17 +54,39 @@ public static partial class LaptopOptimizerService
     [LibraryImport("user32.dll", EntryPoint = "EnumDisplaySettingsW", StringMarshalling = StringMarshalling.Utf16)]
     private static unsafe partial int EnumDisplaySettingsW(string? lpszDeviceName, int iModeNum, DEVMODEW* lpDevMode);
 
-    public static unsafe (uint Width, uint Height, uint RefreshHz) GetNativePrimaryPanelMode()
+    public static (uint Width, uint Height, uint RefreshHz) GetNativePrimaryPanelMode() =>
+        GetNativeDisplayMode(null);
+
+    public static unsafe (uint Width, uint Height, uint RefreshHz) GetNativeDisplayMode(string? deviceName)
     {
         DEVMODEW dm = default;
         dm.dmSize = (ushort)sizeof(DEVMODEW);
-        if (EnumDisplaySettingsW(null, EnumCurrentSettings, &dm) != 0 && dm.dmPelsWidth >= 640 && dm.dmPelsHeight >= 480)
+        if (EnumDisplaySettingsW(deviceName, EnumCurrentSettings, &dm) != 0 && dm.dmPelsWidth >= 640 && dm.dmPelsHeight >= 480)
         {
             uint evenW = dm.dmPelsWidth & ~1u;
             uint evenH = dm.dmPelsHeight & ~1u;
             return (evenW, evenH, dm.dmDisplayFrequency > 0 ? dm.dmDisplayFrequency : 60u);
         }
         return (1920u, 1080u, 60u);
+    }
+
+    public static (uint Width, uint Height) GetBestTargetPanelDimensions()
+    {
+        var (maxW, maxH, _) = GetNativePrimaryPanelMode();
+        try
+        {
+            foreach (var mon in DisplayTopologyScanner.QueryConnectedMonitors())
+            {
+                var (mw, mh, _) = GetNativeDisplayMode(mon.DeviceName);
+                if ((ulong)mw * mh > (ulong)maxW * maxH)
+                {
+                    maxW = mw;
+                    maxH = mh;
+                }
+            }
+        }
+        catch { }
+        return (Math.Min(maxW, 3840u), Math.Min(maxH, 2160u));
     }
 
     public static async Task<bool> IsHevcHardwareEncoderAvailableAsync()
@@ -122,7 +144,6 @@ public static partial class LaptopOptimizerService
         return tempOut;
     }
 
-    // Effortless 1-Click / Auto In-Place Video Optimization (Zero Duplicate Clutter!)
     public static async Task<double> OptimizeExistingItemInPlaceAsync(
         WallpaperItem target,
         LibraryManagerService libraryService,
@@ -148,9 +169,8 @@ public static partial class LaptopOptimizerService
             : 60.0;
         TimeSpan srcDuration = probeClip.OriginalDuration;
 
-        // Gracefully bake 1.0s seamless loop whenever clip is >= 3.2s; shorter loops transcode cleanly without failing
         bool bakeLoop = srcDuration >= TimeSpan.FromSeconds(3.2);
-        var (panelW, panelH, _) = GetNativePrimaryPanelMode();
+        var (panelW, panelH) = GetBestTargetPanelDimensions();
         var (outW, outH) = ComputeAspectPreservingEvenDimensions(srcW, srcH, panelW, panelH);
         uint targetFps = target.TargetFps == 60 ? 60u : 30u;
 
@@ -158,7 +178,6 @@ public static partial class LaptopOptimizerService
         string oldFolder = target.FolderPath;
         string newDir = Path.Combine(AppPaths.LibraryDir, $"opt_{Guid.NewGuid():N}"[..16]);
         Directory.CreateDirectory(newDir);
-
         const string entryName = "optimized_loop.mp4";
         string finalOutPath = Path.Combine(newDir, entryName);
         string? stage1TempPath = null;
@@ -166,6 +185,7 @@ public static partial class LaptopOptimizerService
         try
         {
             StorageFile transcodeInput = srcFile;
+
             if (bakeLoop)
             {
                 stage1TempPath = Path.Combine(Path.GetTempPath(), $"auradesk_inplace_{Guid.NewGuid():N}.mp4");
@@ -174,11 +194,13 @@ public static partial class LaptopOptimizerService
 
                 MediaComposition comp = await BuildHeadTrimmedSeamlessLoopCompositionAsync(srcFile, srcDuration, srcW, srcH);
                 MediaEncodingProfile stage1Profile = CreateTargetProfile(useHevc: false, outW, outH, targetFps, highIntermediateBitrate: true);
+
                 var stage1Op = comp.RenderToFileAsync(stage1File, MediaTrimmingPreference.Precise, stage1Profile);
                 stage1Op.Progress = (_, p) => progress?.Report(p * 0.55);
                 var stage1Res = await stage1Op.AsTask(ct);
                 if (stage1Res != TranscodeFailureReason.None)
                     throw new InvalidOperationException($"Loop composition failed: {stage1Res}");
+
                 transcodeInput = stage1File;
             }
 
@@ -204,32 +226,30 @@ public static partial class LaptopOptimizerService
 
             MediaClip outClip = await MediaClip.CreateFromFileAsync(finalFile);
             VideoEncodingProperties outProps = outClip.GetVideoEncodingProperties();
+
             double srcPixelRate = (double)srcW * srcH * srcFps;
             double outPixelRate = (double)outProps.Width * outProps.Height * targetFps;
             double reductionPct = srcPixelRate > 0 ? Math.Max(0.0, (1.0 - (outPixelRate / srcPixelRate)) * 100.0) : 0.0;
-
-            // Swap target item in-place and notify Core.exe so Chromium immediately switches to newDir!
-            libraryService.ReloadFromDisk();
-            WallpaperItem? persisted = libraryService.Config.Wallpapers.FirstOrDefault(w => w.Id == target.Id);
-            if (persisted is not null)
-            {
-                persisted.FolderPath = newDir;
-                persisted.EntryFile = entryName;
-                persisted.Kind = WallpaperKind.Video;
-                persisted.TargetFps = (int)targetFps;
-                persisted.IsLaptopOptimized = true;
-            }
 
             target.FolderPath = newDir;
             target.EntryFile = entryName;
             target.Kind = WallpaperKind.Video;
             target.TargetFps = (int)targetFps;
+            target.EnableAcAudio = false;
             target.IsLaptopOptimized = true;
-
             _ = await ThumbnailService.EnsurePosterCachedAsync(target);
-            libraryService.SaveSettingsAndNotify();
 
-            // Clean up old heavy raw directory once Chromium drops handle
+            libraryService.ReloadFromDisk();
+            libraryService.MutateWallpaper(target.Id, w =>
+            {
+                w.FolderPath = newDir;
+                w.EntryFile = entryName;
+                w.Kind = WallpaperKind.Video;
+                w.TargetFps = (int)targetFps;
+                w.EnableAcAudio = false;
+                w.IsLaptopOptimized = true;
+            }, persistAndNotify: true);
+
             if (!string.IsNullOrWhiteSpace(oldFolder) &&
                 !string.Equals(oldFolder, newDir, StringComparison.OrdinalIgnoreCase) &&
                 Directory.Exists(oldFolder) &&
@@ -286,7 +306,7 @@ public static partial class LaptopOptimizerService
         if (options.BakeSeamlessOneSecondLoop && srcDuration < TimeSpan.FromSeconds(3.0))
             throw new InvalidOperationException($"Seamless 1.0s loop requires a clip >= 3.0s (current: {srcDuration.TotalSeconds:F1}s).");
 
-        var (panelW, panelH, _) = GetNativePrimaryPanelMode();
+        var (panelW, panelH) = GetBestTargetPanelDimensions();
         var (outW, outH) = ComputeAspectPreservingEvenDimensions(srcW, srcH, panelW, panelH);
         uint targetFps = options.TargetFps == 60 ? 60u : 30u;
 
@@ -294,7 +314,6 @@ public static partial class LaptopOptimizerService
         string id = Guid.NewGuid().ToString("N")[..12];
         string itemDir = Path.Combine(AppPaths.LibraryDir, $"opt_{id}");
         Directory.CreateDirectory(itemDir);
-
         string entryName = "optimized_loop.mp4";
         string finalOutPath = Path.Combine(itemDir, entryName);
         string? stage1TempPath = null;
@@ -302,6 +321,7 @@ public static partial class LaptopOptimizerService
         try
         {
             StorageFile transcodeInput = srcFile;
+
             if (options.BakeSeamlessOneSecondLoop)
             {
                 stage1TempPath = Path.Combine(Path.GetTempPath(), $"auradesk_loopstage_{id}.mp4");
@@ -310,16 +330,19 @@ public static partial class LaptopOptimizerService
 
                 MediaComposition comp = await BuildHeadTrimmedSeamlessLoopCompositionAsync(srcFile, srcDuration, srcW, srcH);
                 MediaEncodingProfile stage1Profile = CreateTargetProfile(useHevc: false, outW, outH, targetFps, highIntermediateBitrate: true);
+
                 var stage1Op = comp.RenderToFileAsync(stage1File, MediaTrimmingPreference.Precise, stage1Profile);
                 stage1Op.Progress = (_, p) => progress?.Report(p * 0.55);
                 var stage1Res = await stage1Op.AsTask(ct);
                 if (stage1Res != TranscodeFailureReason.None)
                     throw new InvalidOperationException($"Loop composition failed: {stage1Res}");
+
                 transcodeInput = stage1File;
             }
 
             bool canHevc = options.UseHevc && await IsHevcHardwareEncoderAvailableAsync();
             MediaEncodingProfile finalProfile = CreateTargetProfile(canHevc, outW, outH, targetFps, highIntermediateBitrate: false);
+
             using (File.Create(finalOutPath)) { }
             StorageFile finalFile = await StorageFile.GetFileFromPathAsync(finalOutPath);
 
@@ -348,6 +371,7 @@ public static partial class LaptopOptimizerService
             double srcPixelRate = (double)srcW * srcH * srcFps;
             double outPixelRate = (double)outProps.Width * outProps.Height * outFpsActual;
             double reductionPct = srcPixelRate > 0 ? (1.0 - (outPixelRate / srcPixelRate)) * 100.0 : 0.0;
+
             double seamDelta = options.BakeSeamlessOneSecondLoop
                 ? await MeasureBoundaryMeanRgbDeltaAsync(finalFile, outClip.OriginalDuration)
                 : 0.0;
@@ -403,6 +427,7 @@ public static partial class LaptopOptimizerService
         {
             TimeSpan sliceStart = TimeSpan.FromTicks((step * oneSec.Ticks) / CrossfadeSteps);
             TimeSpan sliceEnd = TimeSpan.FromTicks(((step + 1) * oneSec.Ticks) / CrossfadeSteps);
+
             MediaClip slice = headBase.Clone();
             slice.TrimTimeFromStart = sliceStart;
             slice.TrimTimeFromEnd = originalDuration - sliceEnd;
@@ -439,7 +464,6 @@ public static partial class LaptopOptimizerService
         uint targetBitrate = (uint)Math.Clamp(pixelsPerSec * (useHevc ? 0.055 : 0.075), 1_200_000, 14_000_000);
         if (highIntermediateBitrate)
             targetBitrate = Math.Min(targetBitrate * 2, 24_000_000u);
-
         profile.Video.Bitrate = targetBitrate;
         return profile;
     }
@@ -465,6 +489,7 @@ public static partial class LaptopOptimizerService
 
         byte[] firstPixels = await GrabBgraThumbnailBytesAsync(comp, TimeSpan.Zero);
         byte[] lastPixels = await GrabBgraThumbnailBytesAsync(comp, tailSample);
+
         int len = Math.Min(firstPixels.Length, lastPixels.Length);
         if (len < 4) return 255.0;
 

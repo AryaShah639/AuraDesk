@@ -29,10 +29,9 @@ public partial class MainWindow : FluentWindow
     private readonly DispatcherTimer _telemetryTimer;
     private readonly DispatcherTimer _toastTimer;
 
-    private LibraryPage _libraryPage;
+    private readonly LibraryPage _libraryPage;
     private readonly OverlaysPage _overlaysPage;
     private readonly PowerRulesPage _powerPage;
-
     private int _activeBayIndex;
     private bool _inspectorOpen;
     private Action? _pendingToastUndo;
@@ -45,7 +44,7 @@ public partial class MainWindow : FluentWindow
         InitializeComponent();
         EnsureCoreDaemonRunning();
 
-        _inspectorRenderer = new PropertySchemaRenderer(() => _libraryService.SaveSettingsAndNotify());
+        _inspectorRenderer = new PropertySchemaRenderer(_libraryService, msg => ShowToast(msg));
         _libraryPage = new LibraryPage(_libraryService, OnWallpaperSelectedForInspector);
         _overlaysPage = new OverlaysPage(_libraryService);
         _powerPage = new PowerRulesPage(_libraryService);
@@ -99,6 +98,7 @@ public partial class MainWindow : FluentWindow
         _pendingToastUndo = null;
         _pendingToastCommit = null;
         ToastBanner.Visibility = Visibility.Collapsed;
+
         undo?.Invoke();
         await _libraryPage.RefreshGalleryAsync();
     }
@@ -108,6 +108,7 @@ public partial class MainWindow : FluentWindow
         _toastTimer.Stop();
         ToastBanner.Visibility = Visibility.Collapsed;
         _pendingToastUndo = null;
+
         Func<Task>? commit = _pendingToastCommit;
         _pendingToastCommit = null;
         if (commit is not null)
@@ -119,15 +120,20 @@ public partial class MainWindow : FluentWindow
     private void OnWallpaperSelectedForInspector(WallpaperItem? item)
     {
         _inspectorRenderer.PopulateInspectorControls(InspectorStack, item);
-        if (item is not null && item.Properties.Count > 0 && _activeBayIndex == 0 && !_inspectorOpen)
-            SetInspectorDrawerOpen(true);
+    }
+
+    public void OpenInspectorForWallpaper(WallpaperItem? item)
+    {
+        if (_activeBayIndex != 0) SwitchToBay(0);
+        _inspectorRenderer.PopulateInspectorControls(InspectorStack, item);
+        SetInspectorDrawerOpen(true);
     }
 
     private void SetInspectorDrawerOpen(bool open)
     {
         _inspectorOpen = open;
         bool visible = open && _activeBayIndex == 0;
-        InspectorColumn.Width = visible ? new GridLength(292) : new GridLength(0);
+        InspectorColumn.Width = visible ? new GridLength(304) : new GridLength(0);
         InspectorBayBorder.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
         ToggleInspectorBtn.Background = (Brush)FindResource(visible ? "CobaltPulseBrush" : "KeycapRestBrush");
     }
@@ -140,14 +146,8 @@ public partial class MainWindow : FluentWindow
 
     private void OnCloseInspectorClick(object sender, RoutedEventArgs e) => SetInspectorDrawerOpen(false);
 
-    private static void EnsureCoreDaemonRunning()
+    public static string ResolveCoreDaemonExePath()
     {
-        if (Mutex.TryOpenExisting(@"Local\AuraDesk_Core_SingleInstance", out Mutex? existing))
-        {
-            existing.Dispose();
-            return;
-        }
-
         string corePath = Path.Combine(AppContext.BaseDirectory, "AuraDesk.Core.exe");
         if (!File.Exists(corePath))
         {
@@ -156,7 +156,18 @@ public partial class MainWindow : FluentWindow
                 AppContext.BaseDirectory, "..", "..", "..", "..",
                 "AuraDesk.Core", "bin", cfg, "net10.0-windows", "AuraDesk.Core.exe"));
         }
+        return corePath;
+    }
 
+    private static void EnsureCoreDaemonRunning()
+    {
+        if (Mutex.TryOpenExisting(@"Local\AuraDesk_Core_SingleInstance", out Mutex? existing))
+        {
+            existing.Dispose();
+            return;
+        }
+
+        string corePath = ResolveCoreDaemonExePath();
         if (File.Exists(corePath))
             _ = Process.Start(new ProcessStartInfo(corePath) { UseShellExecute = false });
     }
@@ -222,6 +233,7 @@ public partial class MainWindow : FluentWindow
         _libraryService.ReloadFromDisk();
         _libraryService.Config.BatteryPolicy = BatteryMotionPolicy.PlayUntilBatterySaver;
         _libraryService.SaveSettingsAndNotify();
+
         ShowToast("Live wallpapers enabled on battery (auto-pauses in Battery Saver).", "Undo", () =>
         {
             _libraryService.ReloadFromDisk();
@@ -287,6 +299,7 @@ public partial class MainWindow : FluentWindow
         {
             Button b = buttons.ElementAt(i);
             b.ApplyTemplate();
+
             if (b.Template.FindName("NavCard", b) is Border card &&
                 b.Template.FindName("ActiveBar", b) is Border bar &&
                 b.Template.FindName("NavIcon", b) is ShapePath icon &&
@@ -307,9 +320,9 @@ public partial class MainWindow : FluentWindow
     {
         OpenFileDialog dlg = new()
         {
-            Title = "Add Wallpaper (Video, Image, or .ZIP Pack)",
+            Title = "Add Wallpaper (Video, Image, HTML Scene, or .ZIP Pack)",
             Multiselect = true,
-            Filter = "All Supported Wallpapers|*.mp4;*.webm;*.mkv;*.mov;*.gif;*.jpg;*.jpeg;*.png;*.webp;*.bmp;*.zip;*.html|Videos (*.mp4;*.webm;*.mov;*.mkv)|*.mp4;*.webm;*.mov;*.mkv|Images & GIFs (*.jpg;*.png;*.webp;*.gif)|*.jpg;*.jpeg;*.png;*.webp;*.gif;*.bmp|Wallpaper Packs (*.zip)|*.zip"
+            Filter = "All Supported Wallpapers|*.mp4;*.webm;*.mkv;*.mov;*.gif;*.jpg;*.jpeg;*.png;*.webp;*.bmp;*.zip;*.html;*.htm|Videos (*.mp4;*.webm;*.mov;*.mkv)|*.mp4;*.webm;*.mov;*.mkv|Images & GIFs (*.jpg;*.png;*.webp;*.gif)|*.jpg;*.jpeg;*.png;*.webp;*.gif;*.bmp|Web Scenes & Packs (*.zip;*.html)|*.zip;*.html;*.htm"
         };
 
         if (dlg.ShowDialog(this) == true)
@@ -368,7 +381,7 @@ public partial class MainWindow : FluentWindow
         {
             if (Directory.Exists(p))
             {
-                WallpaperItem? pkg = await _libraryService.ImportPackageDirectoryAsync(p);
+                WallpaperItem? pkg = await _libraryService.ImportPackageDirectoryAsync(p, allowSingleHtmlFallback: true);
                 if (pkg is not null) lastImported = pkg;
                 else unsupportedCount++;
             }
@@ -383,9 +396,9 @@ public partial class MainWindow : FluentWindow
                 }
                 else if (string.Equals(ext, ".html", StringComparison.OrdinalIgnoreCase) || string.Equals(ext, ".htm", StringComparison.OrdinalIgnoreCase))
                 {
-                    string? parentDir = Path.GetDirectoryName(p);
-                    if (parentDir is not null)
-                        lastImported = await _libraryService.ImportPackageDirectoryAsync(parentDir) ?? lastImported;
+                    WallpaperItem? htmlItem = await _libraryService.ImportStandaloneHtmlFileAsync(p);
+                    if (htmlItem is not null) lastImported = htmlItem;
+                    else unsupportedCount++;
                 }
                 else if (DirectMediaExtensions.Contains(ext))
                 {
@@ -403,12 +416,12 @@ public partial class MainWindow : FluentWindow
             _ = await _libraryService.ActivateWallpaperAsync(lastImported.Id);
             await _libraryPage.RefreshGalleryAsync();
             SwitchToBay(0);
-            OnWallpaperSelectedForInspector(lastImported);
+            OnWallpaperSelectedForInspector(_libraryService.GetWallpaperById(lastImported.Id) ?? lastImported);
             ShowToast($"Applied '{lastImported.Title}' to your desktop.");
         }
         else if (unsupportedCount > 0)
         {
-            ShowToast("Unsupported file format — try MP4, WebM, GIF, PNG, JPG, or a .ZIP wallpaper pack.", isWarning: true);
+            ShowToast("Unsupported file or folder — try MP4, WebM, GIF, PNG, JPG, HTML, or a .ZIP wallpaper pack.", isWarning: true);
         }
     }
 
@@ -420,32 +433,32 @@ public partial class MainWindow : FluentWindow
         {
             ZipFile.ExtractToDirectory(zipPath, extractDir);
 
-            // Check root or single nested subfolder for scene package
-            WallpaperItem? pkg = await _libraryService.ImportPackageDirectoryAsync(extractDir);
+            WallpaperItem? pkg = await _libraryService.ImportPackageDirectoryAsync(extractDir, allowSingleHtmlFallback: true);
             if (pkg is not null)
             {
-                if (pkg.Title == "Untitled Wallpaper") pkg.Title = Path.GetFileNameWithoutExtension(zipPath);
-                _libraryService.SaveSettingsAndNotify();
-                return pkg;
+                if (pkg.Title == "Untitled Wallpaper" || pkg.Title.StartsWith("auradesk_zip_", StringComparison.OrdinalIgnoreCase))
+                {
+                    _ = _libraryService.MutateWallpaper(pkg.Id, w => w.Title = Path.GetFileNameWithoutExtension(zipPath));
+                }
+                return _libraryService.GetWallpaperById(pkg.Id) ?? pkg;
             }
 
             string[] subDirs = Directory.GetDirectories(extractDir);
             if (subDirs.Length == 1)
             {
-                pkg = await _libraryService.ImportPackageDirectoryAsync(subDirs.First());
+                pkg = await _libraryService.ImportPackageDirectoryAsync(subDirs[0], allowSingleHtmlFallback: true);
                 if (pkg is not null) return pkg;
             }
 
-            // Otherwise import first valid video/image inside the archive
             string? media = Directory.EnumerateFiles(extractDir, "*.*", SearchOption.AllDirectories)
                 .FirstOrDefault(f => DirectMediaExtensions.Contains(Path.GetExtension(f)));
             if (media is not null)
             {
                 WallpaperItem item = await _libraryService.ImportMediaFileAsync(media);
-                item.Title = Path.GetFileNameWithoutExtension(zipPath);
-                _libraryService.SaveSettingsAndNotify();
-                return item;
+                _ = _libraryService.MutateWallpaper(item.Id, w => w.Title = Path.GetFileNameWithoutExtension(zipPath));
+                return _libraryService.GetWallpaperById(item.Id) ?? item;
             }
+
             return null;
         }
         catch

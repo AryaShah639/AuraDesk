@@ -136,12 +136,7 @@ internal sealed unsafe class DesktopAttacher : IDisposable
             {
                 if (Win32Native.IsWindow(webHwnd) != 0)
                 {
-                    if (zAnchor != 0)
-                    {
-                        _ = Win32Native.SetWindowPos(
-                            webHwnd, zAnchor, 0, 0, 0, 0,
-                            Win32Native.SWP_ASYNCWINDOWPOS | Win32Native.SWP_NOMOVE | Win32Native.SWP_NOSIZE | Win32Native.SWP_NOACTIVATE | Win32Native.SWP_NOOWNERZORDER | Win32Native.SWP_NOSENDCHANGING);
-                    }
+                    // Worker.Web positions webHwnd directly under hud.Handle on its own STA thread; Core stacks host under webHwnd.
                     zAnchor = webHwnd;
                 }
                 else

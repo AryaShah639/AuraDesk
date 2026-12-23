@@ -133,16 +133,16 @@ public partial class App : Application
             await Task.Delay(300);
             var wp = await window.Service.ImportPackageDirectoryAsync(pkgDir)
                      ?? throw new InvalidOperationException("Failed importing web package.");
+
             _ = await window.Service.ActivateWallpaperAsync(wp.Id);
             await Task.Delay(500);
 
             DateTime writeBefore = File.GetLastWriteTimeUtc(AppPaths.ConfigPath);
-            await using PropertySchemaRenderer renderer = new(() => window.Service.SaveSettingsAndNotify());
+            await using PropertySchemaRenderer renderer = new(window.Service);
 
             for (int step = 0; step < 120; step++)
             {
                 string colorVal = $"hsl({(step * 3) % 360}, 85%, 50%)";
-                wp.Properties["accentHue"].Value = colorVal;
                 renderer.StreamLiveDeltaWithoutDiskWrite(wp.Id, "accentHue", colorVal);
                 await Task.Delay(10);
             }
@@ -150,7 +150,7 @@ public partial class App : Application
             DateTime writeDuringDrag = File.GetLastWriteTimeUtc(AppPaths.ConfigPath);
             bool zeroDiskWritesDuringDrag = (writeBefore == writeDuringDrag);
 
-            window.Service.SaveSettingsAndNotify();
+            _ = window.Service.MutateWallpaper(wp.Id, w => w.Properties["accentHue"].Value = "#22D3EE");
             DateTime writeAfterRelease = File.GetLastWriteTimeUtc(AppPaths.ConfigPath);
             bool persistedOnRelease = (writeAfterRelease > writeDuringDrag);
 

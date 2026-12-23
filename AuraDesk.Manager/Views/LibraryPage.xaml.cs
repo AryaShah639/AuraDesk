@@ -48,7 +48,6 @@ public partial class LibraryPage : UserControl
         _monitors = DisplayTopologyScanner.QueryConnectedMonitors();
         _targetMonitorDevice ??= _monitors.FirstOrDefault()?.DeviceName;
 
-        // Preserve existing ViewModel instances where possible so ongoing optimizations keep live progress!
         Dictionary<string, WallpaperCardViewModel> existingMap = _allCards.ToDictionary(c => c.Id, StringComparer.OrdinalIgnoreCase);
         _allCards.Clear();
 
@@ -61,9 +60,7 @@ public partial class LibraryPage : UserControl
             }
             else
             {
-                vm.Title = item.Title;
-                vm.IsFavorite = item.IsFavorite;
-                vm.RefreshComputedState();
+                vm.RebindModel(item);
                 vm.Thumbnail ??= await ThumbnailService.LoadZeroLockThumbnailAsync(item, 320);
             }
 
@@ -74,7 +71,6 @@ public partial class LibraryPage : UserControl
         SyncSelectionAndFilter();
         await RefreshDisplayHeaderAsync();
 
-        // Automatically optimize newly imported raw videos in background when enabled!
         if (_service.Config.AutoOptimizeImportedVideos && !AppPaths.IsHermeticTestProfile)
         {
             WallpaperCardViewModel? newestRawVideo = _allCards.LastOrDefault(c => c.NeedsOptimization && !c.IsOptimizing && c.IsActiveOnDesktop);
@@ -90,6 +86,7 @@ public partial class LibraryPage : UserControl
 
         Brush vermil  = (Brush)FindResource("SignalVermilionBrush");
         Brush restCap = (Brush)FindResource("KeycapRestBrush");
+
         foreach (Button fb in new[] { FilterAllBtn, FilterFavBtn, FilterAnimBtn, FilterImgBtn })
             fb.Background = string.Equals(fb.Tag?.ToString(), _activeFilter, StringComparison.OrdinalIgnoreCase) ? vermil : restCap;
 
@@ -107,7 +104,7 @@ public partial class LibraryPage : UserControl
             EmptyTitleText.Text = _allCards.Count == 0 ? "Your wallpaper library is empty" : "No matching wallpapers";
             EmptyDescText.Text = _activeFilter == "FAV"
                 ? "Click the star icon on any wallpaper card to pin it to your Favorites."
-                : "Drop any MP4 video, image, or .ZIP pack anywhere in this window—or restore the built-in scenes.";
+                : "Drop any MP4 video, image, HTML scene, or .ZIP pack anywhere in this window—or restore the built-in scenes.";
         }
 
         if (_selectedVm is null || !_allCards.Contains(_selectedVm))
@@ -133,7 +130,6 @@ public partial class LibraryPage : UserControl
         {
             SingleDisplayStrip.Visibility = Visibility.Visible;
             MultiDisplayStage.Visibility = Visibility.Collapsed;
-
             ConnectedMonitorInfo? m = _monitors.FirstOrDefault();
             SingleDisplayText.Text = m is not null
                 ? $"Laptop Display ({m.Width}\u00D7{m.Height} \u2022 {m.RefreshHz} Hz)"
@@ -150,26 +146,31 @@ public partial class LibraryPage : UserControl
 
         Brush cobalt  = (Brush)FindResource("CobaltPulseBrush");
         Brush restCap = (Brush)FindResource("KeycapRestBrush");
-        Brush inkPri  = (Brush)FindResource("InkPrimaryBrush");
-        bool perScreen = _service.Config.MonitorLayout == MultiMonitorMode.PerMonitor;
+        MultiMonitorMode layout = _service.Config.MonitorLayout;
+        bool perScreen = layout == MultiMonitorMode.PerMonitor;
 
-        ModeCloneBtn.Background     = !perScreen ? cobalt : restCap;
+        ModeCloneBtn.Background     = layout == MultiMonitorMode.Clone ? cobalt : restCap;
+        ModeSpanBtn.Background      = layout == MultiMonitorMode.Span ? cobalt : restCap;
         ModePerScreenBtn.Background = perScreen ? cobalt : restCap;
-        MultiStageTitle.Text = perScreen && _targetMonitorDevice is not null
-            ? $"Choose a wallpaper for {_targetMonitorDevice}"
-            : $"Showing same wallpaper on all {_monitors.Count} displays";
+
+        MultiStageTitle.Text = layout switch
+        {
+            MultiMonitorMode.PerMonitor when _targetMonitorDevice is not null => $"Choose a wallpaper for {_targetMonitorDevice}",
+            MultiMonitorMode.Span => $"Spanning wallpaper continuously across {_monitors.Count} displays",
+            _ => $"Showing same wallpaper on all {_monitors.Count} displays"
+        };
 
         foreach (ConnectedMonitorInfo mon in _monitors)
         {
             string? assignedId = perScreen && _service.Config.MonitorAssignments.TryGetValue(mon.DeviceName, out string? cid)
                 ? cid
                 : _service.Config.DefaultWallpaperId;
-
-            WallpaperItem? activeWp = _service.Config.Wallpapers.FirstOrDefault(w => w.Id == assignedId);
+            WallpaperItem? activeWp = _service.GetWallpaperById(assignedId);
             bool targeted = !perScreen || string.Equals(_targetMonitorDevice, mon.DeviceName, StringComparison.OrdinalIgnoreCase);
 
             double h = 76.0;
             double w = Math.Clamp(h * mon.Width / Math.Max(1.0, mon.Height), 112.0, 184.0);
+
             Border bezel = new()
             {
                 Width = w, Height = h, Margin = new Thickness(8, 2, 8, 2),
@@ -177,7 +178,8 @@ public partial class LibraryPage : UserControl
                 Background = new SolidColorBrush(Color.FromRgb(18, 23, 31)),
                 BorderBrush = targeted ? cobalt : new SolidColorBrush(Color.FromRgb(44, 54, 70)),
                 BorderThickness = new Thickness(targeted ? 2 : 1),
-                Padding = new Thickness(3), Cursor = Cursors.Hand
+                Padding = new Thickness(3), Cursor = Cursors.Hand,
+                ToolTip = $"{mon.DeviceName} ({mon.Width}\u00D7{mon.Height} @ {mon.RefreshHz} Hz)"
             };
 
             if (activeWp is not null)
@@ -198,7 +200,6 @@ public partial class LibraryPage : UserControl
                 foreach (var c in _allCards) c.IsActiveOnDesktop = IsItemActiveOnCurrentTarget(c.Id);
                 await RefreshDisplayHeaderAsync();
             };
-
             MonitorStagePanel.Children.Add(bezel);
         }
     }
@@ -217,17 +218,20 @@ public partial class LibraryPage : UserControl
     private async Task ApplyCardToDesktopAsync(WallpaperCardViewModel vm)
     {
         _selectedVm = vm;
-        foreach (WallpaperCardViewModel c in _allCards)
-        {
-            c.IsSelected = ReferenceEquals(c, vm);
-            c.IsActiveOnDesktop = ReferenceEquals(c, vm);
-        }
-
-        _onSelectionChanged(vm.Model);
         _service.ReloadFromDisk();
         _service.Config.PowerMode = PowerOverrideMode.Automatic;
         string? targetMon = _service.Config.MonitorLayout == MultiMonitorMode.PerMonitor ? _targetMonitorDevice : null;
         _ = await _service.ActivateWallpaperAsync(vm.Id, targetMon);
+
+        foreach (WallpaperCardViewModel c in _allCards)
+        {
+            if (_service.GetWallpaperById(c.Id) is { } fresh)
+                c.RebindModel(fresh);
+            c.IsSelected = ReferenceEquals(c, vm);
+            c.IsActiveOnDesktop = IsItemActiveOnCurrentTarget(c.Id);
+        }
+
+        _onSelectionChanged(vm.Model);
         await RefreshDisplayHeaderAsync();
     }
 
@@ -249,7 +253,6 @@ public partial class LibraryPage : UserControl
         if (vm.IsOptimizing || !vm.NeedsOptimization) return;
         vm.IsOptimizing = true;
         vm.OptimizeStatusText = "0%";
-
         if (!silentStart)
             HostWindow?.ShowToast($"Optimizing '{vm.Title}' for smooth looping & battery life...");
 
@@ -257,9 +260,13 @@ public partial class LibraryPage : UserControl
         {
             Progress<double> prog = new(p => vm.OptimizeStatusText = $"{p:F0}%");
             double savedPct = await LaptopOptimizerService.OptimizeExistingItemInPlaceAsync(vm.Model, _service, prog);
+            if (_service.GetWallpaperById(vm.Id) is { } fresh)
+                vm.RebindModel(fresh);
             vm.Thumbnail = await ThumbnailService.LoadZeroLockThumbnailAsync(vm.Model, 320);
             vm.IsOptimizing = false;
             vm.RefreshComputedState();
+            if (ReferenceEquals(_selectedVm, vm))
+                _onSelectionChanged(vm.Model);
 
             HostWindow?.ShowToast(savedPct >= 5.0
                 ? $"Optimized '{vm.Title}' — {savedPct:F0}% lower GPU power & seamless loop ready."
@@ -283,11 +290,9 @@ public partial class LibraryPage : UserControl
 
     private void ToggleFavorite(WallpaperCardViewModel vm)
     {
-        vm.IsFavorite = !vm.IsFavorite;
-        _service.ReloadFromDisk();
-        WallpaperItem? persisted = _service.Config.Wallpapers.FirstOrDefault(w => w.Id == vm.Id);
-        if (persisted is not null) persisted.IsFavorite = vm.IsFavorite;
-        _service.SaveSettingsAndNotify();
+        bool nextFav = !vm.IsFavorite;
+        vm.IsFavorite = nextFav;
+        _ = _service.MutateWallpaper(vm.Id, w => w.IsFavorite = nextFav);
         if (_activeFilter == "FAV") SyncSelectionAndFilter();
     }
 
@@ -307,12 +312,10 @@ public partial class LibraryPage : UserControl
         _allCards.Remove(vm);
         _visibleCards.Remove(vm);
 
-        // Remove from config immediately (keeping files on disk until 6s Undo window expires!)
         await _service.DeleteWallpaperZeroLockAsync(vm.Id, deleteLibraryFiles: false);
 
         foreach (var c in _allCards)
             c.IsActiveOnDesktop = IsItemActiveOnCurrentTarget(c.Id);
-
         SyncSelectionAndFilter();
         await RefreshDisplayHeaderAsync();
 
@@ -353,10 +356,9 @@ public partial class LibraryPage : UserControl
         {
             string clean = RenameInputBox.Text.Trim();
             _renamingVm.Title = clean;
-            _service.ReloadFromDisk();
-            WallpaperItem? persisted = _service.Config.Wallpapers.FirstOrDefault(w => w.Id == _renamingVm.Id);
-            if (persisted is not null) persisted.Title = clean;
-            _service.SaveSettingsAndNotify();
+            _ = _service.MutateWallpaper(_renamingVm.Id, w => w.Title = clean);
+            if (ReferenceEquals(_selectedVm, _renamingVm))
+                _onSelectionChanged(_renamingVm.Model);
             _ = RefreshDisplayHeaderAsync();
         }
         _renamingVm = null;
@@ -365,6 +367,7 @@ public partial class LibraryPage : UserControl
 
     private void OnRenameCommitClick(object sender, RoutedEventArgs e) => CommitInlineRename();
     private void OnRenameCancelClick(object sender, RoutedEventArgs e) { _renamingVm = null; RenameBar.Visibility = Visibility.Collapsed; }
+
     private void OnRenameBoxKeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.Enter) { CommitInlineRename(); e.Handled = true; }
@@ -377,10 +380,21 @@ public partial class LibraryPage : UserControl
             : null;
 
     private async void OnMenuApplyClick(object sender, RoutedEventArgs e) { if (GetMenuCardVm(sender) is { } vm) await ApplyCardToDesktopAsync(vm); }
+    private void OnMenuCustomizeClick(object sender, RoutedEventArgs e)
+    {
+        if (GetMenuCardVm(sender) is { } vm)
+        {
+            _selectedVm = vm;
+            foreach (WallpaperCardViewModel c in _allCards)
+                c.IsSelected = ReferenceEquals(c, vm);
+            HostWindow?.OpenInspectorForWallpaper(vm.Model);
+        }
+    }
     private void OnMenuFavoriteClick(object sender, RoutedEventArgs e) { if (GetMenuCardVm(sender) is { } vm) ToggleFavorite(vm); }
     private void OnMenuRenameClick(object sender, RoutedEventArgs e) { if (GetMenuCardVm(sender) is { } vm) BeginInlineRename(vm); }
     private async void OnMenuOptimizeClick(object sender, RoutedEventArgs e) { if (GetMenuCardVm(sender) is { } vm) await OptimizeCardInPlaceAsync(vm, silentStart: false); }
     private async void OnMenuDeleteClick(object sender, RoutedEventArgs e) { if (GetMenuCardVm(sender) is { } vm) await StageUndoableDeleteAsync(vm); }
+
     private void OnMenuRevealClick(object sender, RoutedEventArgs e)
     {
         if (GetMenuCardVm(sender) is { } vm && Directory.Exists(vm.Model.FolderPath))
@@ -421,6 +435,13 @@ public partial class LibraryPage : UserControl
     private async void OnTargetCloneClick(object sender, RoutedEventArgs e)
     {
         _service.Config.MonitorLayout = MultiMonitorMode.Clone;
+        _service.SaveSettingsAndNotify();
+        await RefreshGalleryAsync();
+    }
+
+    private async void OnTargetSpanClick(object sender, RoutedEventArgs e)
+    {
+        _service.Config.MonitorLayout = MultiMonitorMode.Span;
         _service.SaveSettingsAndNotify();
         await RefreshGalleryAsync();
     }

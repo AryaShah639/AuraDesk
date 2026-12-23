@@ -17,7 +17,7 @@ public sealed class WallpaperCardViewModel : INotifyPropertyChanged
     private bool _isOptimizing;
     private string _optimizeStatusText = "Optimize";
 
-    public WallpaperItem Model { get; }
+    public WallpaperItem Model { get; private set; }
     public string Id => Model.Id;
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -27,6 +27,24 @@ public sealed class WallpaperCardViewModel : INotifyPropertyChanged
         Model = model;
         _title = model.Title;
         _isFavorite = model.IsFavorite;
+    }
+
+    public void RebindModel(WallpaperItem latestModel)
+    {
+        Model = latestModel;
+        if (_title != latestModel.Title)
+        {
+            _title = latestModel.Title;
+            Notify(nameof(Title));
+        }
+        if (_isFavorite != latestModel.IsFavorite)
+        {
+            _isFavorite = latestModel.IsFavorite;
+            Notify(nameof(IsFavorite));
+            Notify(nameof(StarFillBrush));
+            Notify(nameof(StarStrokeBrush));
+        }
+        RefreshComputedState();
     }
 
     public ImageSource? Thumbnail
@@ -179,6 +197,7 @@ public sealed class WallpaperCardViewModel : INotifyPropertyChanged
     {
         Notify(nameof(NeedsOptimization));
         Notify(nameof(OptimizeActionVisibility));
+        Notify(nameof(CustomizeBadgeVisibility));
         Notify(nameof(KindSubtitle));
         Notify(nameof(BadgeLabel));
         Notify(nameof(BadgeForeground));

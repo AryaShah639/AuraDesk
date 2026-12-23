@@ -8,6 +8,7 @@
     <UserControl.Resources>
         <ContextMenu x:Key="WallpaperCardContextMenu" Background="#181F2A" BorderBrush="#324054" BorderThickness="1" Padding="4">
             <MenuItem Header="Apply to Desktop" Click="OnMenuApplyClick" Foreground="#F3F1EA"/>
+            <MenuItem Header="Customize..." Click="OnMenuCustomizeClick" Foreground="#3898FF"/>
             <MenuItem Header="Favorite / Unfavorite" Click="OnMenuFavoriteClick" Foreground="#F3F1EA"/>
             <MenuItem Header="Rename..." Click="OnMenuRenameClick" Foreground="#F3F1EA"/>
             <MenuItem Header="Optimize Video for Battery" Click="OnMenuOptimizeClick" Foreground="#2AD88E"/>
@@ -41,6 +42,8 @@
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                             <Button x:Name="ModeCloneBtn" Content="Same on All Screens" Click="OnTargetCloneClick"
                                     Style="{StaticResource FieldSecondaryKeycapStyle}" Padding="10,4" FontSize="11.5"/>
+                            <Button x:Name="ModeSpanBtn" Content="Span Across Screens" Click="OnTargetSpanClick"
+                                    Style="{StaticResource FieldSecondaryKeycapStyle}" Padding="10,4" FontSize="11.5" Margin="6,0,0,0"/>
                             <Button x:Name="ModePerScreenBtn" Content="Different Per Screen" Click="OnTargetPerScreenClick"
                                     Style="{StaticResource FieldSecondaryKeycapStyle}" Padding="10,4" FontSize="11.5" Margin="6,0,0,0"/>
                         </StackPanel>
@@ -135,7 +138,6 @@
                         <WrapPanel Orientation="Horizontal"/>
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
-
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="{x:Type vm:WallpaperCardViewModel}">
                         <Button Margin="0,0,16,16" Cursor="Hand"
@@ -144,7 +146,7 @@
                                 ContextMenu="{StaticResource WallpaperCardContextMenu}"
                                 FocusVisualStyle="{StaticResource FieldKeyboardFocusVisual}"
                                 AutomationProperties.Name="{Binding Title}"
-                                ToolTip="Click to apply to desktop • Right-click for more options">
+                                ToolTip="Click to apply to desktop • Right-click for Customize &amp; more options">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
                                     <Border x:Name="CardRoot" Width="256" Padding="6" CornerRadius="8"
@@ -194,7 +196,6 @@
                                             <!-- Card Footer: Title + Favorite Star + Trash Button -->
                                             <DockPanel LastChildFill="True" Margin="4,9,2,3">
                                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0,0,0">
-                                                    <!-- Favorite Star Button -->
                                                     <Button Click="OnCardFavoriteClick" Padding="5" Cursor="Hand"
                                                             ToolTip="Toggle Favorite" FocusVisualStyle="{StaticResource FieldKeyboardFocusVisual}">
                                                         <Button.Template>
@@ -213,7 +214,6 @@
                                                         </Button.Template>
                                                     </Button>
 
-                                                    <!-- Quick Trash Button (Protected by 6s Undo Toast!) -->
                                                     <Button Click="OnCardDeleteClick" Padding="5" Cursor="Hand"
                                                             ToolTip="Move to Trash (with Undo)" FocusVisualStyle="{StaticResource FieldKeyboardFocusVisual}">
                                                         <Button.Template>

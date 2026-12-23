@@ -13,7 +13,6 @@ public partial class PowerRulesPage : UserControl
 {
     private const string RunRegPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string RunValueName = "AuraDesk";
-
     private readonly LibraryManagerService _service;
 
     public PowerRulesPage(LibraryManagerService service)
@@ -46,8 +45,9 @@ public partial class PowerRulesPage : UserControl
             using RegistryKey? key = Registry.CurrentUser.CreateSubKey(RunRegPath, writable: true);
             if (StartupSwitch.IsChecked == true)
             {
-                string coreExe = System.IO.Path.Combine(AppContext.BaseDirectory, "AuraDesk.Core.exe");
-                key?.SetValue(RunValueName, $"\"{coreExe}\" --silent", RegistryValueKind.String);
+                string coreExe = MainWindow.ResolveCoreDaemonExePath();
+                if (File.Exists(coreExe))
+                    key?.SetValue(RunValueName, $"\"{coreExe}\" --silent", RegistryValueKind.String);
             }
             else
             {
@@ -63,9 +63,9 @@ public partial class PowerRulesPage : UserControl
         _service.SaveSettingsAndNotify();
     }
 
-    private void OnBatteryEcoClick(object sender, RoutedEventArgs e)       => SetBatteryPolicy(BatteryMotionPolicy.EcoStillOnBattery);
-    private void OnBatterySmartPlayClick(object sender, RoutedEventArgs e) => SetBatteryPolicy(BatteryMotionPolicy.PlayUntilBatterySaver);
-    private void OnBatteryAlwaysPlayClick(object sender, RoutedEventArgs e)=> SetBatteryPolicy(BatteryMotionPolicy.AlwaysPlayLive);
+    private void OnBatteryEcoClick(object sender, RoutedEventArgs e)        => SetBatteryPolicy(BatteryMotionPolicy.EcoStillOnBattery);
+    private void OnBatterySmartPlayClick(object sender, RoutedEventArgs e)  => SetBatteryPolicy(BatteryMotionPolicy.PlayUntilBatterySaver);
+    private void OnBatteryAlwaysPlayClick(object sender, RoutedEventArgs e) => SetBatteryPolicy(BatteryMotionPolicy.AlwaysPlayLive);
 
     private void SetBatteryPolicy(BatteryMotionPolicy policy)
     {

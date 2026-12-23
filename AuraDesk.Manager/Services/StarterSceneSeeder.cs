@@ -9,7 +9,7 @@ namespace AuraDesk.Manager.Services;
 
 public static class StarterSceneSeeder
 {
-    private const string SeedMarkerName = ".starters_v30_seeded";
+    private const string SeedMarkerName = ".starters_v31_seeded";
 
     public static async Task EnsureFirstRunStartersAsync(LibraryManagerService service, bool forceReseed = false)
     {
@@ -21,8 +21,28 @@ public static class StarterSceneSeeder
             return;
 
         service.ReloadFromDisk();
+        bool upgradedExisting = false;
 
-        // Cleanly retire prototype v2.3 sine-wave demos during upgrade
+        // Backfill DefaultValue & Braun double-clock guard on existing v3.0 libraries
+        foreach (WallpaperItem existing in service.Config.Wallpapers)
+        {
+            if (string.Equals(existing.Title, "Braun Studio Clock", StringComparison.OrdinalIgnoreCase) && !existing.SuppressDesktopClock)
+            {
+                existing.SuppressDesktopClock = true;
+                upgradedExisting = true;
+            }
+            foreach (WallpaperPropertyDef prop in existing.Properties.Values)
+            {
+                if (string.IsNullOrEmpty(prop.DefaultValue) && !string.IsNullOrEmpty(prop.Value))
+                {
+                    prop.DefaultValue = prop.Value;
+                    upgradedExisting = true;
+                }
+            }
+        }
+        if (upgradedExisting)
+            service.SaveSettingsAndNotify();
+
         foreach (string legacyTitle in new[] { "Field Horizon // Telemetry", "Cobalt Harmonic // Orbit" })
         {
             WallpaperItem? old = service.Config.Wallpapers.FirstOrDefault(
@@ -37,6 +57,7 @@ public static class StarterSceneSeeder
             primaryHex: "#FF5A36",
             secondaryHex: "#2AD88E",
             favorite: true,
+            suppressDesktopClock: false,
             scaleLabel: "Contour Density",
             html: BuildTopographicWebGlHtml());
 
@@ -46,6 +67,7 @@ public static class StarterSceneSeeder
             primaryHex: "#F5A524",
             secondaryHex: "#3898FF",
             favorite: true,
+            suppressDesktopClock: false,
             scaleLabel: "Sun Elevation",
             html: BuildSolarisWebGlHtml());
 
@@ -55,6 +77,7 @@ public static class StarterSceneSeeder
             primaryHex: "#FF5A36",
             secondaryHex: "#F3F1EA",
             favorite: false,
+            suppressDesktopClock: true,
             scaleLabel: "Dial Scale",
             html: BuildStudioClockHtml());
 
@@ -64,6 +87,7 @@ public static class StarterSceneSeeder
             primaryHex: "#3898FF",
             secondaryHex: "#2AD88E",
             favorite: false,
+            suppressDesktopClock: false,
             scaleLabel: "Matrix Density",
             html: BuildDotMatrixHtml());
 
@@ -81,6 +105,7 @@ public static class StarterSceneSeeder
         string primaryHex,
         string secondaryHex,
         bool favorite,
+        bool suppressDesktopClock,
         string scaleLabel,
         string html)
     {
@@ -91,8 +116,10 @@ public static class StarterSceneSeeder
         Directory.CreateDirectory(tempPkg);
         try
         {
+            string suppressJson = suppressDesktopClock ? "true" : "false";
             File.WriteAllText(Path.Combine(tempPkg, "auradesk.json"),
-                $$"""{"title":"{{title}}","entryFile":"index.html","targetFps":60}""");
+                $$"""{"title":"{{title}}","entryFile":"index.html","targetFps":60,"suppressDesktopClock":{{suppressJson}}}""");
+
             File.WriteAllText(Path.Combine(tempPkg, "Properties.json"),
                 $$"""
                 {
@@ -101,6 +128,7 @@ public static class StarterSceneSeeder
                   "detailScale": { "type": "slider", "text": "{{scaleLabel}}", "min": 20, "max": 100, "step": 5, "value": 55 }
                 }
                 """);
+
             File.WriteAllText(Path.Combine(tempPkg, "index.html"), html);
 
             string posterTmp = Path.Combine(tempPkg, "preview.png");
@@ -109,12 +137,15 @@ public static class StarterSceneSeeder
             WallpaperItem? item = await service.ImportPackageDirectoryAsync(tempPkg);
             if (item is not null)
             {
-                item.Author = "Built-in";
-                item.IsFavorite = favorite;
                 string installedPoster = Path.Combine(item.FolderPath, "preview.png");
-                item.CustomPosterPath = installedPoster;
                 File.Copy(installedPoster, AppPaths.GetPosterCachePath(item.Id), overwrite: true);
-                service.SaveSettingsAndNotify();
+                _ = service.MutateWallpaper(item.Id, w =>
+                {
+                    w.Author = "Built-in";
+                    w.IsFavorite = favorite;
+                    w.SuppressDesktopClock = suppressDesktopClock;
+                    w.CustomPosterPath = installedPoster;
+                });
             }
             return item;
         }
@@ -134,9 +165,11 @@ public static class StarterSceneSeeder
         {
             RenderScenePosterPng(tmpImg, title, "#FF5A36", "#3898FF", w: 2560, h: 1600, isDunesLandscape: true);
             WallpaperItem item = await service.ImportMediaFileAsync(tmpImg);
-            item.Title = title;
-            item.Author = "Built-in";
-            service.SaveSettingsAndNotify();
+            _ = service.MutateWallpaper(item.Id, w =>
+            {
+                w.Title = title;
+                w.Author = "Built-in";
+            });
             return item;
         }
         finally
@@ -196,6 +229,7 @@ public static class StarterSceneSeeder
 
         RenderTargetBitmap rtb = new(w, h, 96, 96, PixelFormats.Pbgra32);
         rtb.Render(dv);
+
         PngBitmapEncoder enc = new();
         enc.Frames.Add(BitmapFrame.Create(rtb));
         using FileStream fs = File.Create(outputPath);
