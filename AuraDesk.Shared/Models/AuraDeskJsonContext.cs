@@ -5,6 +5,7 @@ namespace AuraDesk.Shared.Models;
 
 [JsonSourceGenerationOptions(
     WriteIndented = true,
+    PropertyNameCaseInsensitive = true,
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     UseStringEnumConverter = true,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
@@ -23,6 +24,7 @@ public partial class AuraDeskJsonContext : JsonSerializerContext
 
 [JsonSourceGenerationOptions(
     WriteIndented = false,
+    PropertyNameCaseInsensitive = true,
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     UseStringEnumConverter = true,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]

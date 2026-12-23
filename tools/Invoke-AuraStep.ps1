@@ -120,6 +120,11 @@ function Invoke-StepFromRaw([string]$raw) {
     if ($step.PSObject.Properties['runBuild'] -and ([bool]$step.runBuild -eq $false)) { $shouldBuild = $false }
 
     if ($shouldBuild) {
+        Get-Process AuraDesk.Core, AuraDesk.Worker.Web, AuraDesk.Manager -ErrorAction SilentlyContinue |
+            Where-Object { $_.Path -and $_.Path.StartsWith($RepoRoot, [System.StringComparison]::OrdinalIgnoreCase) } |
+            Stop-Process -Force -ErrorAction SilentlyContinue
+        Start-Sleep -Milliseconds 250
+
         $sw = [System.Diagnostics.Stopwatch]::StartNew()
         $sln = Join-Path $RepoRoot 'AuraDesk.slnx'
         $outLines = & dotnet build $sln -warnaserror -nologo -v quiet 2>&1
@@ -219,29 +224,29 @@ function Invoke-StepFromRaw([string]$raw) {
     if ($touched.Count -gt 0) { [void]$sb.AppendLine("Touched ($($touched.Count)): " + ($touched -join ', ')) }
     if ($commitInfo -ne 'NONE') { [void]$sb.AppendLine("Commit: $commitInfo") }
     if (-not [string]::IsNullOrWhiteSpace($buildOutput) -and -not $buildOk) {
-        [void]$sb.AppendLine("--- BUILD DIAGNOSTICS ---")
+        [void]$sb.AppendLine('--- BUILD DIAGNOSTICS ---')
         [void]$sb.AppendLine($buildOutput)
     }
     if (-not [string]::IsNullOrWhiteSpace($testOutput)) {
-        [void]$sb.AppendLine("--- TEST OUTPUT ---")
+        [void]$sb.AppendLine('--- TEST OUTPUT ---')
         [void]$sb.AppendLine($testOutput)
     }
     if (-not [string]::IsNullOrWhiteSpace($gitShort)) {
-        [void]$sb.AppendLine("--- GIT STATUS ---")
+        [void]$sb.AppendLine('--- GIT STATUS ---')
         [void]$sb.AppendLine($gitShort)
     }
     if ($readDump.Length -gt 0) {
-        [void]$sb.AppendLine("--- READ FILES ---")
+        [void]$sb.AppendLine('--- READ FILES ---')
         [void]$sb.Append($readDump.ToString())
     }
 
     Set-Clipboard -Value $sb.ToString()
-    Write-Host "[AuraStep] Receipt copied to clipboard -> press Ctrl+V in chat!" -ForegroundColor Green
+    Write-Host '[AuraStep] Receipt copied to clipboard -> press Ctrl+V in chat!' -ForegroundColor Green
     return $true
 }
 
 if ($Watch) {
-    Write-Host "[AuraStep Watch] Monitoring clipboard for # AURADESK-STEP-V1 payloads (Ctrl+C to stop)..." -ForegroundColor Cyan
+    Write-Host '[AuraStep Watch] Monitoring clipboard for # AURADESK-STEP-V1 payloads (Ctrl+C to stop)...' -ForegroundColor Cyan
     $lastSeenId = ''
     while ($true) {
         Start-Sleep -Milliseconds 450

@@ -86,7 +86,7 @@ internal static class WebSandboxPolicy
     public static string BuildSyncStateJson(WallpaperItem? item)
     {
         if (item is null)
-            return """{"type":"syncState","props":{}} """;
+            return """{"type":"syncState","props":{}}""";
 
         bool playSound = item.Kind == WallpaperKind.Video && item.EnableAcAudio && !item.IsLaptopOptimized;
         float vol = Math.Clamp(item.AcVolume, 0f, 1f);
@@ -150,16 +150,11 @@ internal static class WebSandboxPolicy
             window.__auraSoftFrozen = false;
             window.__auraTargetInterval = 1000 / (fpsCap === 60 ? 60 : 30);
 
+            const hasSpan = params.has('ox');
             const ox = parseInt(params.get('ox') || '0', 10);
             const oy = parseInt(params.get('oy') || '0', 10);
             const cw = parseInt(params.get('cw') || '0', 10);
             const ch = parseInt(params.get('ch') || '0', 10);
-            if (params.has('ox')) {
-                document.documentElement.style.setProperty('--auradesk-offset-x', ox + 'px');
-                document.documentElement.style.setProperty('--auradesk-offset-y', oy + 'px');
-                if (cw > 0) document.documentElement.style.setProperty('--auradesk-canvas-w', cw + 'px');
-                if (ch > 0) document.documentElement.style.setProperty('--auradesk-canvas-h', ch + 'px');
-            }
 
             const storedProps = Object.create(null);
             const visualState = { fit: 'cover', b: 100, c: 100, s: 100, dim: 0, audioOn: false, vol: 0.5 };
@@ -169,6 +164,14 @@ internal static class WebSandboxPolicy
             function applyVisualAndAudioDom() {
                 const root = document.documentElement;
                 if (!root) return;
+
+                if (hasSpan) {
+                    root.style.setProperty('--auradesk-offset-x', ox + 'px');
+                    root.style.setProperty('--auradesk-offset-y', oy + 'px');
+                    if (cw > 0) root.style.setProperty('--auradesk-canvas-w', cw + 'px');
+                    if (ch > 0) root.style.setProperty('--auradesk-canvas-h', ch + 'px');
+                }
+
                 const isDefaultFilter = visualState.b === 100 && visualState.c === 100 && visualState.s === 100;
                 root.style.filter = isDefaultFilter
                     ? ''
@@ -246,6 +249,7 @@ internal static class WebSandboxPolicy
                 });
             } catch {}
 
+            document.addEventListener('readystatechange', applyVisualAndAudioDom);
             window.addEventListener('DOMContentLoaded', () => {
                 applyVisualAndAudioDom();
                 replayCustomProps(auraListener);

@@ -89,9 +89,13 @@ public partial class App : Application
 
         base.OnStartup(e);
 
+        string[] effectiveArgs = e.Args.Length > 0 ? e.Args : s_startupArgs;
+        string? mode = effectiveArgs.FirstOrDefault();
+
         MainWindow window = new();
         MainWindow = window;
-        window.Show();
+        if (!string.Equals(mode, "--run-regression-suite", StringComparison.OrdinalIgnoreCase))
+            window.Show();
 
         _activateRegistration = ThreadPool.RegisterWaitForSingleObject(
             _activateEvent,
@@ -106,10 +110,10 @@ public partial class App : Application
             null, Timeout.Infinite, executeOnlyOnce: false);
 
 #if DEBUG
-        string[] effectiveArgs = e.Args.Length > 0 ? e.Args : s_startupArgs;
-        string? mode = effectiveArgs.FirstOrDefault();
         if (string.Equals(mode, "--gate4-props-verify", StringComparison.OrdinalIgnoreCase))
             await RunGate4PropertiesZeroDiskVerifyAsync(window);
+        else if (string.Equals(mode, "--run-regression-suite", StringComparison.OrdinalIgnoreCase))
+            await RegressionSuiteRunner.RunAllStudioChecksAsync(window);
 #endif
     }
 

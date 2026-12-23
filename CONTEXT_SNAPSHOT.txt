@@ -1,9 +1,10 @@
 ====================================================================
 AURADESK -- COMPLETE REPOSITORY SNAPSHOT (AryaShah639/AuraDesk)
-Generated UTC: 2026-12-23 17.13.32Z
+Generated UTC: 2026-12-23 17.39.25Z
 ====================================================================
 
 === 1. GIT COMMIT LOG ===
+fe978c2 feat(manager): universal customization, bidirectional color studio, canonical config sync & Z-order lock
 d44d1b6 feat(core,web): persistent AC/battery desktop HUD clock, WebView2 property/audio sync & IPC hardening
 304e937 Fix snapshot generator encoding and publish full CONTEXT_SNAPSHOT.txt
 42fa20e Add README.md, CONTEXT_SNAPSHOT.txt and snapshot updater for GitHub
@@ -23,7 +24,7 @@ a51943c Sprint 0 complete: Pure-Win32 daemon, 26H2 Branch A attacher, 8x8 occlus
   PRESENT: Releases\AuraDesk-win-Portable.zip (90.06 MB | SHA256:79596A8858EC610B)
   PRESENT: Releases\RELEASES (0.1 KB | SHA256:3438DFFD9F1BAA5C)
 
-=== 3. TRACKED SOURCE TREE (82 FILES) ===
+=== 3. TRACKED SOURCE TREE (84 FILES) ===
   - .gitattributes (22 bytes)
   - .gitignore (8557 bytes)
   - ARCHITECTURE_v3.0.md (2221 bytes)
@@ -43,7 +44,7 @@ a51943c Sprint 0 complete: Pure-Win32 daemon, 26H2 Branch A attacher, 8x8 occlus
   - AuraDesk.Core\Monitors\SmTcComInterop.cs (7625 bytes)
   - AuraDesk.Core\NativeMethods.json (81 bytes)
   - AuraDesk.Core\NativeMethods.txt (18 bytes)
-  - AuraDesk.Core\Program.cs (33237 bytes)
+  - AuraDesk.Core\Program.cs (33858 bytes)
   - AuraDesk.Core\Rendering\BatteryScenePainter.cs (28233 bytes)
   - AuraDesk.Core\Rendering\ContrastAnalyzer.cs (2508 bytes)
   - AuraDesk.Core\Rendering\OledOrbitShifter.cs (660 bytes)
@@ -54,12 +55,12 @@ a51943c Sprint 0 complete: Pure-Win32 daemon, 26H2 Branch A attacher, 8x8 occlus
   - AuraDesk.Core\System\GpuAdapterGuard.cs (4045 bytes)
   - AuraDesk.Core\System\JobObjectManager.cs (5234 bytes)
   - AuraDesk.Core\System\ProcessHardening.cs (2356 bytes)
-  - AuraDesk.Core\System\SimulationHarness.cs (5900 bytes)
+  - AuraDesk.Core\System\SimulationHarness.cs (5985 bytes)
   - AuraDesk.Core\Tray\HotkeyController.cs (2312 bytes)
   - AuraDesk.Core\Tray\TrayDarkThemeHelper.cs (825 bytes)
   - AuraDesk.Core\Tray\Win32TrayIcon.cs (7341 bytes)
   - AuraDesk.Manager\App.xaml (783 bytes)
-  - AuraDesk.Manager\App.xaml.cs (6726 bytes)
+  - AuraDesk.Manager\App.xaml.cs (7000 bytes)
   - AuraDesk.Manager\AssemblyInfo.cs (643 bytes)
   - AuraDesk.Manager\AuraDesk.Manager.csproj (863 bytes)
   - AuraDesk.Manager\MainWindow.xaml (20980 bytes)
@@ -68,6 +69,7 @@ a51943c Sprint 0 complete: Pure-Win32 daemon, 26H2 Branch A attacher, 8x8 occlus
   - AuraDesk.Manager\Services\LaptopOptimizerService.cs (22865 bytes)
   - AuraDesk.Manager\Services\LibraryManagerService.cs (11838 bytes)
   - AuraDesk.Manager\Services\PropertySchemaRenderer.cs (35936 bytes)
+  - AuraDesk.Manager\Services\RegressionSuiteRunner.cs (9150 bytes)
   - AuraDesk.Manager\Services\StarterSceneSeeder.cs (20054 bytes)
   - AuraDesk.Manager\Services\ThumbnailService.cs (4328 bytes)
   - AuraDesk.Manager\Themes\FieldIcons.xaml (2584 bytes)
@@ -88,7 +90,7 @@ a51943c Sprint 0 complete: Pure-Win32 daemon, 26H2 Branch A attacher, 8x8 occlus
   - AuraDesk.Shared\Ipc\ReloadSignal.cs (1022 bytes)
   - AuraDesk.Shared\Ipc\TelemetryMmfStore.cs (3544 bytes)
   - AuraDesk.Shared\Models\AppConfig.cs (1512 bytes)
-  - AuraDesk.Shared\Models\AuraDeskJsonContext.cs (1362 bytes)
+  - AuraDesk.Shared\Models\AuraDeskJsonContext.cs (1442 bytes)
   - AuraDesk.Shared\Models\ControlMessages.cs (1266 bytes)
   - AuraDesk.Shared\Models\RuntimeStatusSnapshot.cs (884 bytes)
   - AuraDesk.Shared\Models\WallpaperItem.cs (2631 bytes)
@@ -97,14 +99,15 @@ a51943c Sprint 0 complete: Pure-Win32 daemon, 26H2 Branch A attacher, 8x8 occlus
   - AuraDesk.Worker.Web\app.manifest (824 bytes)
   - AuraDesk.Worker.Web\AuraDesk.Worker.Web.csproj (1272 bytes)
   - AuraDesk.Worker.Web\Interop\WorkerNative.cs (6189 bytes)
-  - AuraDesk.Worker.Web\Program.cs (11106 bytes)
-  - AuraDesk.Worker.Web\WebSandboxPolicy.cs (17984 bytes)
-  - AuraDesk.Worker.Web\WebSurfaceWindow.cs (12885 bytes)
+  - AuraDesk.Worker.Web\Program.cs (11912 bytes)
+  - AuraDesk.Worker.Web\WebSandboxPolicy.cs (18049 bytes)
+  - AuraDesk.Worker.Web\WebSurfaceWindow.cs (14627 bytes)
   - AuraDesk.Worker.Web\Win32StaSynchronizationContext.cs (1500 bytes)
   - build-release.ps1 (1909 bytes)
   - global.json (87 bytes)
   - README.md (2436 bytes)
-  - tools\Invoke-AuraStep.ps1 (12791 bytes)
+  - tools\Invoke-AuraStep.ps1 (12845 bytes)
+  - tools\Invoke-HermeticRegressionSuite.ps1 (10598 bytes)
   - tools\Update-ContextSnapshot.ps1 (3150 bytes)
 
 === 4. FULL UNABRIDGED SOURCE FILES ===
@@ -3611,6 +3614,18 @@ internal static unsafe class Program
                 File.WriteAllText(Path.Combine(AppPaths.LogsDir, "verify_job.txt"), $"JobGuard: WorkerPID={wPid}(InJob={_jobManager.IsPidInJob(wPid)}), BrowserPID={bPid}(InJob={_jobManager.IsPidInJob(bPid)})");
                 return;
             }
+            if (string.Equals(flag, "dump-web-state", StringComparison.OrdinalIgnoreCase))
+            {
+                string outFile = Path.Combine(AppPaths.LogsDir, "web_dom_state.txt");
+                if (File.Exists(outFile)) File.Delete(outFile);
+                if (_webController.WorkerPid <= 0)
+                {
+                    File.WriteAllText(outFile, "WORKER_OFF");
+                    return;
+                }
+                _webController.ForwardEnvelopeToWorker(new PipeEnvelope { Command = PipeCommandKind.SimulationOverride, SimFlag = "dump-web-state" });
+                return;
+            }
             if (string.Equals(flag, "gate4-focus", StringComparison.OrdinalIgnoreCase))
             {
                 string outFile = Path.Combine(AppPaths.LogsDir, "gate4_focus.txt");
@@ -5656,7 +5671,6 @@ internal static class SimulationCliRunner
 
         GC.Collect(2, GCCollectionMode.Aggressive, blocking: true, compacting: true);
         long honestAfterBytes = ProcessHardening.GetPrivateWorkingSetBytes();
-
         double beforeMb = beforeBytes / (1024.0 * 1024.0);
         double honestAfterMb = honestAfterBytes / (1024.0 * 1024.0);
         string trackInfo = string.IsNullOrWhiteSpace(track) ? "NonePlaying" : track;
@@ -5673,7 +5687,6 @@ internal static class SimulationCliRunner
     public static int Execute(string[] args)
     {
         string cmd = args.ElementAtOrDefault(1)?.ToLowerInvariant() ?? "status";
-
         if (cmd == "status")
         {
             Stopwatch sw = Stopwatch.StartNew();
@@ -5695,6 +5708,7 @@ internal static class SimulationCliRunner
             "verify-job"      => Path.Combine(AppPaths.LogsDir, "verify_job.txt"),
             "gate4-focus"     => Path.Combine(AppPaths.LogsDir, "gate4_focus.txt"),
             "honest-audit"    => Path.Combine(AppPaths.LogsDir, "honest_audit.txt"),
+            "dump-web-state"  => Path.Combine(AppPaths.LogsDir, "web_dom_state.txt"),
             _                 => null
         };
         if (resultFile is not null && File.Exists(resultFile))
@@ -6129,9 +6143,13 @@ public partial class App : Application
 
         base.OnStartup(e);
 
+        string[] effectiveArgs = e.Args.Length > 0 ? e.Args : s_startupArgs;
+        string? mode = effectiveArgs.FirstOrDefault();
+
         MainWindow window = new();
         MainWindow = window;
-        window.Show();
+        if (!string.Equals(mode, "--run-regression-suite", StringComparison.OrdinalIgnoreCase))
+            window.Show();
 
         _activateRegistration = ThreadPool.RegisterWaitForSingleObject(
             _activateEvent,
@@ -6146,10 +6164,10 @@ public partial class App : Application
             null, Timeout.Infinite, executeOnlyOnce: false);
 
 #if DEBUG
-        string[] effectiveArgs = e.Args.Length > 0 ? e.Args : s_startupArgs;
-        string? mode = effectiveArgs.FirstOrDefault();
         if (string.Equals(mode, "--gate4-props-verify", StringComparison.OrdinalIgnoreCase))
             await RunGate4PropertiesZeroDiskVerifyAsync(window);
+        else if (string.Equals(mode, "--run-regression-suite", StringComparison.OrdinalIgnoreCase))
+            await RegressionSuiteRunner.RunAllStudioChecksAsync(window);
 #endif
     }
 
@@ -8689,6 +8707,179 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
 
     public ValueTask DisposeAsync() => _conflator.DisposeAsync();
 }
+
+--------------------------------------------------------------------
+FILE: AuraDesk.Manager\Services\RegressionSuiteRunner.cs
+--------------------------------------------------------------------
+#if DEBUG
+using System.IO;
+using System.IO.Compression;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using AuraDesk.Manager.ViewModels;
+using AuraDesk.Shared.Import;
+using AuraDesk.Shared.Ipc;
+using AuraDesk.Shared.Models;
+using AuraDesk.Shared.Paths;
+
+namespace AuraDesk.Manager.Services;
+
+internal static class RegressionSuiteRunner
+{
+    public static async Task RunAllStudioChecksAsync(MainWindow window)
+    {
+        string reportPath = Path.Combine(AppPaths.LogsDir, "studio_regression.txt");
+        if (File.Exists(reportPath)) File.Delete(reportPath);
+
+        string scratchRoot = Path.Combine(Path.GetTempPath(), $"auradesk_reg_{Guid.NewGuid():N}");
+        Directory.CreateDirectory(scratchRoot);
+
+        try
+        {
+            if (!AppPaths.IsHermeticTestProfile)
+                throw new InvalidOperationException("Regression runner requires AURADESK_PROFILE_DIR isolation!");
+
+            // 1. Bidirectional Color Studio (#HEX <-> HSL without Hue jump or low-saturation corruption)
+            if (!PropertySchemaRenderer.TryParseHexColor("#3898FF", out Color cobalt))
+                throw new InvalidOperationException("Failed parsing #3898FF.");
+            var (ch, cs, _) = PropertySchemaRenderer.RgbToHsl(cobalt);
+            Color nudgedCobalt = PropertySchemaRenderer.HslToRgb(ch, cs, 0.64);
+            var (chAfter, _, _) = PropertySchemaRenderer.RgbToHsl(nudgedCobalt);
+            if (Math.Abs(ch - chAfter) > 2.0)
+                throw new InvalidOperationException($"Cobalt hue jumped from {ch:F1} to {chAfter:F1}!");
+
+            if (!PropertySchemaRenderer.TryParseHexColor("#F3F1EA", out Color warmBone))
+                throw new InvalidOperationException("Failed parsing #F3F1EA.");
+            var (_, boneSat, _) = PropertySchemaRenderer.RgbToHsl(warmBone);
+            if (boneSat > 0.35)
+                throw new InvalidOperationException($"Warm Bone saturation unexpectedly high: {boneSat:F2}");
+
+            // 2. ManifestLoader: Lively Dropdown Options + Wallpaper Engine project.json Normalized Colors
+            string livelyDir = Path.Combine(scratchRoot, "lively_pkg");
+            Directory.CreateDirectory(livelyDir);
+            File.WriteAllText(Path.Combine(livelyDir, "LivelyInfo.json"), """{"Title":"Lively Grid","FileName":"index.html"}""");
+            File.WriteAllText(Path.Combine(livelyDir, "LivelyProperties.json"), """
+                {
+                  "gridMode": { "type": "dropdown", "text": "Grid Mode", "value": 1, "items": ["Minimal", "Dense", "Ultra"] },
+                  "accent": { "type": "color", "text": "Accent", "value": "#2AD88E" }
+                }
+                """);
+            File.WriteAllText(Path.Combine(livelyDir, "index.html"), "<!DOCTYPE html><html><body></body></html>");
+
+            WallpaperItem livelyLoaded = ManifestLoader.TryLoadFromDirectory(livelyDir)
+                ?? throw new InvalidOperationException("Failed loading Lively package.");
+            WallpaperPropertyDef ddProp = livelyLoaded.Properties["gridMode"];
+            if (ddProp.Kind != WallpaperPropertyKind.Dropdown || ddProp.Options is not { Length: 3 } || ddProp.Value != "Dense" || ddProp.DefaultValue != "Dense")
+                throw new InvalidOperationException($"Dropdown parse mismatch: Kind={ddProp.Kind}, Val={ddProp.Value}");
+
+            string weDir = Path.Combine(scratchRoot, "we_pkg");
+            Directory.CreateDirectory(weDir);
+            File.WriteAllText(Path.Combine(weDir, "project.json"), """
+                {
+                  "title": "Workshop Nebula",
+                  "file": "scene.html",
+                  "type": "web",
+                  "general": {
+                    "properties": {
+                      "tint": { "type": "color", "text": "Nebula Tint", "value": "0.0 0.5 1.0" }
+                    }
+                  }
+                }
+                """);
+            File.WriteAllText(Path.Combine(weDir, "scene.html"), "<!DOCTYPE html><html><body></body></html>");
+
+            WallpaperItem weLoaded = ManifestLoader.TryLoadFromDirectory(weDir)
+                ?? throw new InvalidOperationException("Failed loading Wallpaper Engine package.");
+            if (weLoaded.Properties["tint"].Value != "#0080FF")
+                throw new InvalidOperationException($"WE float color conversion failed: {weLoaded.Properties["tint"].Value}");
+
+            // 3. ReloadFromDisk VM Rebinding, ComboBox Rendering, Canonical Persist & Zero-Disk Drag
+            WallpaperItem importedPkg = await window.Service.ImportPackageDirectoryAsync(livelyDir)
+                ?? throw new InvalidOperationException("ImportPackageDirectoryAsync returned null.");
+            WallpaperCardViewModel cardVm = new(importedPkg);
+            window.Service.ReloadFromDisk();
+            cardVm.RebindModel(window.Service.GetWallpaperById(importedPkg.Id)!);
+
+            StackPanel testInspectorHost = new();
+            await using PropertySchemaRenderer renderer = new(window.Service);
+            renderer.PopulateInspectorControls(testInspectorHost, cardVm.Model);
+            await Task.Delay(220);
+
+            if (!HasLogicalComboBox(testInspectorHost))
+                throw new InvalidOperationException("PropertySchemaRenderer did not render ComboBox for Dropdown property!");
+
+            DateTime cfgBeforeDrag = File.GetLastWriteTimeUtc(AppPaths.ConfigPath);
+            for (int i = 0; i < 60; i++)
+            {
+                renderer.StreamLiveDeltaWithoutDiskWrite(importedPkg.Id, "accent", $"#3898{i:X2}");
+                await Task.Delay(8);
+            }
+            DateTime cfgDuringDrag = File.GetLastWriteTimeUtc(AppPaths.ConfigPath);
+            if (cfgBeforeDrag != cfgDuringDrag)
+                throw new InvalidOperationException("Disk config.json was written during live 60Hz property drag!");
+
+            _ = window.Service.MutateWallpaper(importedPkg.Id, w =>
+            {
+                w.TargetFps = 60;
+                w.DimOverlayPercent = 35;
+                w.BrightnessPercent = 115;
+                w.Properties["gridMode"].Value = "Ultra";
+                w.Properties["accent"].Value = "#3898FF";
+            });
+
+            AppConfig diskCfg = ConfigStore.LoadOrDefault();
+            WallpaperItem persisted = diskCfg.Wallpapers.First(w => w.Id == importedPkg.Id);
+            if (persisted.TargetFps != 60 || persisted.DimOverlayPercent != 35 || persisted.BrightnessPercent != 115 || persisted.Properties["gridMode"].Value != "Ultra")
+                throw new InvalidOperationException("Canonical MutateWallpaper edits failed to persist to disk!");
+
+            // 4. Standalone .html Import Safety (Never copies unrelated sibling files in large/messy parent folders)
+            string messyDownloads = Path.Combine(scratchRoot, "SimulatedDownloads");
+            Directory.CreateDirectory(messyDownloads);
+            File.WriteAllText(Path.Combine(messyDownloads, "auradesk.json"), """{"title":"Decoy","entryFile":"standalone.html"}""");
+            File.WriteAllText(Path.Combine(messyDownloads, "standalone.html"), "<!DOCTYPE html><html><body>Shader</body></html>");
+            File.WriteAllBytes(Path.Combine(messyDownloads, "unrelated_iso.bin"), new byte[1024]);
+            for (int d = 0; d < 85; d++)
+                File.WriteAllText(Path.Combine(messyDownloads, $"junk_{d}.txt"), "x");
+
+            WallpaperItem htmlImported = await window.Service.ImportStandaloneHtmlFileAsync(Path.Combine(messyDownloads, "standalone.html"))
+                ?? throw new InvalidOperationException("Standalone HTML import failed!");
+            if (File.Exists(Path.Combine(htmlImported.FolderPath, "unrelated_iso.bin")))
+                throw new InvalidOperationException("SECURITY/UX BUG: Standalone HTML import copied unrelated sibling files!");
+
+            // 5. .ZIP Archive Import
+            string zipPath = Path.Combine(scratchRoot, "WorkshopNebulaPack.zip");
+            ZipFile.CreateFromDirectory(weDir, zipPath);
+            await window.ImportUniversalPathsAsync([zipPath]);
+            if (!window.Service.Config.Wallpapers.Any(w => w.Title.Contains("Workshop Nebula", StringComparison.OrdinalIgnoreCase)))
+                throw new InvalidOperationException(".ZIP wallpaper pack failed to import!");
+
+            File.WriteAllText(
+                reportPath,
+                "PASS|ColorHslSync=True|DropdownCombo=True|WeProjectJson=True|ZeroDiskDrag=True|CanonicalPersist=True|HtmlFolderSafe=True|ZipImport=True");
+        }
+        catch (Exception ex)
+        {
+            File.WriteAllText(reportPath, $"FAIL|{ex.GetType().Name}: {ex.Message}");
+        }
+        finally
+        {
+            try { Directory.Delete(scratchRoot, recursive: true); } catch { }
+            window.Close();
+        }
+    }
+
+    private static bool HasLogicalComboBox(DependencyObject root)
+    {
+        foreach (object? child in LogicalTreeHelper.GetChildren(root))
+        {
+            if (child is ComboBox) return true;
+            if (child is DependencyObject dep && HasLogicalComboBox(dep)) return true;
+        }
+        return false;
+    }
+}
+#endif
 
 --------------------------------------------------------------------
 FILE: AuraDesk.Manager\Services\StarterSceneSeeder.cs
@@ -12195,6 +12386,7 @@ namespace AuraDesk.Shared.Models;
 
 [JsonSourceGenerationOptions(
     WriteIndented = true,
+    PropertyNameCaseInsensitive = true,
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     UseStringEnumConverter = true,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
@@ -12213,6 +12405,7 @@ public partial class AuraDeskJsonContext : JsonSerializerContext
 
 [JsonSourceGenerationOptions(
     WriteIndented = false,
+    PropertyNameCaseInsensitive = true,
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     UseStringEnumConverter = true,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
@@ -12726,6 +12919,7 @@ using System.Collections.Concurrent;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Text;
 using Microsoft.Web.WebView2.Core;
 using AuraDesk.Shared.Diagnostics;
 using AuraDesk.Shared.Ipc;
@@ -12933,6 +13127,19 @@ internal static class Program
                         Thread.Sleep(5000);
                         _log.Info("[SIM] Worker.Web woke from Thread.Sleep(5000).");
                     }
+                    else if (string.Equals(cmd.SimFlag, "dump-web-state", StringComparison.OrdinalIgnoreCase))
+                    {
+                        StringBuilder sb = new();
+                        foreach (WebSurfaceWindow s in _surfaces.Values)
+                        {
+                            string line = await s.DumpDomStateForDebugAsync();
+                            sb.AppendLine(line);
+                        }
+                        string outPath = Path.Combine(AppPaths.LogsDir, "web_dom_state.txt");
+                        string tmpPath = outPath + ".tmp";
+                        File.WriteAllText(tmpPath, sb.Length > 0 ? sb.ToString().Trim() : "NO_SURFACES");
+                        File.Move(tmpPath, outPath, overwrite: true);
+                    }
                     return;
 #endif
                 case PipeCommandKind.ConfigureMonitorSurface:
@@ -13084,7 +13291,7 @@ internal static class WebSandboxPolicy
     public static string BuildSyncStateJson(WallpaperItem? item)
     {
         if (item is null)
-            return """{"type":"syncState","props":{}} """;
+            return """{"type":"syncState","props":{}}""";
 
         bool playSound = item.Kind == WallpaperKind.Video && item.EnableAcAudio && !item.IsLaptopOptimized;
         float vol = Math.Clamp(item.AcVolume, 0f, 1f);
@@ -13148,16 +13355,11 @@ internal static class WebSandboxPolicy
             window.__auraSoftFrozen = false;
             window.__auraTargetInterval = 1000 / (fpsCap === 60 ? 60 : 30);
 
+            const hasSpan = params.has('ox');
             const ox = parseInt(params.get('ox') || '0', 10);
             const oy = parseInt(params.get('oy') || '0', 10);
             const cw = parseInt(params.get('cw') || '0', 10);
             const ch = parseInt(params.get('ch') || '0', 10);
-            if (params.has('ox')) {
-                document.documentElement.style.setProperty('--auradesk-offset-x', ox + 'px');
-                document.documentElement.style.setProperty('--auradesk-offset-y', oy + 'px');
-                if (cw > 0) document.documentElement.style.setProperty('--auradesk-canvas-w', cw + 'px');
-                if (ch > 0) document.documentElement.style.setProperty('--auradesk-canvas-h', ch + 'px');
-            }
 
             const storedProps = Object.create(null);
             const visualState = { fit: 'cover', b: 100, c: 100, s: 100, dim: 0, audioOn: false, vol: 0.5 };
@@ -13167,6 +13369,14 @@ internal static class WebSandboxPolicy
             function applyVisualAndAudioDom() {
                 const root = document.documentElement;
                 if (!root) return;
+
+                if (hasSpan) {
+                    root.style.setProperty('--auradesk-offset-x', ox + 'px');
+                    root.style.setProperty('--auradesk-offset-y', oy + 'px');
+                    if (cw > 0) root.style.setProperty('--auradesk-canvas-w', cw + 'px');
+                    if (ch > 0) root.style.setProperty('--auradesk-canvas-h', ch + 'px');
+                }
+
                 const isDefaultFilter = visualState.b === 100 && visualState.c === 100 && visualState.s === 100;
                 root.style.filter = isDefaultFilter
                     ? ''
@@ -13244,6 +13454,7 @@ internal static class WebSandboxPolicy
                 });
             } catch {}
 
+            document.addEventListener('readystatechange', applyVisualAndAudioDom);
             window.addEventListener('DOMContentLoaded', () => {
                 applyVisualAndAudioDom();
                 replayCustomProps(auraListener);
@@ -13394,6 +13605,7 @@ internal sealed class WebSurfaceWindow : IDisposable
     private string? _loadedWallpaperSignature;
     private string? _lastMappedHost;
     private bool _allowExternalNetwork;
+    private bool _navigationReady;
     private int _navEpoch;
     private int _fadeStartedForEpoch;
     private int _fadeGeneration;
@@ -13445,9 +13657,15 @@ internal sealed class WebSurfaceWindow : IDisposable
                     e.Response = wv.Environment.CreateWebResourceResponse(Stream.Null, 403, "BlockedByAuraDeskSandbox", "");
             };
 
-            wv.NavigationCompleted += (_, _) =>
+            wv.NavigationCompleted += async (_, _) =>
             {
+                if (_disposed || _controller is null) return;
+                string src = wv.Source ?? string.Empty;
+                if (src.StartsWith("about:", StringComparison.OrdinalIgnoreCase)) return;
+
                 SyncActiveItemStateToPage();
+                await Task.Delay(35);
+                _navigationReady = true;
                 TryStartFadeOnceForEpoch(Volatile.Read(ref _navEpoch));
             };
 
@@ -13466,6 +13684,7 @@ internal sealed class WebSurfaceWindow : IDisposable
         string sig = $"{cfg.Wallpaper?.Id ?? "builtin"}|{cfg.Wallpaper?.FolderPath}|{cfg.Wallpaper?.EntryFile}|{cfg.Wallpaper?.TargetFps}|{cfg.SpanOffsetX},{cfg.SpanOffsetY},{cfg.SpanTotalWidth},{cfg.SpanTotalHeight}";
         if (!string.Equals(_loadedWallpaperSignature, sig, StringComparison.Ordinal))
         {
+            _navigationReady = false;
             int epoch = Interlocked.Increment(ref _navEpoch);
             Interlocked.Increment(ref _fadeGeneration);
             _ = WorkerNative.SetLayeredWindowAttributes(Handle, 0, 0, WorkerNative.LWA_ALPHA);
@@ -13489,7 +13708,6 @@ internal sealed class WebSurfaceWindow : IDisposable
                 cfg.SpanOffsetX, cfg.SpanOffsetY, cfg.SpanTotalWidth, cfg.SpanTotalHeight);
 
             _controller.CoreWebView2.Navigate(startUrl);
-            SyncActiveItemStateToPage();
 
             _ = Task.Run(async () =>
             {
@@ -13612,6 +13830,30 @@ internal sealed class WebSurfaceWindow : IDisposable
         string ev = WebSandboxPolicy.EscapeJson(value);
         wv.PostWebMessageAsJson($"{{\"type\":\"prop\",\"key\":\"{ek}\",\"value\":\"{ev}\"}}");
     }
+
+#if DEBUG
+    public async Task<string> DumpDomStateForDebugAsync()
+    {
+        if (_disposed) return $"{DeviceName}|DISPOSED";
+        if (_controller is null || !_navigationReady) return $"{DeviceName}|INITIALIZING";
+        CoreWebView2 wv = _controller.CoreWebView2;
+        const string probeJs = """
+            (() => {
+                const root = document.documentElement;
+                const veil = document.getElementById('__aura_dim_veil');
+                const vid = document.querySelector('video');
+                const img = document.querySelector('img.__aura_media');
+                const mediaEl = vid || img;
+                const fit = mediaEl ? (mediaEl.style.objectFit || getComputedStyle(mediaEl).objectFit || '') : (root.style.getPropertyValue('--auradesk-fit') || '');
+                const vInfo = vid ? (`muted=${vid.muted};vol=${vid.volume.toFixed(2)}`) : 'no-video';
+                const pInfo = window.__regProbe ? JSON.stringify(window.__regProbe) : '';
+                return `fps=${window.__auraTargetInterval.toFixed(1)}|frozen=${!!window.__auraSoftFrozen}|filter=${root.style.filter}|dim=${veil ? veil.style.opacity : '0'}|fit=${fit}|${vInfo}|probe=${pInfo}`;
+            })()
+            """;
+        string raw = await wv.ExecuteScriptAsync(probeJs);
+        return $"{DeviceName}|Wp={CurrentWallpaperId}|WvMuted={wv.IsMuted}|Tier={_currentTier}|Dom={raw}";
+    }
+#endif
 
     private static unsafe void EnsureClassRegistered()
     {
@@ -13949,6 +14191,11 @@ function Invoke-StepFromRaw([string]$raw) {
     if ($step.PSObject.Properties['runBuild'] -and ([bool]$step.runBuild -eq $false)) { $shouldBuild = $false }
 
     if ($shouldBuild) {
+        Get-Process AuraDesk.Core, AuraDesk.Worker.Web, AuraDesk.Manager -ErrorAction SilentlyContinue |
+            Where-Object { $_.Path -and $_.Path.StartsWith($RepoRoot, [System.StringComparison]::OrdinalIgnoreCase) } |
+            Stop-Process -Force -ErrorAction SilentlyContinue
+        Start-Sleep -Milliseconds 250
+
         $sw = [System.Diagnostics.Stopwatch]::StartNew()
         $sln = Join-Path $RepoRoot 'AuraDesk.slnx'
         $outLines = & dotnet build $sln -warnaserror -nologo -v quiet 2>&1
@@ -14048,29 +14295,29 @@ function Invoke-StepFromRaw([string]$raw) {
     if ($touched.Count -gt 0) { [void]$sb.AppendLine("Touched ($($touched.Count)): " + ($touched -join ', ')) }
     if ($commitInfo -ne 'NONE') { [void]$sb.AppendLine("Commit: $commitInfo") }
     if (-not [string]::IsNullOrWhiteSpace($buildOutput) -and -not $buildOk) {
-        [void]$sb.AppendLine("--- BUILD DIAGNOSTICS ---")
+        [void]$sb.AppendLine('--- BUILD DIAGNOSTICS ---')
         [void]$sb.AppendLine($buildOutput)
     }
     if (-not [string]::IsNullOrWhiteSpace($testOutput)) {
-        [void]$sb.AppendLine("--- TEST OUTPUT ---")
+        [void]$sb.AppendLine('--- TEST OUTPUT ---')
         [void]$sb.AppendLine($testOutput)
     }
     if (-not [string]::IsNullOrWhiteSpace($gitShort)) {
-        [void]$sb.AppendLine("--- GIT STATUS ---")
+        [void]$sb.AppendLine('--- GIT STATUS ---')
         [void]$sb.AppendLine($gitShort)
     }
     if ($readDump.Length -gt 0) {
-        [void]$sb.AppendLine("--- READ FILES ---")
+        [void]$sb.AppendLine('--- READ FILES ---')
         [void]$sb.Append($readDump.ToString())
     }
 
     Set-Clipboard -Value $sb.ToString()
-    Write-Host "[AuraStep] Receipt copied to clipboard -> press Ctrl+V in chat!" -ForegroundColor Green
+    Write-Host '[AuraStep] Receipt copied to clipboard -> press Ctrl+V in chat!' -ForegroundColor Green
     return $true
 }
 
 if ($Watch) {
-    Write-Host "[AuraStep Watch] Monitoring clipboard for # AURADESK-STEP-V1 payloads (Ctrl+C to stop)..." -ForegroundColor Cyan
+    Write-Host '[AuraStep Watch] Monitoring clipboard for # AURADESK-STEP-V1 payloads (Ctrl+C to stop)...' -ForegroundColor Cyan
     $lastSeenId = ''
     while ($true) {
         Start-Sleep -Milliseconds 450
@@ -14101,6 +14348,224 @@ if ($Watch) {
     }
     [void](Invoke-StepFromRaw $clip)
 }
+
+--------------------------------------------------------------------
+FILE: tools\Invoke-HermeticRegressionSuite.ps1
+--------------------------------------------------------------------
+param(
+    [switch]$SkipBuild
+)
+
+$ErrorActionPreference = 'Stop'
+$repoRoot = Split-Path $PSScriptRoot -Parent
+Set-Location $repoRoot
+
+$liveCfg = Join-Path $env:LOCALAPPDATA 'AuraDesk\config.json'
+$liveExisted = Test-Path $liveCfg
+$liveTicksBefore = if ($liveExisted) { (Get-Item $liveCfg).LastWriteTimeUtc.Ticks } else { 0L }
+$liveHashBefore  = if ($liveExisted) { (Get-FileHash $liveCfg -Algorithm SHA256).Hash } else { '' }
+
+Get-Process AuraDesk.Core, AuraDesk.Worker.Web, AuraDesk.Manager -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+Start-Sleep -Milliseconds 350
+
+if (-not $SkipBuild) {
+    Write-Host '[Gate 1/4] Building AuraDesk.slnx (-warnaserror)...' -ForegroundColor Cyan
+    & dotnet build (Join-Path $repoRoot 'AuraDesk.slnx') -warnaserror -nologo -v quiet
+    if ($LASTEXITCODE -ne 0) { throw 'Zero-warning solution build failed!' }
+}
+
+$coreExe = Join-Path $repoRoot 'AuraDesk.Core\bin\Debug\net10.0-windows\AuraDesk.Core.exe'
+$mgrExe  = Join-Path $repoRoot 'AuraDesk.Manager\bin\Debug\net10.0-windows10.0.19041.0\AuraDesk.Manager.exe'
+
+function Wait-ReadyDomState([string]$expectedWpId) {
+    $latest = ''
+    for ($attempt = 0; $attempt -lt 30; $attempt++) {
+        Start-Sleep -Milliseconds 350
+        $latest = (& $coreExe --sim dump-web-state | Out-String).Trim()
+        if ($latest -match 'Dom=' -and $latest -match ("Wp=" + [regex]::Escape($expectedWpId))) {
+            Start-Sleep -Milliseconds 150
+            return (& $coreExe --sim dump-web-state | Out-String).Trim()
+        }
+    }
+    return $latest
+}
+
+$hermeticDir = Join-Path $env:TEMP ('AuraDesk_RegSuite_' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+New-Item -ItemType Directory -Path $hermeticDir -Force | Out-Null
+$prevProfile = $env:AURADESK_PROFILE_DIR
+
+try {
+    $env:AURADESK_PROFILE_DIR = $hermeticDir
+    $logsDir = Join-Path $hermeticDir 'Logs'
+
+    Write-Host '[Gate 2/4] Running Studio, Schema, HSL Color, Dropdown & Import Safety checks...' -ForegroundColor Cyan
+    $mgrProc = Start-Process -FilePath $mgrExe -ArgumentList '--run-regression-suite' -PassThru
+    if (-not $mgrProc.WaitForExit(25000)) {
+        Stop-Process -Id $mgrProc.Id -Force -ErrorAction SilentlyContinue
+        throw 'Manager regression runner timed out!'
+    }
+
+    $studioReportFile = Join-Path $logsDir 'studio_regression.txt'
+    if (-not (Test-Path $studioReportFile)) { throw 'studio_regression.txt was not written!' }
+    $studioReport = (Get-Content $studioReportFile -Raw).Trim()
+    Write-Host "  -> $studioReport" -ForegroundColor Green
+    if (-not $studioReport.StartsWith('PASS|')) { throw "Studio regression failed: $studioReport" }
+
+    & $coreExe --sim exit 2>$null | Out-Null
+    Start-Sleep -Milliseconds 500
+    Get-Process AuraDesk.Core, AuraDesk.Worker.Web -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    Start-Sleep -Milliseconds 250
+
+    Write-Host '[Gate 3/4] Verifying Live WebView2 DOM Property Replay, FPS Switch, Battery Reap/Wake & Video Audio...' -ForegroundColor Cyan
+    $libDir = Join-Path $hermeticDir 'Library'
+    New-Item -ItemType Directory -Path $libDir -Force | Out-Null
+
+    $shaderDir = Join-Path $libDir 'pkg_probe01'
+    New-Item -ItemType Directory -Path $shaderDir -Force | Out-Null
+    [IO.File]::WriteAllText((Join-Path $shaderDir 'auradesk.json'), '{"title":"Probe Shader","entryFile":"index.html","targetFps":30}')
+    [IO.File]::WriteAllText((Join-Path $shaderDir 'Properties.json'), '{"accentColor":{"type":"color","text":"Accent","value":"#FF5A36"},"gridMode":{"type":"dropdown","text":"Mode","value":0,"items":["Minimal","Ultra"]}}')
+    [IO.File]::WriteAllText((Join-Path $shaderDir 'index.html'), '<!DOCTYPE html><html><body style="margin:0;background:#0b0e13"><script>window.__regProbe={};window.auraPropertyListener=(k,v)=>{window.__regProbe[k]=v;};</script></body></html>')
+
+    $vidDir = Join-Path $libDir 'wp_vid01'
+    New-Item -ItemType Directory -Path $vidDir -Force | Out-Null
+    [IO.File]::WriteAllBytes((Join-Path $vidDir 'media.mp4'), [byte[]]@(0,0,0,24,102,116,121,112,109,112,52,50))
+
+    $cfgObj = @{
+        schemaVersion = 3
+        monitorLayout = 'Clone'
+        powerMode = 'Automatic'
+        batteryPolicy = 'EcoStillOnBattery'
+        defaultWallpaperId = 'probe01'
+        showBatteryClockOverlay = $true
+        wallpapers = @(
+            @{
+                id = 'probe01'
+                title = 'Probe Shader'
+                folderPath = $shaderDir
+                entryFile = 'index.html'
+                kind = 'Web'
+                targetFps = 30
+                brightnessPercent = 120
+                contrastPercent = 100
+                saturationPercent = 100
+                dimOverlayPercent = 40
+                properties = @{
+                    accentColor = @{ key = 'accentColor'; label = 'Accent'; kind = 'Color'; value = '#3898FF'; defaultValue = '#FF5A36' }
+                    gridMode    = @{ key = 'gridMode'; label = 'Mode'; kind = 'Dropdown'; value = 'Ultra'; defaultValue = 'Minimal'; options = @('Minimal','Ultra') }
+                }
+            },
+            @{
+                id = 'vid01'
+                title = 'Audio Probe Video'
+                folderPath = $vidDir
+                entryFile = 'media.mp4'
+                kind = 'Video'
+                fitMode = 'Contain'
+                enableAcAudio = $true
+                acVolume = 0.75
+                isLaptopOptimized = $false
+                targetFps = 30
+                brightnessPercent = 100
+                contrastPercent = 100
+                saturationPercent = 100
+                dimOverlayPercent = 25
+                properties = @{}
+            }
+        )
+    }
+    $cfgPath = Join-Path $hermeticDir 'config.json'
+    ($cfgObj | ConvertTo-Json -Depth 12) | Set-Content -Path $cfgPath -Encoding UTF8
+
+    $coreProc = Start-Process -FilePath $coreExe -PassThru -WindowStyle Hidden
+    Start-Sleep -Milliseconds 1000
+    & $coreExe --sim ac | Out-Null
+    & $coreExe --sim unoccluded | Out-Null
+
+    $domInitial = Wait-ReadyDomState 'probe01'
+    Write-Host "  -> Initial Load DOM: $domInitial" -ForegroundColor Green
+    if ($domInitial -notmatch '#3898FF' -or $domInitial -notmatch 'Ultra' -or $domInitial -notmatch 'brightness\(120%\)' -or $domInitial -notmatch 'dim=0\.4') {
+        throw "Saved custom properties or visual filters did not replay on initial load! DOM=$domInitial"
+    }
+
+    $cfgReload = Get-Content $cfgPath -Raw | ConvertFrom-Json -Depth 15
+    $cfgReload.wallpapers[0].targetFps = 60
+    ($cfgReload | ConvertTo-Json -Depth 15) | Set-Content -Path $cfgPath -Encoding UTF8
+    $ewh = [System.Threading.EventWaitHandle]::OpenExisting('Local\AuraDesk_ReloadConfig')
+    [void]$ewh.Set(); $ewh.Dispose()
+    Start-Sleep -Milliseconds 400
+
+    $dom60 = ''
+    for ($k = 0; $k -lt 20; $k++) {
+        $dom60 = Wait-ReadyDomState 'probe01'
+        if ($dom60 -match 'fps=16\.7') { break }
+        Start-Sleep -Milliseconds 250
+    }
+    Write-Host "  -> Post 60FPS Switch DOM: $dom60" -ForegroundColor Green
+    if ($dom60 -notmatch 'fps=16\.7' -or $dom60 -notmatch '#3898FF' -or $dom60 -notmatch 'Ultra') {
+        throw "Custom properties reset after 30->60 FPS reload! DOM=$dom60"
+    }
+
+    $reapSw = [Diagnostics.Stopwatch]::StartNew()
+    & $coreExe --sim battery | Out-Null
+    for ($r = 0; $r -lt 20; $r++) {
+        if (-not (Get-Process AuraDesk.Worker.Web -ErrorAction SilentlyContinue)) { break }
+        Start-Sleep -Milliseconds 35
+    }
+    $reapSw.Stop()
+    if (Get-Process AuraDesk.Worker.Web -ErrorAction SilentlyContinue) { throw 'Worker.Web was not reaped on battery!' }
+    Write-Host "  -> Battery Worker Reap: $($reapSw.ElapsedMilliseconds) ms (0 Worker.Web PIDs)" -ForegroundColor Green
+
+    $cfgReload.defaultWallpaperId = 'vid01'
+    ($cfgReload | ConvertTo-Json -Depth 15) | Set-Content -Path $cfgPath -Encoding UTF8
+    $ewh2 = [System.Threading.EventWaitHandle]::OpenExisting('Local\AuraDesk_ReloadConfig')
+    [void]$ewh2.Set(); $ewh2.Dispose()
+    & $coreExe --sim ac | Out-Null
+
+    $domVid = Wait-ReadyDomState 'vid01'
+    Write-Host "  -> Video Audio & Contain Fit DOM: $domVid" -ForegroundColor Green
+    if ($domVid -notmatch 'WvMuted=False' -or $domVid -notmatch 'muted=false;vol=0\.75' -or $domVid -notmatch 'fit=contain') {
+        throw "Video audio/volume or FitMode failed! DOM=$domVid"
+    }
+
+    Write-Host '[Gate 4/4] Verifying Desktop Z-Order, Occlusion Freeze, Honest 4K RAM & Focus Wake SLA...' -ForegroundColor Cyan
+    $hierCheck = (& $coreExe --sim inspect-desktop | Out-String).Trim()
+    $hudPos = $hierCheck.IndexOf('AuraDesk_DesktopHudWnd')
+    $webPos = $hierCheck.IndexOf('AuraDesk_WebSurfaceWnd')
+    $hstPos = $hierCheck.IndexOf('AuraDesk_DesktopHostWnd')
+    if ($hudPos -lt 0 -or $webPos -lt 0 -or $hstPos -lt 0 -or -not ($hudPos -lt $webPos -and $webPos -lt $hstPos)) {
+        throw "Z-Order check failed: $hierCheck"
+    }
+
+    & $coreExe --sim occluded-soft | Out-Null
+    Start-Sleep -Milliseconds 500
+    $domFrozen = (& $coreExe --sim dump-web-state | Out-String).Trim()
+    if ($domFrozen -notmatch 'frozen=true') { throw "SoftFreeze failed to freeze WebView2 DOM: $domFrozen" }
+    & $coreExe --sim unoccluded | Out-Null
+
+    $auditOut = (& $coreExe --sim honest-audit | Out-String).Trim()
+    $focusOut = (& $coreExe --sim gate4-focus | Out-String).Trim()
+    Write-Host "  -> $auditOut" -ForegroundColor Green
+    Write-Host "  -> $focusOut" -ForegroundColor Green
+    if ($auditOut -notmatch 'PASS\|Hermetic=True\|ZeroWinRtDll=True') { throw "Honest RAM audit failed: $auditOut" }
+    if ($focusOut -notmatch 'PASS\|BlockedDuringVideo=True\|FocusPreserved=True') { throw "Focus wake SLA failed: $focusOut" }
+} finally {
+    try { & $coreExe --sim exit 2>$null | Out-Null } catch {}
+    Start-Sleep -Milliseconds 350
+    Get-Process AuraDesk.Core, AuraDesk.Worker.Web, AuraDesk.Manager -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    Start-Sleep -Milliseconds 250
+    $env:AURADESK_PROFILE_DIR = $prevProfile
+    if (Test-Path $hermeticDir) { Remove-Item $hermeticDir -Recurse -Force -ErrorAction SilentlyContinue }
+}
+
+if ($liveExisted) {
+    $afterItem = Get-Item $liveCfg
+    $afterHash = (Get-FileHash $liveCfg -Algorithm SHA256).Hash
+    if ($afterItem.LastWriteTimeUtc.Ticks -ne $liveTicksBefore -or $afterHash -ne $liveHashBefore) {
+        throw 'CRITICAL: Live %LocalAppData%\AuraDesk\config.json was modified!'
+    }
+}
+
+Write-Host '[ALL 4 REGRESSION GATES PASSED - 0 LIVE PROFILE TOUCHES]' -ForegroundColor Green
 
 --------------------------------------------------------------------
 FILE: tools\Update-ContextSnapshot.ps1

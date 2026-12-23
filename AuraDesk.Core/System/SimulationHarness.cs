@@ -64,7 +64,6 @@ internal static class SimulationCliRunner
 
         GC.Collect(2, GCCollectionMode.Aggressive, blocking: true, compacting: true);
         long honestAfterBytes = ProcessHardening.GetPrivateWorkingSetBytes();
-
         double beforeMb = beforeBytes / (1024.0 * 1024.0);
         double honestAfterMb = honestAfterBytes / (1024.0 * 1024.0);
         string trackInfo = string.IsNullOrWhiteSpace(track) ? "NonePlaying" : track;
@@ -81,7 +80,6 @@ internal static class SimulationCliRunner
     public static int Execute(string[] args)
     {
         string cmd = args.ElementAtOrDefault(1)?.ToLowerInvariant() ?? "status";
-
         if (cmd == "status")
         {
             Stopwatch sw = Stopwatch.StartNew();
@@ -103,6 +101,7 @@ internal static class SimulationCliRunner
             "verify-job"      => Path.Combine(AppPaths.LogsDir, "verify_job.txt"),
             "gate4-focus"     => Path.Combine(AppPaths.LogsDir, "gate4_focus.txt"),
             "honest-audit"    => Path.Combine(AppPaths.LogsDir, "honest_audit.txt"),
+            "dump-web-state"  => Path.Combine(AppPaths.LogsDir, "web_dom_state.txt"),
             _                 => null
         };
         if (resultFile is not null && File.Exists(resultFile))

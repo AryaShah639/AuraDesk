@@ -24,6 +24,7 @@ internal sealed class WebSurfaceWindow : IDisposable
     private string? _loadedWallpaperSignature;
     private string? _lastMappedHost;
     private bool _allowExternalNetwork;
+    private bool _navigationReady;
     private int _navEpoch;
     private int _fadeStartedForEpoch;
     private int _fadeGeneration;
@@ -75,9 +76,15 @@ internal sealed class WebSurfaceWindow : IDisposable
                     e.Response = wv.Environment.CreateWebResourceResponse(Stream.Null, 403, "BlockedByAuraDeskSandbox", "");
             };
 
-            wv.NavigationCompleted += (_, _) =>
+            wv.NavigationCompleted += async (_, _) =>
             {
+                if (_disposed || _controller is null) return;
+                string src = wv.Source ?? string.Empty;
+                if (src.StartsWith("about:", StringComparison.OrdinalIgnoreCase)) return;
+
                 SyncActiveItemStateToPage();
+                await Task.Delay(35);
+                _navigationReady = true;
                 TryStartFadeOnceForEpoch(Volatile.Read(ref _navEpoch));
             };
 
@@ -96,6 +103,7 @@ internal sealed class WebSurfaceWindow : IDisposable
         string sig = $"{cfg.Wallpaper?.Id ?? "builtin"}|{cfg.Wallpaper?.FolderPath}|{cfg.Wallpaper?.EntryFile}|{cfg.Wallpaper?.TargetFps}|{cfg.SpanOffsetX},{cfg.SpanOffsetY},{cfg.SpanTotalWidth},{cfg.SpanTotalHeight}";
         if (!string.Equals(_loadedWallpaperSignature, sig, StringComparison.Ordinal))
         {
+            _navigationReady = false;
             int epoch = Interlocked.Increment(ref _navEpoch);
             Interlocked.Increment(ref _fadeGeneration);
             _ = WorkerNative.SetLayeredWindowAttributes(Handle, 0, 0, WorkerNative.LWA_ALPHA);
@@ -119,7 +127,6 @@ internal sealed class WebSurfaceWindow : IDisposable
                 cfg.SpanOffsetX, cfg.SpanOffsetY, cfg.SpanTotalWidth, cfg.SpanTotalHeight);
 
             _controller.CoreWebView2.Navigate(startUrl);
-            SyncActiveItemStateToPage();
 
             _ = Task.Run(async () =>
             {
@@ -242,6 +249,30 @@ internal sealed class WebSurfaceWindow : IDisposable
         string ev = WebSandboxPolicy.EscapeJson(value);
         wv.PostWebMessageAsJson($"{{\"type\":\"prop\",\"key\":\"{ek}\",\"value\":\"{ev}\"}}");
     }
+
+#if DEBUG
+    public async Task<string> DumpDomStateForDebugAsync()
+    {
+        if (_disposed) return $"{DeviceName}|DISPOSED";
+        if (_controller is null || !_navigationReady) return $"{DeviceName}|INITIALIZING";
+        CoreWebView2 wv = _controller.CoreWebView2;
+        const string probeJs = """
+            (() => {
+                const root = document.documentElement;
+                const veil = document.getElementById('__aura_dim_veil');
+                const vid = document.querySelector('video');
+                const img = document.querySelector('img.__aura_media');
+                const mediaEl = vid || img;
+                const fit = mediaEl ? (mediaEl.style.objectFit || getComputedStyle(mediaEl).objectFit || '') : (root.style.getPropertyValue('--auradesk-fit') || '');
+                const vInfo = vid ? (`muted=${vid.muted};vol=${vid.volume.toFixed(2)}`) : 'no-video';
+                const pInfo = window.__regProbe ? JSON.stringify(window.__regProbe) : '';
+                return `fps=${window.__auraTargetInterval.toFixed(1)}|frozen=${!!window.__auraSoftFrozen}|filter=${root.style.filter}|dim=${veil ? veil.style.opacity : '0'}|fit=${fit}|${vInfo}|probe=${pInfo}`;
+            })()
+            """;
+        string raw = await wv.ExecuteScriptAsync(probeJs);
+        return $"{DeviceName}|Wp={CurrentWallpaperId}|WvMuted={wv.IsMuted}|Tier={_currentTier}|Dom={raw}";
+    }
+#endif
 
     private static unsafe void EnsureClassRegistered()
     {

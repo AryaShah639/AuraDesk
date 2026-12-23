@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Text;
 using Microsoft.Web.WebView2.Core;
 using AuraDesk.Shared.Diagnostics;
 using AuraDesk.Shared.Ipc;
@@ -208,6 +209,19 @@ internal static class Program
                         _log.Warn("[SIM] Deliberately blocking Worker.Web STA UI thread with Thread.Sleep(5000)...");
                         Thread.Sleep(5000);
                         _log.Info("[SIM] Worker.Web woke from Thread.Sleep(5000).");
+                    }
+                    else if (string.Equals(cmd.SimFlag, "dump-web-state", StringComparison.OrdinalIgnoreCase))
+                    {
+                        StringBuilder sb = new();
+                        foreach (WebSurfaceWindow s in _surfaces.Values)
+                        {
+                            string line = await s.DumpDomStateForDebugAsync();
+                            sb.AppendLine(line);
+                        }
+                        string outPath = Path.Combine(AppPaths.LogsDir, "web_dom_state.txt");
+                        string tmpPath = outPath + ".tmp";
+                        File.WriteAllText(tmpPath, sb.Length > 0 ? sb.ToString().Trim() : "NO_SURFACES");
+                        File.Move(tmpPath, outPath, overwrite: true);
                     }
                     return;
 #endif

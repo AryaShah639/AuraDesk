@@ -495,6 +495,18 @@ internal static unsafe class Program
                 File.WriteAllText(Path.Combine(AppPaths.LogsDir, "verify_job.txt"), $"JobGuard: WorkerPID={wPid}(InJob={_jobManager.IsPidInJob(wPid)}), BrowserPID={bPid}(InJob={_jobManager.IsPidInJob(bPid)})");
                 return;
             }
+            if (string.Equals(flag, "dump-web-state", StringComparison.OrdinalIgnoreCase))
+            {
+                string outFile = Path.Combine(AppPaths.LogsDir, "web_dom_state.txt");
+                if (File.Exists(outFile)) File.Delete(outFile);
+                if (_webController.WorkerPid <= 0)
+                {
+                    File.WriteAllText(outFile, "WORKER_OFF");
+                    return;
+                }
+                _webController.ForwardEnvelopeToWorker(new PipeEnvelope { Command = PipeCommandKind.SimulationOverride, SimFlag = "dump-web-state" });
+                return;
+            }
             if (string.Equals(flag, "gate4-focus", StringComparison.OrdinalIgnoreCase))
             {
                 string outFile = Path.Combine(AppPaths.LogsDir, "gate4_focus.txt");
