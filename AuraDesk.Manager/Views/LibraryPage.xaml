@@ -4,24 +4,23 @@
              xmlns:vm="clr-namespace:AuraDesk.Manager.ViewModels"
              Focusable="True"
              PreviewKeyDown="OnPagePreviewKeyDown">
-
     <UserControl.Resources>
         <ContextMenu x:Key="WallpaperCardContextMenu" Background="#181F2A" BorderBrush="#324054" BorderThickness="1" Padding="4">
             <MenuItem Header="Apply to Desktop" Click="OnMenuApplyClick" Foreground="#F3F1EA"/>
             <MenuItem Header="Customize..." Click="OnMenuCustomizeClick" Foreground="#3898FF"/>
             <MenuItem Header="Favorite / Unfavorite" Click="OnMenuFavoriteClick" Foreground="#F3F1EA"/>
             <MenuItem Header="Rename..." Click="OnMenuRenameClick" Foreground="#F3F1EA"/>
-            <MenuItem Header="Optimize Video for Battery" Click="OnMenuOptimizeClick" Foreground="#2AD88E"/>
+            <MenuItem Header="Optimize Video (Silent Loop)" Click="OnMenuOptimizeClick" Foreground="#2AD88E"/>
+            <MenuItem Header="Optimize Video (Keep Audio)" Click="OnMenuOptimizeKeepAudioClick" Foreground="#3898FF"/>
             <Separator Background="#253040"/>
             <MenuItem Header="Show Files in Explorer" Click="OnMenuRevealClick" Foreground="#B0BAC9"/>
             <MenuItem Header="Move to Trash" Click="OnMenuDeleteClick" Foreground="#EF4444"/>
         </ContextMenu>
     </UserControl.Resources>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="24,18">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="22,16">
         <StackPanel>
-            <!-- Adaptive Display Bar: Sleek single line on 1 monitor; full bezel picker on multi-monitor! -->
-            <Border x:Name="SingleDisplayStrip" Style="{StaticResource FieldRecessedWellStyle}" Padding="14,9" Margin="0,0,0,16">
+            <Border x:Name="SingleDisplayStrip" Style="{StaticResource FieldRecessedWellStyle}" Padding="14,8" Margin="0,0,0,14">
                 <DockPanel LastChildFill="False">
                     <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
                         <Path Data="{StaticResource IconMonitor}" Stroke="{StaticResource CobaltPulseBrush}" StrokeThickness="1.7"
@@ -34,7 +33,7 @@
                 </DockPanel>
             </Border>
 
-            <Border x:Name="MultiDisplayStage" Visibility="Collapsed" Style="{StaticResource FieldRecessedWellStyle}" Padding="16,12" Margin="0,0,0,18">
+            <Border x:Name="MultiDisplayStage" Visibility="Collapsed" Style="{StaticResource FieldRecessedWellStyle}" Padding="16,12" Margin="0,0,0,16">
                 <StackPanel>
                     <DockPanel LastChildFill="False" Margin="0,0,0,10">
                         <TextBlock x:Name="MultiStageTitle" DockPanel.Dock="Left" Text="Connected Displays"
@@ -52,15 +51,13 @@
                 </StackPanel>
             </Border>
 
-            <!-- Search & Plain-English Filter Toolbar -->
             <Grid Margin="0,0,0,14">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="260"/>
+                    <ColumnDefinition Width="250"/>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- Search Input Well -->
                 <Grid Grid.Column="0">
                     <TextBox x:Name="SearchBox" Style="{StaticResource FieldInputBoxStyle}" Padding="32,6,10,6"
                              TextChanged="OnSearchTextChanged" ToolTip="Search wallpapers (Ctrl+F)"/>
@@ -72,7 +69,6 @@
                                IsHitTestVisible="False"/>
                 </Grid>
 
-                <!-- Category Filter Pills -->
                 <Border Grid.Column="1" HorizontalAlignment="Left" Style="{StaticResource FieldRecessedWellStyle}"
                         CornerRadius="6" Padding="3" Margin="12,0,0,0">
                     <StackPanel Orientation="Horizontal">
@@ -87,7 +83,6 @@
                     </StackPanel>
                 </Border>
 
-                <!-- Secondary Folder Import -->
                 <Button Grid.Column="2" Style="{StaticResource FieldSecondaryKeycapStyle}" Click="OnImportFolderClick"
                         ToolTip="Import a folder containing HTML/WebGL or Lively wallpaper files">
                     <StackPanel Orientation="Horizontal">
@@ -98,7 +93,6 @@
                 </Button>
             </Grid>
 
-            <!-- Inline Non-Modal Rename Bar (Revealed on Right-Click -> Rename or F2) -->
             <Border x:Name="RenameBar" Visibility="Collapsed" Style="{StaticResource FieldModuleBayStyle}"
                     Padding="12,9" Margin="0,0,0,14">
                 <DockPanel LastChildFill="True">
@@ -112,7 +106,6 @@
                 </DockPanel>
             </Border>
 
-            <!-- Friendly Empty State -->
             <Border x:Name="EmptyStatePanel" Visibility="Collapsed" Style="{StaticResource FieldRecessedWellStyle}"
                     Padding="36,34" Margin="0,8,0,0">
                 <StackPanel HorizontalAlignment="Center" MaxWidth="420">
@@ -131,7 +124,6 @@
                 </StackPanel>
             </Border>
 
-            <!-- Reactive MVVM Wallpaper Grid (Zero Children.Clear() Flicker!) -->
             <ItemsControl x:Name="GalleryItemsControl" Focusable="False">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
@@ -140,7 +132,7 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate DataType="{x:Type vm:WallpaperCardViewModel}">
-                        <Button Margin="0,0,16,16" Cursor="Hand"
+                        <Button Margin="0,0,14,14" Cursor="Hand"
                                 Click="OnCardActivateClick"
                                 KeyDown="OnCardKeyDown"
                                 ContextMenu="{StaticResource WallpaperCardContextMenu}"
@@ -149,19 +141,17 @@
                                 ToolTip="Click to apply to desktop • Right-click for Customize &amp; more options">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
-                                    <Border x:Name="CardRoot" Width="256" Padding="6" CornerRadius="8"
+                                    <Border x:Name="CardRoot" Width="248" Padding="6" CornerRadius="8"
                                             Background="{StaticResource ModuleSurfaceBrush}"
                                             BorderBrush="{Binding CardBorderBrush}"
                                             BorderThickness="{Binding CardBorderThickness}"
                                             SnapsToDevicePixels="True">
                                         <StackPanel>
-                                            <!-- 16:10 Concentric Thumbnail Frame -->
-                                            <Grid Height="148">
+                                            <Grid Height="142">
                                                 <Border CornerRadius="4" ClipToBounds="True" Background="#090C10">
                                                     <Image Source="{Binding Thumbnail}" Stretch="UniformToFill"/>
                                                 </Border>
 
-                                                <!-- Active Indicator Pill -->
                                                 <Border Visibility="{Binding ActivePillVisibility}"
                                                         HorizontalAlignment="Left" VerticalAlignment="Top"
                                                         Margin="7" Padding="7,2.5" CornerRadius="4"
@@ -171,20 +161,18 @@
                                                                Foreground="{StaticResource PhosphorJadeBrush}"/>
                                                 </Border>
 
-                                                <!-- Top-Right Status / Codec Pill -->
                                                 <Border HorizontalAlignment="Right" VerticalAlignment="Top"
                                                         Margin="7" Padding="7,2.5" CornerRadius="4" Background="#D80B0E13">
                                                     <TextBlock Text="{Binding BadgeLabel}" Style="{StaticResource FieldMonoReadoutStyle}"
                                                                FontSize="10.5" Foreground="{Binding BadgeForeground}"/>
                                                 </Border>
 
-                                                <!-- Bottom-Right 1-Click In-Place Optimize Button (Only for raw videos!) -->
                                                 <Button Visibility="{Binding OptimizeActionVisibility}"
                                                         HorizontalAlignment="Right" VerticalAlignment="Bottom"
                                                         Margin="7" Padding="9,4" FontSize="11.5"
                                                         Style="{StaticResource FieldPrimaryKeycapStyle}"
                                                         Click="OnCardOptimizeInPlaceClick"
-                                                        ToolTip="Optimize in place for smooth looping &amp; up to 85% lower laptop battery use">
+                                                        ToolTip="Optimize in place for smooth looping &amp; lower laptop battery use">
                                                     <StackPanel Orientation="Horizontal">
                                                         <Path Data="{StaticResource IconSparkles}" Stroke="#FFFDFB" StrokeThickness="1.5"
                                                               Width="12" Height="12" Stretch="Uniform" Margin="0,0,5,0"/>
@@ -193,8 +181,7 @@
                                                 </Button>
                                             </Grid>
 
-                                            <!-- Card Footer: Title + Favorite Star + Trash Button -->
-                                            <DockPanel LastChildFill="True" Margin="4,9,2,3">
+                                            <DockPanel LastChildFill="True" Margin="4,8,2,3">
                                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0,0,0">
                                                     <Button Click="OnCardFavoriteClick" Padding="5" Cursor="Hand"
                                                             ToolTip="Toggle Favorite" FocusVisualStyle="{StaticResource FieldKeyboardFocusVisual}">

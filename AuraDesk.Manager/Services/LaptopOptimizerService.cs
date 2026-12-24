@@ -15,7 +15,8 @@ namespace AuraDesk.Manager.Services;
 public sealed record TranscodeOptions(
     bool UseHevc = false,
     int TargetFps = 30,
-    bool BakeSeamlessOneSecondLoop = true);
+    bool BakeSeamlessOneSecondLoop = true,
+    bool PreserveAudio = false);
 
 public sealed record TranscodeMetrics(
     WallpaperItem ImportedItem,
@@ -144,10 +145,37 @@ public static partial class LaptopOptimizerService
         return tempOut;
     }
 
+    private static async Task<bool> ProbeHasAudioTrackAsync(StorageFile srcFile)
+    {
+        try
+        {
+            using var stream = await srcFile.OpenReadAsync();
+            MediaSource ms = MediaSource.CreateFromStream(stream, srcFile.ContentType);
+            await ms.OpenAsync();
+            try
+            {
+                return (ms.CustomProperties.Count >= 0) && FileHasAudioStreamViaBasicProps(srcFile);
+            }
+            finally { ms.Dispose(); }
+        }
+        catch { return true; }
+    }
+
+    private static bool FileHasAudioStreamViaBasicProps(StorageFile srcFile)
+    {
+        try
+        {
+            var props = srcFile.Properties.GetMusicPropertiesAsync().AsTask().GetAwaiter().GetResult();
+            return props.Bitrate > 0;
+        }
+        catch { return true; }
+    }
+
     public static async Task<double> OptimizeExistingItemInPlaceAsync(
         WallpaperItem target,
         LibraryManagerService libraryService,
         IProgress<double>? progress = null,
+        bool preserveAudio = false,
         CancellationToken ct = default)
     {
         string sourcePath = Path.Combine(target.FolderPath, target.EntryFile);
@@ -169,7 +197,10 @@ public static partial class LaptopOptimizerService
             : 60.0;
         TimeSpan srcDuration = probeClip.OriginalDuration;
 
-        bool bakeLoop = srcDuration >= TimeSpan.FromSeconds(3.2);
+        bool keepAudio = preserveAudio && await ProbeHasAudioTrackAsync(srcFile);
+        // Seamless 1.0s head-trim crossfade alters timeline length and mutes overlays; skip head-trim when preserving continuous audio.
+        bool bakeLoop = !keepAudio && srcDuration >= TimeSpan.FromSeconds(3.2);
+
         var (panelW, panelH) = GetBestTargetPanelDimensions();
         var (outW, outH) = ComputeAspectPreservingEvenDimensions(srcW, srcH, panelW, panelH);
         uint targetFps = target.TargetFps == 60 ? 60u : 30u;
@@ -185,7 +216,6 @@ public static partial class LaptopOptimizerService
         try
         {
             StorageFile transcodeInput = srcFile;
-
             if (bakeLoop)
             {
                 stage1TempPath = Path.Combine(Path.GetTempPath(), $"auradesk_inplace_{Guid.NewGuid():N}.mp4");
@@ -193,8 +223,7 @@ public static partial class LaptopOptimizerService
                 StorageFile stage1File = await StorageFile.GetFileFromPathAsync(stage1TempPath);
 
                 MediaComposition comp = await BuildHeadTrimmedSeamlessLoopCompositionAsync(srcFile, srcDuration, srcW, srcH);
-                MediaEncodingProfile stage1Profile = CreateTargetProfile(useHevc: false, outW, outH, targetFps, highIntermediateBitrate: true);
-
+                MediaEncodingProfile stage1Profile = CreateTargetProfile(useHevc: false, outW, outH, targetFps, highIntermediateBitrate: true, preserveAudio: false);
                 var stage1Op = comp.RenderToFileAsync(stage1File, MediaTrimmingPreference.Precise, stage1Profile);
                 stage1Op.Progress = (_, p) => progress?.Report(p * 0.55);
                 var stage1Res = await stage1Op.AsTask(ct);
@@ -204,7 +233,7 @@ public static partial class LaptopOptimizerService
                 transcodeInput = stage1File;
             }
 
-            MediaEncodingProfile finalProfile = CreateTargetProfile(useHevc: false, outW, outH, targetFps, highIntermediateBitrate: false);
+            MediaEncodingProfile finalProfile = CreateTargetProfile(useHevc: false, outW, outH, targetFps, highIntermediateBitrate: false, preserveAudio: keepAudio);
             using (File.Create(finalOutPath)) { }
             StorageFile finalFile = await StorageFile.GetFileFromPathAsync(finalOutPath);
 
@@ -215,6 +244,13 @@ public static partial class LaptopOptimizerService
             };
 
             PrepareTranscodeResult prep = await transcoder.PrepareFileTranscodeAsync(transcodeInput, finalFile, finalProfile);
+            if (!prep.CanTranscode && keepAudio)
+            {
+                // Fallback cleanly to silent transcode if source had no decodable audio stream
+                keepAudio = false;
+                finalProfile = CreateTargetProfile(useHevc: false, outW, outH, targetFps, highIntermediateBitrate: false, preserveAudio: false);
+                prep = await transcoder.PrepareFileTranscodeAsync(transcodeInput, finalFile, finalProfile);
+            }
             if (!prep.CanTranscode)
                 throw new InvalidOperationException($"Hardware encoder rejected clip: {prep.FailureReason}");
 
@@ -226,17 +262,19 @@ public static partial class LaptopOptimizerService
 
             MediaClip outClip = await MediaClip.CreateFromFileAsync(finalFile);
             VideoEncodingProperties outProps = outClip.GetVideoEncodingProperties();
-
             double srcPixelRate = (double)srcW * srcH * srcFps;
             double outPixelRate = (double)outProps.Width * outProps.Height * targetFps;
             double reductionPct = srcPixelRate > 0 ? Math.Max(0.0, (1.0 - (outPixelRate / srcPixelRate)) * 100.0) : 0.0;
 
+            bool nextEnableAudio = keepAudio && target.EnableAcAudio;
             target.FolderPath = newDir;
             target.EntryFile = entryName;
             target.Kind = WallpaperKind.Video;
             target.TargetFps = (int)targetFps;
-            target.EnableAcAudio = false;
+            target.EnableAcAudio = nextEnableAudio;
             target.IsLaptopOptimized = true;
+            target.HasPreservedAudio = keepAudio;
+
             _ = await ThumbnailService.EnsurePosterCachedAsync(target);
 
             libraryService.ReloadFromDisk();
@@ -246,8 +284,9 @@ public static partial class LaptopOptimizerService
                 w.EntryFile = entryName;
                 w.Kind = WallpaperKind.Video;
                 w.TargetFps = (int)targetFps;
-                w.EnableAcAudio = false;
+                w.EnableAcAudio = keepAudio && w.EnableAcAudio;
                 w.IsLaptopOptimized = true;
+                w.HasPreservedAudio = keepAudio;
             }, persistAndNotify: true);
 
             if (!string.IsNullOrWhiteSpace(oldFolder) &&
@@ -303,7 +342,10 @@ public static partial class LaptopOptimizerService
             : 60.0;
         TimeSpan srcDuration = probeClip.OriginalDuration;
 
-        if (options.BakeSeamlessOneSecondLoop && srcDuration < TimeSpan.FromSeconds(3.0))
+        bool keepAudio = options.PreserveAudio && await ProbeHasAudioTrackAsync(srcFile);
+        bool bakeLoop = !keepAudio && options.BakeSeamlessOneSecondLoop;
+
+        if (bakeLoop && srcDuration < TimeSpan.FromSeconds(3.0))
             throw new InvalidOperationException($"Seamless 1.0s loop requires a clip >= 3.0s (current: {srcDuration.TotalSeconds:F1}s).");
 
         var (panelW, panelH) = GetBestTargetPanelDimensions();
@@ -321,16 +363,14 @@ public static partial class LaptopOptimizerService
         try
         {
             StorageFile transcodeInput = srcFile;
-
-            if (options.BakeSeamlessOneSecondLoop)
+            if (bakeLoop)
             {
                 stage1TempPath = Path.Combine(Path.GetTempPath(), $"auradesk_loopstage_{id}.mp4");
                 using (File.Create(stage1TempPath)) { }
                 StorageFile stage1File = await StorageFile.GetFileFromPathAsync(stage1TempPath);
 
                 MediaComposition comp = await BuildHeadTrimmedSeamlessLoopCompositionAsync(srcFile, srcDuration, srcW, srcH);
-                MediaEncodingProfile stage1Profile = CreateTargetProfile(useHevc: false, outW, outH, targetFps, highIntermediateBitrate: true);
-
+                MediaEncodingProfile stage1Profile = CreateTargetProfile(useHevc: false, outW, outH, targetFps, highIntermediateBitrate: true, preserveAudio: false);
                 var stage1Op = comp.RenderToFileAsync(stage1File, MediaTrimmingPreference.Precise, stage1Profile);
                 stage1Op.Progress = (_, p) => progress?.Report(p * 0.55);
                 var stage1Res = await stage1Op.AsTask(ct);
@@ -341,8 +381,7 @@ public static partial class LaptopOptimizerService
             }
 
             bool canHevc = options.UseHevc && await IsHevcHardwareEncoderAvailableAsync();
-            MediaEncodingProfile finalProfile = CreateTargetProfile(canHevc, outW, outH, targetFps, highIntermediateBitrate: false);
-
+            MediaEncodingProfile finalProfile = CreateTargetProfile(canHevc, outW, outH, targetFps, highIntermediateBitrate: false, preserveAudio: keepAudio);
             using (File.Create(finalOutPath)) { }
             StorageFile finalFile = await StorageFile.GetFileFromPathAsync(finalOutPath);
 
@@ -353,11 +392,17 @@ public static partial class LaptopOptimizerService
             };
 
             PrepareTranscodeResult prep = await transcoder.PrepareFileTranscodeAsync(transcodeInput, finalFile, finalProfile);
+            if (!prep.CanTranscode && keepAudio)
+            {
+                keepAudio = false;
+                finalProfile = CreateTargetProfile(canHevc, outW, outH, targetFps, highIntermediateBitrate: false, preserveAudio: false);
+                prep = await transcoder.PrepareFileTranscodeAsync(transcodeInput, finalFile, finalProfile);
+            }
             if (!prep.CanTranscode)
                 throw new InvalidOperationException($"MediaTranscoder rejected stream: {prep.FailureReason}");
 
-            double baseProg = options.BakeSeamlessOneSecondLoop ? 55.0 : 0.0;
-            double scaleProg = options.BakeSeamlessOneSecondLoop ? 0.45 : 1.0;
+            double baseProg = bakeLoop ? 55.0 : 0.0;
+            double scaleProg = bakeLoop ? 0.45 : 1.0;
             var transcodeOp = prep.TranscodeAsync();
             transcodeOp.Progress = (_, p) => progress?.Report(baseProg + p * scaleProg);
             await transcodeOp.AsTask(ct);
@@ -372,7 +417,7 @@ public static partial class LaptopOptimizerService
             double outPixelRate = (double)outProps.Width * outProps.Height * outFpsActual;
             double reductionPct = srcPixelRate > 0 ? (1.0 - (outPixelRate / srcPixelRate)) * 100.0 : 0.0;
 
-            double seamDelta = options.BakeSeamlessOneSecondLoop
+            double seamDelta = bakeLoop
                 ? await MeasureBoundaryMeanRgbDeltaAsync(finalFile, outClip.OriginalDuration)
                 : 0.0;
 
@@ -385,15 +430,16 @@ public static partial class LaptopOptimizerService
                 EntryFile = entryName,
                 Kind = WallpaperKind.Video,
                 TargetFps = (int)targetFps,
-                IsLaptopOptimized = true
+                IsLaptopOptimized = true,
+                HasPreservedAudio = keepAudio
             };
 
             _ = await ThumbnailService.EnsurePosterCachedAsync(item);
             libraryService.Config.Wallpapers.Add(item);
             libraryService.Config.DefaultWallpaperId = item.Id;
             libraryService.SaveSettingsAndNotify();
-            progress?.Report(100.0);
 
+            progress?.Report(100.0);
             return new TranscodeMetrics(
                 item, srcW, srcH, srcFps, srcDuration,
                 outProps.Width, outProps.Height, outFpsActual, outClip.OriginalDuration,
@@ -448,13 +494,23 @@ public static partial class LaptopOptimizerService
         return comp;
     }
 
-    private static MediaEncodingProfile CreateTargetProfile(bool useHevc, uint width, uint height, uint fps, bool highIntermediateBitrate)
+    private static MediaEncodingProfile CreateTargetProfile(bool useHevc, uint width, uint height, uint fps, bool highIntermediateBitrate, bool preserveAudio)
     {
         MediaEncodingProfile profile = useHevc
             ? MediaEncodingProfile.CreateHevc(VideoEncodingQuality.HD1080p)
             : MediaEncodingProfile.CreateMp4(VideoEncodingQuality.HD1080p);
 
-        profile.Audio = null;
+        if (!preserveAudio)
+        {
+            profile.Audio = null;
+        }
+        else if (profile.Audio is not null)
+        {
+            profile.Audio.Bitrate = 160_000;
+            profile.Audio.SampleRate = 48_000;
+            profile.Audio.ChannelCount = 2;
+        }
+
         profile.Video.Width = width;
         profile.Video.Height = height;
         profile.Video.FrameRate.Numerator = fps;
@@ -464,6 +520,7 @@ public static partial class LaptopOptimizerService
         uint targetBitrate = (uint)Math.Clamp(pixelsPerSec * (useHevc ? 0.055 : 0.075), 1_200_000, 14_000_000);
         if (highIntermediateBitrate)
             targetBitrate = Math.Min(targetBitrate * 2, 24_000_000u);
+
         profile.Video.Bitrate = targetBitrate;
         return profile;
     }

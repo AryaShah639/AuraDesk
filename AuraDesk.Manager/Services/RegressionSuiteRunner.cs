@@ -4,11 +4,15 @@ using System.IO.Compression;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using AuraDesk.Manager.ViewModels;
 using AuraDesk.Shared.Import;
 using AuraDesk.Shared.Ipc;
 using AuraDesk.Shared.Models;
 using AuraDesk.Shared.Paths;
+using Windows.Media.Editing;
+using Windows.Media.MediaProperties;
+using Windows.Storage;
 
 namespace AuraDesk.Manager.Services;
 
@@ -16,18 +20,57 @@ internal static class RegressionSuiteRunner
 {
     public static async Task RunAllStudioChecksAsync(MainWindow window)
     {
+        AppPaths.EnsureDirectories();
         string reportPath = Path.Combine(AppPaths.LogsDir, "studio_regression.txt");
-        if (File.Exists(reportPath)) File.Delete(reportPath);
-
         string scratchRoot = Path.Combine(Path.GetTempPath(), $"auradesk_reg_{Guid.NewGuid():N}");
         Directory.CreateDirectory(scratchRoot);
+        string stage = "0_Init";
+
+        void MarkStage(string nextStage)
+        {
+            stage = nextStage;
+            File.WriteAllText(reportPath, $"STAGE|{stage}");
+        }
 
         try
         {
             if (!AppPaths.IsHermeticTestProfile)
                 throw new InvalidOperationException("Regression runner requires AURADESK_PROFILE_DIR isolation!");
 
-            // 1. Bidirectional Color Studio (#HEX <-> HSL without Hue jump or low-saturation corruption)
+            await Task.Delay(150);
+
+            // 0. Compact WorkArea Clamping Check (1366x768 laptop fit)
+            MarkStage("0_WorkArea");
+            Rect wa = SystemParameters.WorkArea;
+            if (wa.Width > 0 && wa.Height > 0 && (window.Width > wa.Width || window.Height > wa.Height))
+                throw new InvalidOperationException($"MainWindow ({window.Width}x{window.Height}) overflows WorkArea ({wa.Width}x{wa.Height})!");
+
+            // 1. StarterSceneSeeder: Verify all 5 built-in scenes & Kinetic Dot Matrix poster generation
+            MarkStage("1_StarterPosters");
+            await StarterSceneSeeder.EnsureFirstRunStartersAsync(window.Service, forceReseed: true);
+            WallpaperItem dotMatrix = window.Service.Config.Wallpapers.FirstOrDefault(
+                w => string.Equals(w.Title, "Kinetic Dot Matrix", StringComparison.OrdinalIgnoreCase))
+                ?? throw new InvalidOperationException("Kinetic Dot Matrix starter missing!");
+            if (string.IsNullOrWhiteSpace(dotMatrix.CustomPosterPath) || !File.Exists(dotMatrix.CustomPosterPath))
+                throw new InvalidOperationException("Kinetic Dot Matrix preview poster missing!");
+            if (!File.Exists(AppPaths.GetPosterCachePath(dotMatrix.Id)))
+                throw new InvalidOperationException("Kinetic Dot Matrix PosterCache file missing!");
+
+            WallpaperItem braunClock = window.Service.Config.Wallpapers.FirstOrDefault(
+                w => string.Equals(w.Title, "Braun Studio Clock", StringComparison.OrdinalIgnoreCase))
+                ?? throw new InvalidOperationException("Braun Studio Clock starter missing!");
+            if (!braunClock.SuppressDesktopClock)
+                throw new InvalidOperationException("Braun Studio Clock must set SuppressDesktopClock=true!");
+
+            // 2. Synthesize a real H.264 MP4 clip with decodable video frames (bounded at 8s)
+            MarkStage("2_RealH264Mp4");
+            string realMp4Out = Path.Combine(AppPaths.RootDir, "gate3_real_probe.mp4");
+            await GenerateRealDecodableMp4Async(scratchRoot, realMp4Out);
+            if (!File.Exists(realMp4Out) || new FileInfo(realMp4Out).Length < 512)
+                throw new InvalidOperationException("Failed generating real H.264 MP4 probe clip!");
+
+            // 3. Bidirectional Color Studio (#HEX <-> HSL without Hue jump or low-saturation corruption)
+            MarkStage("3_ColorStudio");
             if (!PropertySchemaRenderer.TryParseHexColor("#3898FF", out Color cobalt))
                 throw new InvalidOperationException("Failed parsing #3898FF.");
             var (ch, cs, _) = PropertySchemaRenderer.RgbToHsl(cobalt);
@@ -42,7 +85,8 @@ internal static class RegressionSuiteRunner
             if (boneSat > 0.35)
                 throw new InvalidOperationException($"Warm Bone saturation unexpectedly high: {boneSat:F2}");
 
-            // 2. ManifestLoader: Lively Dropdown Options + Wallpaper Engine project.json Normalized Colors
+            // 4. ManifestLoader: Lively Dropdown Options + Wallpaper Engine project.json Normalized Colors
+            MarkStage("4_ManifestLoader");
             string livelyDir = Path.Combine(scratchRoot, "lively_pkg");
             Directory.CreateDirectory(livelyDir);
             File.WriteAllText(Path.Combine(livelyDir, "LivelyInfo.json"), """{"Title":"Lively Grid","FileName":"index.html"}""");
@@ -75,13 +119,13 @@ internal static class RegressionSuiteRunner
                 }
                 """);
             File.WriteAllText(Path.Combine(weDir, "scene.html"), "<!DOCTYPE html><html><body></body></html>");
-
             WallpaperItem weLoaded = ManifestLoader.TryLoadFromDirectory(weDir)
                 ?? throw new InvalidOperationException("Failed loading Wallpaper Engine package.");
             if (weLoaded.Properties["tint"].Value != "#0080FF")
                 throw new InvalidOperationException($"WE float color conversion failed: {weLoaded.Properties["tint"].Value}");
 
-            // 3. ReloadFromDisk VM Rebinding, ComboBox Rendering, Canonical Persist & Zero-Disk Drag
+            // 5. ReloadFromDisk VM Rebinding, ComboBox Rendering, Audio-Preserved Video Inspector & Zero-Disk Drag
+            MarkStage("5_InspectorAndZeroDiskDrag");
             WallpaperItem importedPkg = await window.Service.ImportPackageDirectoryAsync(livelyDir)
                 ?? throw new InvalidOperationException("ImportPackageDirectoryAsync returned null.");
             WallpaperCardViewModel cardVm = new(importedPkg);
@@ -90,11 +134,25 @@ internal static class RegressionSuiteRunner
 
             StackPanel testInspectorHost = new();
             await using PropertySchemaRenderer renderer = new(window.Service);
-            renderer.PopulateInspectorControls(testInspectorHost, cardVm.Model);
-            await Task.Delay(220);
-
+            await renderer.PopulateInspectorControlsAsync(testInspectorHost, cardVm.Model);
             if (!HasLogicalComboBox(testInspectorHost))
                 throw new InvalidOperationException("PropertySchemaRenderer did not render ComboBox for Dropdown property!");
+
+            WallpaperItem optAudioVideo = new()
+            {
+                Id = "opt_aud_test",
+                Title = "Audio Opt Video",
+                EntryFile = "optimized_loop.mp4",
+                Kind = WallpaperKind.Video,
+                IsLaptopOptimized = true,
+                HasPreservedAudio = true,
+                EnableAcAudio = true
+            };
+            if (!optAudioVideo.SupportsVideoAudio)
+                throw new InvalidOperationException("SupportsVideoAudio must be true when HasPreservedAudio=true!");
+            await renderer.PopulateInspectorControlsAsync(testInspectorHost, optAudioVideo);
+            if (!HasLogicalSlider(testInspectorHost))
+                throw new InvalidOperationException("Inspector failed to render audio volume slider for HasPreservedAudio video!");
 
             DateTime cfgBeforeDrag = File.GetLastWriteTimeUtc(AppPaths.ConfigPath);
             for (int i = 0; i < 60; i++)
@@ -120,7 +178,8 @@ internal static class RegressionSuiteRunner
             if (persisted.TargetFps != 60 || persisted.DimOverlayPercent != 35 || persisted.BrightnessPercent != 115 || persisted.Properties["gridMode"].Value != "Ultra")
                 throw new InvalidOperationException("Canonical MutateWallpaper edits failed to persist to disk!");
 
-            // 4. Standalone .html Import Safety (Never copies unrelated sibling files in large/messy parent folders)
+            // 6. Standalone .html Import Safety
+            MarkStage("6_StandaloneHtmlSafety");
             string messyDownloads = Path.Combine(scratchRoot, "SimulatedDownloads");
             Directory.CreateDirectory(messyDownloads);
             File.WriteAllText(Path.Combine(messyDownloads, "auradesk.json"), """{"title":"Decoy","entryFile":"standalone.html"}""");
@@ -134,26 +193,73 @@ internal static class RegressionSuiteRunner
             if (File.Exists(Path.Combine(htmlImported.FolderPath, "unrelated_iso.bin")))
                 throw new InvalidOperationException("SECURITY/UX BUG: Standalone HTML import copied unrelated sibling files!");
 
-            // 5. .ZIP Archive Import
+            // 7. .ZIP Archive Import & Unsupported File Resilience
+            MarkStage("7_ZipAndInvalidDrop");
             string zipPath = Path.Combine(scratchRoot, "WorkshopNebulaPack.zip");
             ZipFile.CreateFromDirectory(weDir, zipPath);
+            string invalidFile = Path.Combine(scratchRoot, "unsupported.exe");
+            File.WriteAllText(invalidFile, "MZ");
+            int countBeforeInvalid = window.Service.Config.Wallpapers.Count;
+            await window.ImportUniversalPathsAsync([invalidFile]);
+            if (window.Service.Config.Wallpapers.Count != countBeforeInvalid)
+                throw new InvalidOperationException("Unsupported file drop modified wallpaper library!");
+
             await window.ImportUniversalPathsAsync([zipPath]);
             if (!window.Service.Config.Wallpapers.Any(w => w.Title.Contains("Workshop Nebula", StringComparison.OrdinalIgnoreCase)))
                 throw new InvalidOperationException(".ZIP wallpaper pack failed to import!");
 
             File.WriteAllText(
                 reportPath,
-                "PASS|ColorHslSync=True|DropdownCombo=True|WeProjectJson=True|ZeroDiskDrag=True|CanonicalPersist=True|HtmlFolderSafe=True|ZipImport=True");
+                $"PASS|WorkAreaFit={window.Width:F0}x{window.Height:F0}|StartersAndPosters=True|RealH264Probe=True|ColorHslSync=True|DropdownCombo=True|AudioPreservedUi=True|ZeroDiskDrag=True|CanonicalPersist=True|HtmlFolderSafe=True|ZipAndInvalidDrop=True");
         }
         catch (Exception ex)
         {
-            File.WriteAllText(reportPath, $"FAIL|{ex.GetType().Name}: {ex.Message}");
+            File.WriteAllText(reportPath, $"FAIL|Stage={stage}|{ex.GetType().Name}: {ex.Message}");
         }
         finally
         {
             try { Directory.Delete(scratchRoot, recursive: true); } catch { }
-            window.Close();
         }
+    }
+
+    private static async Task GenerateRealDecodableMp4Async(string scratchRoot, string outputMp4Path)
+    {
+        string framePng = Path.Combine(scratchRoot, "probe_frame.png");
+        DrawingVisual dv = new();
+        using (DrawingContext dc = dv.RenderOpen())
+        {
+            dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(18, 28, 46)), null, new Rect(0, 0, 320, 180));
+            dc.DrawEllipse(new SolidColorBrush(Color.FromRgb(56, 152, 255)), null, new Point(160, 90), 48, 48);
+        }
+        RenderTargetBitmap rtb = new(320, 180, 96, 96, PixelFormats.Pbgra32);
+        rtb.Render(dv);
+        PngBitmapEncoder pngEnc = new();
+        pngEnc.Frames.Add(BitmapFrame.Create(rtb));
+        await using (FileStream fs = File.Create(framePng))
+            pngEnc.Save(fs);
+
+        using CancellationTokenSource cts = new(TimeSpan.FromSeconds(8));
+        await Task.Run(async () =>
+        {
+            StorageFile imgFile = await StorageFile.GetFileFromPathAsync(framePng).AsTask(cts.Token);
+            MediaClip imgClip = await MediaClip.CreateFromImageFileAsync(imgFile, TimeSpan.FromSeconds(1.2)).AsTask(cts.Token);
+            MediaComposition comp = new();
+            comp.Clips.Add(imgClip);
+
+            using (File.Create(outputMp4Path)) { }
+            StorageFile outFile = await StorageFile.GetFileFromPathAsync(outputMp4Path).AsTask(cts.Token);
+            MediaEncodingProfile profile = MediaEncodingProfile.CreateMp4(VideoEncodingQuality.HD1080p);
+            profile.Audio = null;
+            profile.Video.Width = 320;
+            profile.Video.Height = 180;
+            profile.Video.FrameRate.Numerator = 30;
+            profile.Video.FrameRate.Denominator = 1;
+            profile.Video.Bitrate = 800_000;
+
+            var renderRes = await comp.RenderToFileAsync(outFile, MediaTrimmingPreference.Fast, profile).AsTask(cts.Token);
+            if (renderRes != Windows.Media.Transcoding.TranscodeFailureReason.None)
+                throw new InvalidOperationException($"Real probe MP4 render failed: {renderRes}");
+        }, cts.Token);
     }
 
     private static bool HasLogicalComboBox(DependencyObject root)
@@ -162,6 +268,16 @@ internal static class RegressionSuiteRunner
         {
             if (child is ComboBox) return true;
             if (child is DependencyObject dep && HasLogicalComboBox(dep)) return true;
+        }
+        return false;
+    }
+
+    private static bool HasLogicalSlider(DependencyObject root)
+    {
+        foreach (object? child in LogicalTreeHelper.GetChildren(root))
+        {
+            if (child is Slider s && s.Maximum == 100 && s.Minimum == 0) return true;
+            if (child is DependencyObject dep && HasLogicalSlider(dep)) return true;
         }
         return false;
     }

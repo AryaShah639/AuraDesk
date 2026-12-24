@@ -8,11 +8,11 @@ public sealed class AppConfig
     public BatteryMotionPolicy BatteryPolicy { get; set; } = BatteryMotionPolicy.EcoStillOnBattery;
     public long PreviewLiveUntilUtcTicks { get; set; }
     public long ForceFocusSessionUntilUtcTicks { get; set; }
-
     public string? DefaultWallpaperId { get; set; }
     public Dictionary<string, string> MonitorAssignments { get; set; } = new();
 
     public bool AutoOptimizeImportedVideos { get; set; } = true;
+    public bool KeepVideoAudioOnOptimize { get; set; } = false;
     public int DefaultAcFpsCap { get; set; } = 30;
     public int OcclusionKillMinutes { get; set; } = 5;
 
@@ -27,7 +27,7 @@ public sealed class AppConfig
 
     public bool EnableStandbyFocusHub { get; set; } = true;
     public int FocusHubIdleMinutes { get; set; } = 10;
-
     public string? SavedOsWallpaperPath { get; set; }
+
     public List<WallpaperItem> Wallpapers { get; set; } = [];
 }

@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace AuraDesk.Shared.Models;
 
 public enum WallpaperKind : byte
@@ -90,5 +92,9 @@ public sealed class WallpaperItem
     public int TargetFps { get; set; } = 30;
     public bool IsFavorite { get; set; } = false;
     public bool IsLaptopOptimized { get; set; } = false;
+    public bool HasPreservedAudio { get; set; } = false;
     public Dictionary<string, WallpaperPropertyDef> Properties { get; set; } = new();
+
+    [JsonIgnore]
+    public bool SupportsVideoAudio => Kind == WallpaperKind.Video && (!IsLaptopOptimized || HasPreservedAudio);
 }

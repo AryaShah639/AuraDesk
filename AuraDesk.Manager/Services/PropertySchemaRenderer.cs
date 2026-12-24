@@ -29,6 +29,7 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
     private readonly LibraryManagerService _libraryService;
     private readonly Action<string>? _onToast;
     private int _renderVersion;
+    private bool _disposed;
 
     public PropertySchemaRenderer(LibraryManagerService libraryService, Action<string>? onToast = null)
     {
@@ -38,6 +39,18 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
 
     public async void PopulateInspectorControls(StackPanel hostPanel, WallpaperItem? snapshotItem)
     {
+        try
+        {
+            await PopulateInspectorControlsAsync(hostPanel, snapshotItem);
+        }
+        catch
+        {
+        }
+    }
+
+    public async Task PopulateInspectorControlsAsync(StackPanel hostPanel, WallpaperItem? snapshotItem)
+    {
+        if (_disposed) return;
         int myVersion = Interlocked.Increment(ref _renderVersion);
         hostPanel.Children.Clear();
 
@@ -77,24 +90,24 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
 
         string itemId = item.Id;
         ImageSource thumb = await ThumbnailService.LoadZeroLockThumbnailAsync(item, 260);
-        if (myVersion != Volatile.Read(ref _renderVersion)) return;
+        if (_disposed || myVersion != Volatile.Read(ref _renderVersion)) return;
 
         // 1. Preview Header + Actions
         Border previewWell = new()
         {
             Background = wellBg, BorderBrush = wellBorder, BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(8), Padding = new Thickness(10), Margin = new Thickness(0, 0, 0, 12)
+            CornerRadius = new CornerRadius(8), Padding = new Thickness(10), Margin = new Thickness(0, 0, 0, 10)
         };
         StackPanel previewStack = new();
         previewStack.Children.Add(new Border
         {
-            Height = 108, CornerRadius = new CornerRadius(5), ClipToBounds = true,
+            Height = 102, CornerRadius = new CornerRadius(5), ClipToBounds = true,
             Background = Brushes.Black, Margin = new Thickness(0, 0, 0, 8),
             Child = new Image { Source = thumb, Stretch = Stretch.UniformToFill }
         });
         previewStack.Children.Add(new TextBlock
         {
-            Text = item.Title, FontSize = 14.5, FontWeight = FontWeights.SemiBold,
+            Text = item.Title, FontSize = 14, FontWeight = FontWeights.SemiBold,
             Foreground = inkPri, TextTrimming = TextTrimming.CharacterEllipsis
         });
 
@@ -112,15 +125,16 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
         Button resetBtn  = new() { Content = "Reset Defaults", FontSize = 11.5, Padding = new Thickness(8, 5, 8, 5), Margin = new Thickness(4, 0, 0, 0) };
         if (secBtnStyle is not null) { revealBtn.Style = secBtnStyle; resetBtn.Style = secBtnStyle; }
 
-        revealBtn.IsEnabled = Directory.Exists(item.FolderPath);
+        revealBtn.IsEnabled = !string.IsNullOrWhiteSpace(item.FolderPath) && Directory.Exists(item.FolderPath);
         revealBtn.Click += (_, _) =>
         {
             WallpaperItem? cur = _libraryService.GetWallpaperById(itemId) ?? item;
-            if (Directory.Exists(cur.FolderPath))
+            if (!string.IsNullOrWhiteSpace(cur.FolderPath) && Directory.Exists(cur.FolderPath))
             {
                 try { _ = Process.Start(new ProcessStartInfo("explorer.exe", $"\"{cur.FolderPath}\"") { UseShellExecute = true }); } catch { }
             }
         };
+
         resetBtn.Click += (_, _) =>
         {
             WallpaperItem? updated = _libraryService.MutateWallpaper(itemId, w =>
@@ -152,6 +166,7 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
                 _onToast?.Invoke($"Reset '{updated.Title}' to default settings.");
             }
         };
+
         actionGrid.Children.Add(revealBtn);
         actionGrid.Children.Add(resetBtn);
         previewStack.Children.Add(actionGrid);
@@ -162,7 +177,7 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
         Border hwCard = new()
         {
             Background = moduleBg, BorderBrush = catchlight, BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 10, 12, 10), Margin = new Thickness(0, 0, 0, 12)
+            CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 10, 12, 10), Margin = new Thickness(0, 0, 0, 10)
         };
         StackPanel hwStack = new();
 
@@ -204,6 +219,7 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
         clockToggle.Click += (_, _) =>
         {
             bool suppress = clockToggle.IsChecked != true;
+            _conflator.EnqueueLatest(itemId, "__aura_suppress_clock", suppress ? "true" : "false");
             _ = _libraryService.MutateWallpaper(itemId, w => w.SuppressDesktopClock = suppress);
         };
         clockRow.Children.Add(clockLbl);
@@ -212,7 +228,7 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
 
         if (isVideo)
         {
-            if (item.IsLaptopOptimized)
+            if (item.IsLaptopOptimized && !item.HasPreservedAudio)
             {
                 hwStack.Children.Add(new Border
                 {
@@ -220,7 +236,7 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
                     CornerRadius = new CornerRadius(5), Padding = new Thickness(8, 6, 8, 6),
                     Child = new TextBlock
                     {
-                        Text = "Audio removed during seamless battery loop optimization.",
+                        Text = "Audio was removed for a silent seamless battery loop. Turn on 'Keep Video Audio' in Preferences and re-add the clip to enable sound.",
                         FontSize = 11.5, Foreground = amber, TextWrapping = TextWrapping.Wrap
                     }
                 });
@@ -232,7 +248,6 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
                 TextBlock audioLbl = new() { Text = "Play Wallpaper Sound", FontSize = 12.5, Foreground = inkPri, VerticalAlignment = VerticalAlignment.Center };
                 CheckBox audioToggle = new() { IsChecked = item.EnableAcAudio };
                 if (switchStyle is not null) audioToggle.Style = switchStyle;
-
                 DockPanel.SetDock(audioLbl, Dock.Left);
                 DockPanel.SetDock(audioToggle, Dock.Right);
                 audioRow.Children.Add(audioLbl);
@@ -283,11 +298,11 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
         hwCard.Child = hwStack;
         hostPanel.Children.Add(hwCard);
 
-        // 3. Universal Visual Adjustments (Works on Web, Video, GIF, and Static Images!)
+        // 3. Universal Visual Adjustments
         Border visCard = new()
         {
             Background = moduleBg, BorderBrush = catchlight, BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 10, 12, 10), Margin = new Thickness(0, 0, 0, 12)
+            CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 10, 12, 10), Margin = new Thickness(0, 0, 0, 10)
         };
         StackPanel visStack = new();
         visStack.Children.Add(new TextBlock
@@ -363,11 +378,13 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
                     StackPanel sp = new();
                     DockPanel header = new() { LastChildFill = false, Margin = new Thickness(0, 0, 0, 6) };
                     TextBlock lbl = new() { Text = prop.Label, FontSize = 12.5, FontWeight = FontWeights.Medium, Foreground = inkPri };
+
                     double minV = prop.Min ?? 0.0;
                     double maxV = prop.Max ?? 100.0;
                     double stepV = prop.Step ?? 1.0;
                     bool fractional = stepV < 1.0;
                     double initVal = Math.Clamp(double.TryParse(prop.Value, CultureInfo.InvariantCulture, out double v) ? v : minV, minV, maxV);
+
                     TextBlock valBadge = new()
                     {
                         Text = initVal.ToString(fractional ? "F2" : "F0", CultureInfo.InvariantCulture),
@@ -429,7 +446,6 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
                     bool syncingColorUi = true;
                     TextBox hexBox = new() { Text = normalizedHex, Margin = new Thickness(0, 8, 0, 0) };
                     if (inputStyle is not null) hexBox.Style = inputStyle;
-
                     Slider hueFader = new() { Minimum = 0, Maximum = 360, Value = curH };
                     Slider lumFader = new() { Minimum = 12, Maximum = 95, Value = Math.Clamp(curL * 100.0, 12.0, 95.0), Margin = new Thickness(0, 6, 0, 0) };
                     if (faderStyle is not null) { hueFader.Style = faderStyle; lumFader.Style = faderStyle; }
@@ -505,7 +521,6 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
                         if (TryParseHexColor(hexBox.Text.Trim(), out Color parsed))
                             ApplyExplicitRgb(parsed, persistNow: true);
                     }
-
                     hexBox.KeyDown += (_, ke) => { if (ke.Key == Key.Enter) { CommitHexInput(); ke.Handled = true; } };
                     hexBox.LostFocus += (_, _) => CommitHexInput();
 
@@ -654,6 +669,7 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
         if (string.IsNullOrWhiteSpace(raw)) return false;
         ReadOnlySpan<char> s = raw.AsSpan().Trim();
         if (s.StartsWith("#")) s = s[1..];
+
         if (s.Length == 6 &&
             byte.TryParse(s[0..2], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out byte r) &&
             byte.TryParse(s[2..4], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out byte g) &&
@@ -662,6 +678,7 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
             color = Color.FromRgb(r, g, b);
             return true;
         }
+
         if (s.Length == 8 &&
             byte.TryParse(s[2..4], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out byte r8) &&
             byte.TryParse(s[4..6], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out byte g8) &&
@@ -718,5 +735,9 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
     public void StreamLiveDeltaWithoutDiskWrite(string wallpaperId, string key, string value) =>
         _conflator.EnqueueLatest(wallpaperId, key, value);
 
-    public ValueTask DisposeAsync() => _conflator.DisposeAsync();
+    public ValueTask DisposeAsync()
+    {
+        _disposed = true;
+        return _conflator.DisposeAsync();
+    }
 }

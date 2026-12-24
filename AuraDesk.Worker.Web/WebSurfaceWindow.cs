@@ -25,8 +25,11 @@ internal sealed class WebSurfaceWindow : IDisposable
     private string? _loadedWallpaperSignature;
     private string? _lastMappedHost;
     private string? _lastHudJson;
+    private int _registeredBrowserPid;
+    private bool _hwndRegistered;
     private bool _allowExternalNetwork;
     private bool _navigationReady;
+    private bool _lastTrySuspendSucceeded;
     private bool _disposed;
 
     public string DeviceName { get; }
@@ -44,15 +47,13 @@ internal sealed class WebSurfaceWindow : IDisposable
     public async Task InitializeAndConfigureAsync(CoreWebView2Environment env, PipeEnvelope cfg)
     {
         if (_disposed || Handle == 0) return;
-
         await _initLock.WaitAsync();
         try
         {
             if (_disposed || Handle == 0) return;
-
             _activeItem = cfg.Wallpaper;
-            nint zAfter = (nint)cfg.DefViewHwndValue; // 0 = HWND_TOP in Branch B, DefViewHwnd in Branch A
 
+            nint zAfter = (nint)cfg.DefViewHwndValue;
             _ = WorkerNative.SetWindowPos(
                 Handle, zAfter, cfg.RelX, cfg.RelY, cfg.Width, cfg.Height,
                 WorkerNative.SWP_NOACTIVATE | WorkerNative.SWP_NOOWNERZORDER | WorkerNative.SWP_NOSENDCHANGING);
@@ -72,24 +73,20 @@ internal sealed class WebSurfaceWindow : IDisposable
                     if (!_allowExternalNetwork && !WebSandboxPolicy.IsAllowedOfflineUri(e.Uri))
                         e.Cancel = true;
                 };
-
                 wv.WebResourceRequested += (_, e) =>
                 {
                     if (!_allowExternalNetwork && !WebSandboxPolicy.IsAllowedOfflineUri(e.Request.Uri))
                         e.Response = wv.Environment.CreateWebResourceResponse(Stream.Null, 403, "BlockedByAuraDeskSandbox", "");
                 };
-
                 wv.NavigationCompleted += async (_, _) =>
                 {
                     if (_disposed || _controller is null) return;
                     string src = wv.Source ?? string.Empty;
                     if (src.StartsWith("about:", StringComparison.OrdinalIgnoreCase)) return;
-
                     SyncActiveItemStateToPage();
                     await Task.Delay(30);
                     _navigationReady = true;
                 };
-
                 wv.ProcessFailed += (_, e) =>
                 {
                     _log.Error($"WebView2 ProcessFailed on {DeviceName}: {e.ProcessFailedKind}");
@@ -109,6 +106,7 @@ internal sealed class WebSurfaceWindow : IDisposable
             {
                 _navigationReady = false;
                 _currentTier = OcclusionTier.Unoccluded;
+                _lastTrySuspendSucceeded = false;
                 _controller.CoreWebView2.PostWebMessageAsJson("""{"type":"releaseMedia"}""");
 
                 if (_lastMappedHost is not null)
@@ -141,13 +139,19 @@ internal sealed class WebSurfaceWindow : IDisposable
                 Handle, zAfter, cfg.RelX, cfg.RelY, cfg.Width, cfg.Height,
                 WorkerNative.SWP_NOACTIVATE | WorkerNative.SWP_NOOWNERZORDER | WorkerNative.SWP_NOSENDCHANGING);
 
-            await ControlPipeChannel.SendOnceAsync(ControlPipeNames.WorkerToCore, new PipeEnvelope
+            int curBrowserPid = (int)_controller.CoreWebView2.BrowserProcessId;
+            if (!_hwndRegistered || _registeredBrowserPid != curBrowserPid)
             {
-                Command = PipeCommandKind.RegisterWorkerHwnd,
-                MonitorDeviceName = DeviceName,
-                HwndValue = Handle,
-                BrowserProcessId = (int)_controller.CoreWebView2.BrowserProcessId
-            }, connectTimeoutMs: 500);
+                await ControlPipeChannel.SendOnceAsync(ControlPipeNames.WorkerToCore, new PipeEnvelope
+                {
+                    Command = PipeCommandKind.RegisterWorkerHwnd,
+                    MonitorDeviceName = DeviceName,
+                    HwndValue = Handle,
+                    BrowserProcessId = curBrowserPid
+                }, connectTimeoutMs: 500);
+                _hwndRegistered = true;
+                _registeredBrowserPid = curBrowserPid;
+            }
 
             await ApplyOcclusionTierAsync(cfg.Tier);
         }
@@ -161,7 +165,7 @@ internal sealed class WebSurfaceWindow : IDisposable
     {
         if (_disposed || _controller is null) return;
         CoreWebView2 wv = _controller.CoreWebView2;
-        bool playSound = _activeItem is { Kind: WallpaperKind.Video, EnableAcAudio: true, IsLaptopOptimized: false };
+        bool playSound = _activeItem is { EnableAcAudio: true } && _activeItem.SupportsVideoAudio;
         wv.IsMuted = !playSound;
         wv.PostWebMessageAsJson(WebSandboxPolicy.BuildSyncStateJson(_activeItem, _lastHudJson));
     }
@@ -179,22 +183,46 @@ internal sealed class WebSurfaceWindow : IDisposable
         switch (tier)
         {
             case OcclusionTier.Unoccluded:
+                _lastTrySuspendSucceeded = false;
                 wv.Resume();
                 wv.MemoryUsageTargetLevel = CoreWebView2MemoryUsageTargetLevel.Normal;
                 _controller.IsVisible = true;
                 wv.PostWebMessageAsJson("""{"type":"freeze","frozen":false}""");
                 break;
+
             case OcclusionTier.SoftFreeze:
+                _lastTrySuspendSucceeded = false;
                 wv.Resume();
                 _controller.IsVisible = true;
                 wv.PostWebMessageAsJson("""{"type":"freeze","frozen":true}""");
                 break;
+
             case OcclusionTier.DeepSuspend:
                 wv.PostWebMessageAsJson("""{"type":"freeze","frozen":true}""");
                 wv.MemoryUsageTargetLevel = CoreWebView2MemoryUsageTargetLevel.Low;
-                try { _log.Info($"WebView2 TrySuspendAsync on {DeviceName}: {await wv.TrySuspendAsync()}"); }
-                catch (COMException ex) { _log.Warn($"TrySuspendAsync COM state 0x{ex.HResult:X8}"); }
+                wv.IsMuted = true;
+                // Per WebView2 contract, IsVisible must be false before TrySuspendAsync can suspend Chromium.
+                _controller.IsVisible = false;
+                await Task.Delay(40);
+                if (_disposed || _controller is null || _currentTier != OcclusionTier.DeepSuspend)
+                    return;
+                try
+                {
+                    _lastTrySuspendSucceeded = await wv.TrySuspendAsync();
+                    _log.Info($"WebView2 TrySuspendAsync on {DeviceName}: {_lastTrySuspendSucceeded}");
+                }
+                catch (COMException ex)
+                {
+                    _lastTrySuspendSucceeded = false;
+                    _log.Warn($"TrySuspendAsync COM state 0x{ex.HResult:X8}");
+                }
                 break;
+        }
+
+        if (tier == OcclusionTier.Unoccluded)
+        {
+            bool playSound = _activeItem is { EnableAcAudio: true } && _activeItem.SupportsVideoAudio;
+            wv.IsMuted = !playSound;
         }
     }
 
@@ -203,13 +231,19 @@ internal sealed class WebSurfaceWindow : IDisposable
         if (_disposed) return;
         if (string.Equals(key, "__aura_hud", StringComparison.Ordinal))
             _lastHudJson = value;
+        else if (string.Equals(key, "__aura_suppress_clock", StringComparison.Ordinal) && _activeItem is not null)
+        {
+            _activeItem.SuppressDesktopClock = string.Equals(value, "true", StringComparison.OrdinalIgnoreCase) || value == "1";
+            SyncActiveItemStateToPage();
+            return;
+        }
 
         if (_controller is null) return;
         CoreWebView2 wv = _controller.CoreWebView2;
 
         if (string.Equals(key, "__aura_audio_enabled", StringComparison.Ordinal))
         {
-            bool audioAllowed = _activeItem is null || (_activeItem.Kind == WallpaperKind.Video && !_activeItem.IsLaptopOptimized);
+            bool audioAllowed = _activeItem is null || _activeItem.SupportsVideoAudio;
             bool wantSound = audioAllowed && (string.Equals(value, "true", StringComparison.OrdinalIgnoreCase) || value == "1");
             wv.IsMuted = !wantSound;
             if (_activeItem is not null) _activeItem.EnableAcAudio = wantSound;
@@ -236,6 +270,9 @@ internal sealed class WebSurfaceWindow : IDisposable
         if (_disposed) return $"{DeviceName}|DISPOSED";
         if (_controller is null || !_navigationReady) return $"{DeviceName}|INITIALIZING";
         CoreWebView2 wv = _controller.CoreWebView2;
+        if (_currentTier == OcclusionTier.DeepSuspend)
+            return $"{DeviceName}|Wp={CurrentWallpaperId}|WvMuted={wv.IsMuted}|Tier=DeepSuspend|TrySuspend={_lastTrySuspendSucceeded}|Dom=frozen=true|suspended=true";
+
         const string probeJs = """
             (() => {
                 const root = document.documentElement;
@@ -247,7 +284,7 @@ internal sealed class WebSurfaceWindow : IDisposable
                 const img = document.querySelector('img.__aura_media');
                 const mediaEl = vid || img;
                 const fit = mediaEl ? (mediaEl.style.objectFit || getComputedStyle(mediaEl).objectFit || '') : (root.style.getPropertyValue('--auradesk-fit') || '');
-                const vInfo = vid ? (`muted=${vid.muted};vol=${vid.volume.toFixed(2)}`) : 'no-video';
+                const vInfo = vid ? (`muted=${vid.muted};vol=${vid.volume.toFixed(2)};vw=${vid.videoWidth};vh=${vid.videoHeight};rs=${vid.readyState}`) : 'no-video';
                 const flt = (body && body.style.filter) ? body.style.filter : root.style.filter;
                 const pInfo = window.__regProbe ? JSON.stringify(window.__regProbe) : '';
                 return `fps=${window.__auraTargetInterval.toFixed(1)}|frozen=${!!window.__auraSoftFrozen}|hudVis=${hudVis}|filter=${flt}|dim=${veil ? veil.style.opacity : '0'}|fit=${fit}|${vInfo}|probe=${pInfo}`;

@@ -29,21 +29,26 @@ public partial class MainWindow : FluentWindow
     private readonly PropertySchemaRenderer _inspectorRenderer;
     private readonly DispatcherTimer _telemetryTimer;
     private readonly DispatcherTimer _toastTimer;
+
     private readonly LibraryPage _libraryPage;
     private readonly OverlaysPage _overlaysPage;
     private readonly PowerRulesPage _powerPage;
+
     private int _activeBayIndex;
     private bool _inspectorOpen;
+    private bool _disposedHeadless;
     private long _lastKnownConfigTicks;
     private Action? _pendingToastUndo;
     private Func<Task>? _pendingToastCommit;
 
     public LibraryManagerService Service => _libraryService;
 
-    public MainWindow()
+    public MainWindow(bool autoLaunchCoreDaemon = true)
     {
         InitializeComponent();
-        EnsureCoreDaemonRunning();
+        ClampStartupDimensionsToWorkArea();
+        if (autoLaunchCoreDaemon)
+            EnsureCoreDaemonRunning();
 
         _inspectorRenderer = new PropertySchemaRenderer(_libraryService, msg => ShowToast(msg));
         _libraryPage = new LibraryPage(_libraryService, OnWallpaperSelectedForInspector);
@@ -62,10 +67,38 @@ public partial class MainWindow : FluentWindow
             Interval = TimeSpan.FromMilliseconds(500)
         };
         _telemetryTimer.Tick += (_, _) => RefreshShellStatus();
-        _telemetryTimer.Start();
-        RefreshShellStatus();
+        if (autoLaunchCoreDaemon)
+            _telemetryTimer.Start();
 
+        RefreshShellStatus();
         Closed += OnWindowClosed;
+    }
+
+    internal async Task DisposeForHeadlessTestAsync()
+    {
+        if (_disposedHeadless) return;
+        _disposedHeadless = true;
+        _telemetryTimer.Stop();
+        await CommitAndHideToastAsync();
+        await _inspectorRenderer.DisposeAsync();
+        _telemetryStore.Dispose();
+        _libraryService.Dispose();
+    }
+
+    private void ClampStartupDimensionsToWorkArea()
+    {
+        Rect wa = SystemParameters.WorkArea;
+        if (wa.Width <= 0 || wa.Height <= 0) return;
+
+        double maxW = Math.Max(640.0, wa.Width - 16.0);
+        double maxH = Math.Max(480.0, wa.Height - 16.0);
+        double minW = Math.Min(MinWidth, maxW);
+        double minH = Math.Min(MinHeight, maxH);
+
+        double targetW = Math.Min(1200.0, Math.Floor(wa.Width * 0.92));
+        double targetH = Math.Min(750.0, Math.Floor(wa.Height * 0.91));
+        Width  = Math.Clamp(targetW, minW, maxW);
+        Height = Math.Clamp(targetH, minH, maxH);
     }
 
     public async void ShowToast(string message, string? actionLabel = null, Action? onAction = null, Func<Task>? onExpireCommit = null, bool isWarning = false)
@@ -123,8 +156,8 @@ public partial class MainWindow : FluentWindow
         _libraryService.Config.ShowBatteryClockOverlay = nextState;
         _libraryService.SaveSettingsAndNotify();
         _lastKnownConfigTicks = GetConfigFileTicks();
-        UpdateClockButtonVisual();
 
+        UpdateClockButtonVisual();
         if (_activeBayIndex == 1)
             SwitchToBay(1);
 
@@ -199,10 +232,16 @@ public partial class MainWindow : FluentWindow
             existing.Dispose();
             return;
         }
-
         string corePath = ResolveCoreDaemonExePath();
         if (File.Exists(corePath))
-            _ = Process.Start(new ProcessStartInfo(corePath) { UseShellExecute = false });
+        {
+            // UseShellExecute = true ensures Core never inherits redirected parent stdout/stderr pipes!
+            _ = Process.Start(new ProcessStartInfo(corePath, "--silent")
+            {
+                UseShellExecute = true,
+                WindowStyle = ProcessWindowStyle.Hidden
+            });
+        }
     }
 
     private void RefreshShellStatus()
@@ -274,6 +313,7 @@ public partial class MainWindow : FluentWindow
         _libraryService.ReloadFromDisk();
         _libraryService.Config.BatteryPolicy = BatteryMotionPolicy.PlayUntilBatterySaver;
         _libraryService.SaveSettingsAndNotify();
+
         ShowToast("Live wallpapers enabled on battery (auto-pauses in Battery Saver).", "Undo", () =>
         {
             _libraryService.ReloadFromDisk();
@@ -376,6 +416,7 @@ public partial class MainWindow : FluentWindow
         _libraryService.Config.PowerMode = PowerOverrideMode.ForcePaused;
         _libraryService.SaveSettingsAndNotify();
         RefreshShellStatus();
+
         ShowToast("Paused AuraDesk and restored your Windows wallpaper.", "Resume", () =>
         {
             _libraryService.ReloadFromDisk();
@@ -497,6 +538,7 @@ public partial class MainWindow : FluentWindow
 
     private async void OnWindowClosed(object? sender, EventArgs e)
     {
+        if (_disposedHeadless) return;
         _telemetryTimer.Stop();
         await CommitAndHideToastAsync();
         await _inspectorRenderer.DisposeAsync();

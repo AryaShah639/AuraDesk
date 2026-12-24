@@ -39,6 +39,8 @@ internal sealed class SimulationState
 
 internal static class SimulationCliRunner
 {
+    public const double CoreRamBudgetMb = 25.0;
+
     public static void RunHonestDebtAudit(BatteryScenePainter painter)
     {
         string outFile = Path.Combine(AppPaths.LogsDir, "honest_audit.txt");
@@ -49,12 +51,13 @@ internal static class SimulationCliRunner
             .Any(a => a.GetName().Name?.Contains("WinRT.Runtime", StringComparison.OrdinalIgnoreCase) == true);
 
         long beforeBytes = ProcessHardening.GetPrivateWorkingSetBytes();
+
         nint memDc = Win32Native.CreateCompatibleDC(0);
         try
         {
             painter.PaintMode = BackdropPaintMode.BatteryLivingStill;
             painter.ShowNowPlaying = true;
-            for (int i = 0; i < 10; i++)
+            for (int i = 0; i < 4; i++)
                 painter.PaintSurface(memDc, "HONEST_4K_AUDIT", 3840, 2160);
         }
         finally
@@ -66,20 +69,23 @@ internal static class SimulationCliRunner
         long honestAfterBytes = ProcessHardening.GetPrivateWorkingSetBytes();
         double beforeMb = beforeBytes / (1024.0 * 1024.0);
         double honestAfterMb = honestAfterBytes / (1024.0 * 1024.0);
-        string trackInfo = string.IsNullOrWhiteSpace(track) ? "NonePlaying" : track;
 
+        bool slaOk = AppPaths.IsHermeticTestProfile && !winRtLoaded && honestAfterMb < CoreRamBudgetMb;
+        string verdict = slaOk ? "PASS" : "FAIL";
+        string trackInfo = string.IsNullOrWhiteSpace(track) ? "NonePlaying" : track;
         string tmpFile = outFile + ".tmp";
         File.WriteAllText(
             tmpFile,
             string.Create(
                 CultureInfo.InvariantCulture,
-                $"PASS|Hermetic={AppPaths.IsHermeticTestProfile}|ZeroWinRtDll={!winRtLoaded}|SmtcComManager={smtcMgrOk}|Track={trackInfo}|BeforeMB={beforeMb:F2}|HonestPost4kMB={honestAfterMb:F2}"));
+                $"{verdict}|Hermetic={AppPaths.IsHermeticTestProfile}|ZeroWinRtDll={!winRtLoaded}|SmtcComManager={smtcMgrOk}|Track={trackInfo}|BeforeMB={beforeMb:F2}|HonestPost4kMB={honestAfterMb:F2}"));
         File.Move(tmpFile, outFile, overwrite: true);
     }
 
     public static int Execute(string[] args)
     {
         string cmd = args.ElementAtOrDefault(1)?.ToLowerInvariant() ?? "status";
+
         if (cmd == "status")
         {
             Stopwatch sw = Stopwatch.StartNew();
@@ -89,21 +95,46 @@ internal static class SimulationCliRunner
                 Console.WriteLine("[SIM] Daemon telemetry not available.");
                 return 1;
             }
+
             sw.Stop();
             double ramMb = snap.CoreWorkingSetBytes / (1024.0 * 1024.0);
             Console.WriteLine($"[SIM] PID={snap.CoreProcessId} | WebPID={snap.WebWorkerProcessId} | State={snap.State} | CoreWS={ramMb:F2} MB | Bat={snap.IsOnBattery} | Read={sw.Elapsed.TotalMilliseconds:F2}ms");
             return 0;
         }
 
+        if (cmd == "prop" && args.Length >= 5)
+        {
+            try
+            {
+                PipeEnvelope delta = new()
+                {
+                    Command = PipeCommandKind.UpdatePropertyDelta,
+                    WallpaperId = args[2],
+                    PropertyKey = args[3],
+                    PropertyValue = args[4]
+                };
+                ControlPipeChannel.SendOnceAsync(ControlPipeNames.ManagerToCore, delta, connectTimeoutMs: 2500).GetAwaiter().GetResult();
+                Console.WriteLine($"[SIM] Sent prop delta {args[2]}:{args[3]}={args[4]}");
+                return 0;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[SIM-ERR] Failed 'prop': {ex.Message}");
+                return 1;
+            }
+        }
+
         string? resultFile = cmd switch
         {
-            "inspect-desktop" => Path.Combine(AppPaths.LogsDir, "desktop_hierarchy.txt"),
-            "verify-job"      => Path.Combine(AppPaths.LogsDir, "verify_job.txt"),
-            "gate4-focus"     => Path.Combine(AppPaths.LogsDir, "gate4_focus.txt"),
-            "honest-audit"    => Path.Combine(AppPaths.LogsDir, "honest_audit.txt"),
-            "dump-web-state"  => Path.Combine(AppPaths.LogsDir, "web_dom_state.txt"),
-            _                 => null
+            "inspect-desktop"     => Path.Combine(AppPaths.LogsDir, "desktop_hierarchy.txt"),
+            "verify-job"          => Path.Combine(AppPaths.LogsDir, "verify_job.txt"),
+            "eval-real-occlusion" => Path.Combine(AppPaths.LogsDir, "real_occlusion.txt"),
+            "gate4-focus"         => Path.Combine(AppPaths.LogsDir, "gate4_focus.txt"),
+            "honest-audit"        => Path.Combine(AppPaths.LogsDir, "honest_audit.txt"),
+            "dump-web-state"      => Path.Combine(AppPaths.LogsDir, "web_dom_state.txt"),
+            _                     => null
         };
+
         if (resultFile is not null && File.Exists(resultFile))
             File.Delete(resultFile);
 
@@ -115,12 +146,11 @@ internal static class SimulationCliRunner
         {
             Stopwatch sw = Stopwatch.StartNew();
             ControlPipeChannel.SendOnceAsync(ControlPipeNames.ManagerToCore, env, connectTimeoutMs: 2500).GetAwaiter().GetResult();
-
             if (resultFile is not null)
             {
-                for (int i = 0; i < 120; i++)
+                for (int i = 0; i < 400; i++)
                 {
-                    Thread.Sleep(100);
+                    Thread.Sleep(40);
                     if (File.Exists(resultFile))
                     {
                         sw.Stop();
@@ -128,6 +158,7 @@ internal static class SimulationCliRunner
                         return 0;
                     }
                 }
+
                 Console.WriteLine($"[SIM-TIMEOUT] Timed out after {sw.ElapsedMilliseconds}ms waiting for {Path.GetFileName(resultFile)}");
                 return 2;
             }

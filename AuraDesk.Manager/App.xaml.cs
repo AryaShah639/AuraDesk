@@ -43,7 +43,7 @@ public partial class App : Application
             {
                 using RegistryKey? runKey = Registry.CurrentUser.CreateSubKey(RunRegPath, writable: true);
                 runKey?.SetValue(RunValueName, $"\"{coreExe}\" --silent", RegistryValueKind.String);
-                _ = Process.Start(new ProcessStartInfo(coreExe, "--silent") { UseShellExecute = false });
+                _ = Process.Start(new ProcessStartInfo(coreExe, "--silent") { UseShellExecute = true });
             }
         }
         catch { }
@@ -55,12 +55,10 @@ public partial class App : Application
         {
             using RegistryKey? runKey = Registry.CurrentUser.OpenSubKey(RunRegPath, writable: true);
             runKey?.DeleteValue(RunValueName, throwOnMissingValue: false);
-
             foreach (Process p in Process.GetProcessesByName("AuraDesk.Core"))
             {
                 try { p.Kill(); p.WaitForExit(500); } catch { }
             }
-
             string coreExe = Path.Combine(AppContext.BaseDirectory, "AuraDesk.Core.exe");
             if (File.Exists(coreExe))
             {
@@ -77,43 +75,75 @@ public partial class App : Application
 
     protected override async void OnStartup(StartupEventArgs e)
     {
-        _instanceMutex = new Mutex(initiallyOwned: true, MutexName, out bool createdNew);
-        _activateEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ActivateEventName);
+        string[] effectiveArgs = e.Args.Length > 0 ? e.Args : s_startupArgs;
+        string? mode = effectiveArgs.FirstOrDefault();
+        bool isRegressionMode = string.Equals(mode, "--run-regression-suite", StringComparison.OrdinalIgnoreCase);
 
-        if (!createdNew)
+        if (!isRegressionMode)
         {
-            _activateEvent.Set();
-            Shutdown(0);
-            return;
+            _instanceMutex = new Mutex(initiallyOwned: true, MutexName, out bool createdNew);
+            _activateEvent = new EventWaitHandle(false, EventResetMode.AutoReset, ActivateEventName);
+            if (!createdNew)
+            {
+                _activateEvent.Set();
+                Shutdown(0);
+                return;
+            }
         }
 
         base.OnStartup(e);
 
-        string[] effectiveArgs = e.Args.Length > 0 ? e.Args : s_startupArgs;
-        string? mode = effectiveArgs.FirstOrDefault();
-
-        MainWindow window = new();
-        MainWindow = window;
-        if (!string.Equals(mode, "--run-regression-suite", StringComparison.OrdinalIgnoreCase))
-            window.Show();
-
-        _activateRegistration = ThreadPool.RegisterWaitForSingleObject(
-            _activateEvent,
-            (_, _) => Dispatcher.BeginInvoke(() =>
+#if DEBUG
+        if (isRegressionMode)
+        {
+            AppPaths.EnsureDirectories();
+            string reportPath = Path.Combine(AppPaths.LogsDir, "studio_regression.txt");
+            DispatcherUnhandledException += (_, de) =>
             {
-                if (MainWindow is { } w)
+                try { File.WriteAllText(reportPath, $"FAIL|DispatcherUnhandled|{de.Exception.GetType().Name}: {de.Exception.Message}"); } catch { }
+                de.Handled = true;
+                Environment.Exit(1);
+            };
+            try
+            {
+                File.WriteAllText(reportPath, "STAGE|BootingMainWindow");
+                MainWindow regWindow = new(autoLaunchCoreDaemon: false);
+                MainWindow = regWindow;
+                await RegressionSuiteRunner.RunAllStudioChecksAsync(regWindow);
+                await regWindow.DisposeForHeadlessTestAsync();
+                Environment.Exit(0);
+            }
+            catch (Exception ex)
+            {
+                try { File.WriteAllText(reportPath, $"FAIL|StartupException|{ex.GetType().Name}: {ex.Message}"); } catch { }
+                Environment.Exit(1);
+            }
+            return;
+        }
+#endif
+
+        MainWindow window = new(autoLaunchCoreDaemon: true);
+        MainWindow = window;
+        window.Show();
+
+        if (_activateEvent is not null)
+        {
+            _activateRegistration = ThreadPool.RegisterWaitForSingleObject(
+                _activateEvent,
+                (_, _) => Dispatcher.BeginInvoke(() =>
                 {
-                    if (w.WindowState == WindowState.Minimized) w.WindowState = WindowState.Normal;
-                    w.Activate();
-                }
-            }),
-            null, Timeout.Infinite, executeOnlyOnce: false);
+                    if (MainWindow is { } w)
+                    {
+                        if (w.WindowState == WindowState.Minimized) w.WindowState = WindowState.Normal;
+                        w.Activate();
+                    }
+                }),
+                null, Timeout.Infinite, executeOnlyOnce: false);
+        }
 
 #if DEBUG
         if (string.Equals(mode, "--gate4-props-verify", StringComparison.OrdinalIgnoreCase))
             await RunGate4PropertiesZeroDiskVerifyAsync(window);
-        else if (string.Equals(mode, "--run-regression-suite", StringComparison.OrdinalIgnoreCase))
-            await RegressionSuiteRunner.RunAllStudioChecksAsync(window);
 #endif
     }
 
@@ -123,7 +153,6 @@ public partial class App : Application
         string reportPath = Path.Combine(AppPaths.LogsDir, "gate4_props.txt");
         string pkgDir = Path.Combine(Path.GetTempPath(), $"auradesk_webprop_{Guid.NewGuid():N}");
         Directory.CreateDirectory(pkgDir);
-
         try
         {
             File.WriteAllText(Path.Combine(pkgDir, "auradesk.json"), """{"title":"Interactive Shader","entryFile":"index.html","targetFps":60}""");
@@ -137,13 +166,11 @@ public partial class App : Application
             await Task.Delay(300);
             var wp = await window.Service.ImportPackageDirectoryAsync(pkgDir)
                      ?? throw new InvalidOperationException("Failed importing web package.");
-
             _ = await window.Service.ActivateWallpaperAsync(wp.Id);
             await Task.Delay(500);
 
             DateTime writeBefore = File.GetLastWriteTimeUtc(AppPaths.ConfigPath);
             await using PropertySchemaRenderer renderer = new(window.Service);
-
             for (int step = 0; step < 120; step++)
             {
                 string colorVal = $"hsl({(step * 3) % 360}, 85%, 50%)";

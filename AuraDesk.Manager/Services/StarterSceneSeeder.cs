@@ -9,7 +9,7 @@ namespace AuraDesk.Manager.Services;
 
 public static class StarterSceneSeeder
 {
-    private const string SeedMarkerName = ".starters_v31_seeded";
+    private const string SeedMarkerName = ".starters_v311_seeded";
 
     public static async Task EnsureFirstRunStartersAsync(LibraryManagerService service, bool forceReseed = false)
     {
@@ -23,7 +23,7 @@ public static class StarterSceneSeeder
         service.ReloadFromDisk();
         bool upgradedExisting = false;
 
-        // Backfill DefaultValue & Braun double-clock guard on existing v3.0 libraries
+        // Backfill DefaultValue, Braun double-clock guard, and distinct starter posters on existing v3.0/v3.1 libraries
         foreach (WallpaperItem existing in service.Config.Wallpapers)
         {
             if (string.Equals(existing.Title, "Braun Studio Clock", StringComparison.OrdinalIgnoreCase) && !existing.SuppressDesktopClock)
@@ -31,6 +31,7 @@ public static class StarterSceneSeeder
                 existing.SuppressDesktopClock = true;
                 upgradedExisting = true;
             }
+
             foreach (WallpaperPropertyDef prop in existing.Properties.Values)
             {
                 if (string.IsNullOrEmpty(prop.DefaultValue) && !string.IsNullOrEmpty(prop.Value))
@@ -39,7 +40,32 @@ public static class StarterSceneSeeder
                     upgradedExisting = true;
                 }
             }
+
+            if (existing.Kind == WallpaperKind.Web && !string.IsNullOrWhiteSpace(existing.FolderPath) && Directory.Exists(existing.FolderPath))
+            {
+                (string pHex, string sHex)? colors = existing.Title switch
+                {
+                    var t when string.Equals(t, "Topographic Field", StringComparison.OrdinalIgnoreCase) => ("#FF5A36", "#2AD88E"),
+                    var t when string.Equals(t, "Solaris Twilight", StringComparison.OrdinalIgnoreCase) => ("#F5A524", "#3898FF"),
+                    var t when string.Equals(t, "Braun Studio Clock", StringComparison.OrdinalIgnoreCase) => ("#FF5A36", "#F3F1EA"),
+                    var t when string.Equals(t, "Kinetic Dot Matrix", StringComparison.OrdinalIgnoreCase) => ("#3898FF", "#2AD88E"),
+                    _ => null
+                };
+
+                if (colors is var (cPrimary, cSecondary))
+                {
+                    string previewPath = Path.Combine(existing.FolderPath, "preview.png");
+                    RenderScenePosterPng(previewPath, existing.Title, cPrimary, cSecondary, w: 640, h: 400);
+                    try { File.Copy(previewPath, AppPaths.GetPosterCachePath(existing.Id), overwrite: true); } catch { }
+                    if (!string.Equals(existing.CustomPosterPath, previewPath, StringComparison.OrdinalIgnoreCase))
+                    {
+                        existing.CustomPosterPath = previewPath;
+                        upgradedExisting = true;
+                    }
+                }
+            }
         }
+
         if (upgradedExisting)
             service.SaveSettingsAndNotify();
 
@@ -218,6 +244,40 @@ public static class StarterSceneSeeder
                 dc.DrawLine(new Pen(new SolidColorBrush(c1), 2.2), ctr, new Point(ctr.X + r * 0.62, ctr.Y - r * 0.48));
                 dc.DrawEllipse(new SolidColorBrush(c1), null, ctr, 5, 5);
             }
+            else if (title.Contains("Matrix", StringComparison.OrdinalIgnoreCase))
+            {
+                SolidColorBrush activeDot = new(Color.FromArgb(225, c1.R, c1.G, c1.B));
+                SolidColorBrush secDot    = new(Color.FromArgb(180, c2.R, c2.G, c2.B));
+                SolidColorBrush dimDot    = new(Color.FromArgb(75, 140, 155, 176));
+                double cx = w * 0.5, cy = h * 0.5;
+                int step = Math.Max(18, w / 18);
+                for (int py = step; py < h; py += step)
+                {
+                    for (int px = step; px < w; px += step)
+                    {
+                        double dist = Math.Sqrt((px - cx) * (px - cx) + (py - cy) * (py - cy)) / (h * 0.42);
+                        double wave = Math.Cos(dist * 5.2);
+                        double rad = wave > 0.35 ? 4.2 : (wave > -0.1 ? 2.6 : 1.7);
+                        Brush b = wave > 0.35 ? activeDot : (wave > -0.1 ? secDot : dimDot);
+                        dc.DrawEllipse(b, null, new Point(px, py), rad, rad);
+                    }
+                }
+            }
+            else if (title.Contains("Solaris", StringComparison.OrdinalIgnoreCase))
+            {
+                double horizonY = h * 0.58;
+                Point sunCtr = new(w * 0.5, horizonY - h * 0.08);
+                double sunR = h * 0.20;
+                dc.DrawEllipse(new SolidColorBrush(Color.FromArgb(220, c1.R, c1.G, c1.B)), null, sunCtr, sunR, sunR);
+                dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(10, 15, 24)), null, new Rect(0, horizonY, w, h - horizonY));
+                Pen reflPen = new(new SolidColorBrush(Color.FromArgb(175, c1.R, c1.G, c1.B)), 2.2);
+                for (int s = 1; s <= 6; s++)
+                {
+                    double ry = horizonY + s * (h * 0.048);
+                    double span = sunR * (1.05 - s * 0.12);
+                    dc.DrawLine(reflPen, new Point(sunCtr.X - span, ry), new Point(sunCtr.X + span, ry));
+                }
+            }
             else
             {
                 Pen p1 = new(new SolidColorBrush(Color.FromArgb(185, c1.R, c1.G, c1.B)), 2.0);
@@ -229,7 +289,6 @@ public static class StarterSceneSeeder
 
         RenderTargetBitmap rtb = new(w, h, 96, 96, PixelFormats.Pbgra32);
         rtb.Render(dv);
-
         PngBitmapEncoder enc = new();
         enc.Frames.Add(BitmapFrame.Create(rtb));
         using FileStream fs = File.Create(outputPath);

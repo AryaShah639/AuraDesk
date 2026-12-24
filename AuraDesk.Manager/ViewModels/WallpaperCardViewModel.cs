@@ -154,7 +154,11 @@ public sealed class WallpaperCardViewModel : INotifyPropertyChanged
             ? "Still Image  \u2022  0% GPU"
             : (IsShader
                 ? (Model.Properties.Count > 0 ? $"Interactive Scene  \u2022  {Model.Properties.Count} Controls" : "Interactive Scene")
-                : (NeedsOptimization ? $"Video  \u2022  {Model.TargetFps} FPS" : $"Battery-Optimized Video  \u2022  {Model.TargetFps} FPS"));
+                : (NeedsOptimization
+                    ? $"Video  \u2022  {Model.TargetFps} FPS"
+                    : (Model.HasPreservedAudio
+                        ? $"Optimized Video + Audio  \u2022  {Model.TargetFps} FPS"
+                        : $"Battery-Optimized Video  \u2022  {Model.TargetFps} FPS")));
 
     public string BadgeLabel
     {
@@ -163,7 +167,8 @@ public sealed class WallpaperCardViewModel : INotifyPropertyChanged
             if (IsOptimizing) return OptimizeStatusText;
             if (Model.Kind == WallpaperKind.StaticImage) return "Eco Still";
             if (IsShader) return $"{Model.TargetFps} Hz";
-            return NeedsOptimization ? "Raw Video" : "Eco Loop";
+            if (NeedsOptimization) return "Raw Video";
+            return Model.HasPreservedAudio ? "Eco + Audio" : "Eco Loop";
         }
     }
 

@@ -46,8 +46,9 @@ internal static class WebSandboxPolicy
         int spanTotalH)
     {
         allowExternalNetwork = item?.AllowExternalNetwork ?? false;
-        bool playSound = item is { Kind: WallpaperKind.Video, EnableAcAudio: true, IsLaptopOptimized: false };
+        bool playSound = item is { EnableAcAudio: true } && item.SupportsVideoAudio;
         webView.IsMuted = !playSound;
+
         int fpsCap = (item?.TargetFps is 60) ? 60 : 30;
         string spanQuery = $"fps={fpsCap}&ox={spanOffsetX}&oy={spanOffsetY}&cw={spanTotalW}&ch={spanTotalH}";
 
@@ -87,7 +88,6 @@ internal static class WebSandboxPolicy
         StringBuilder sb = new(768);
         sb.Append("{\"type\":\"syncState\",\"props\":{");
         bool first = true;
-
         void AppendPair(string k, string v)
         {
             if (!first) sb.Append(',');
@@ -100,7 +100,7 @@ internal static class WebSandboxPolicy
 
         if (item is not null)
         {
-            bool playSound = item.Kind == WallpaperKind.Video && item.EnableAcAudio && !item.IsLaptopOptimized;
+            bool playSound = item.EnableAcAudio && item.SupportsVideoAudio;
             float vol = Math.Clamp(item.AcVolume, 0f, 1f);
             string fit = item.FitMode switch
             {
@@ -135,7 +135,7 @@ internal static class WebSandboxPolicy
                      (cfg.ShowBatteryClockOverlay || cfg.ShowBatteryPillOverlay || cfg.ShowNowPlayingOverlay);
         return string.Create(
             CultureInfo.InvariantCulture,
-            $"{{\"allow\":{(allow ? "true" : "false")},\"clock\":{(cfg.ShowBatteryClockOverlay ? "true" : "false")},\"bat\":{(cfg.ShowBatteryPillOverlay ? "true" : "false")},\"batPct\":100,\"onBat\":false,\"media\":\"\",\"anchor\":\"{cfg.HudAnchor}\",\"use12h\":{(cfg.Use12HourClock ? "true" : "false")},\"scale\":{Math.Clamp(cfg.HudScalePercent, 80, 135)},\"opacity\":{Math.Clamp(cfg.HudOpacityPercent, 50, 98)},\"dx\":0,\"dy\":0}}");
+            $"{{\"allow\":{(allow ? "true" : "false")},\"clock\":{(cfg.ShowBatteryClockOverlay ? "true" : "false")},\"bat\":{(cfg.ShowBatteryPillOverlay ? "true" : "false")},\"batPct\":100,\"onBat\":false,\"media\":\"\",\"anchor\":\"{cfg.HudAnchor}\",\"use12h\":{(cfg.Use12HourClock ? "true" : "false")},\"scale\":{Math.Clamp(cfg.HudScalePercent, 80, 135)},\"opacity\":{Math.Clamp(cfg.HudOpacityPercent, 50, 98)},\"lum\":0.18,\"dx\":0,\"dy\":0}}");
     }
 
     public static string EscapeJson(string s) =>
@@ -150,7 +150,6 @@ internal static class WebSandboxPolicy
         {
             return true;
         }
-
         return Uri.TryCreate(uri, UriKind.Absolute, out Uri? parsed) &&
                parsed.Host.EndsWith(".auradesk.local", StringComparison.OrdinalIgnoreCase);
     }
@@ -170,7 +169,7 @@ internal static class WebSandboxPolicy
 
             const storedProps = Object.create(null);
             const visualState = { fit: 'cover', b: 100, c: 100, s: 100, dim: 0, audioOn: false, vol: 0.5, suppressClock: false };
-            let hudCfg = null, hudShadow = null, hudHostEl = null;
+            let hudCfg = null, hudShadow = null, hudHostEl = null, hudMinuteTimer = 0;
             let auraListener = typeof window.auraPropertyListener === 'function' ? window.auraPropertyListener : null;
             let livelyListener = typeof window.livelyPropertyListener === 'function' ? window.livelyPropertyListener : null;
 
@@ -189,23 +188,34 @@ internal static class WebSandboxPolicy
                     hudShadow = hudHostEl.attachShadow({ mode: 'closed' });
                     hudShadow.innerHTML = `<style>
                         :host{all:initial;pointer-events:none}
-                        .card{position:fixed;display:none;box-sizing:border-box;min-width:192px;padding:11px 18px 11px 22px;border-radius:9px;border:1px solid rgba(56,68,88,0.85);box-shadow:0 10px 28px rgba(0,0,0,0.42),inset 0 1px 0 rgba(255,255,255,0.14);backdrop-filter:blur(14px) saturate(135%);color:#F3F1EA;font-family:'Cascadia Mono','Consolas',monospace;pointer-events:none;user-select:none}
-                        .bar{position:absolute;left:8px;top:10px;bottom:10px;width:3.5px;border-radius:2px;background:#3898FF}
-                        .time{font-size:35px;font-weight:600;line-height:1.08;letter-spacing:-0.6px;color:#F3F1EA;white-space:nowrap}
-                        .meta{display:flex;align-items:center;gap:7px;margin-top:5px;font-size:11.5px;font-weight:500;letter-spacing:0.4px;color:#B0BAC9;white-space:nowrap}
-                        .cells{display:inline-flex;gap:2px;align-items:center}
+                        .card{position:fixed;display:none;box-sizing:border-box;min-width:190px;padding:10px 18px 10px 22px;border-radius:8px;border:1.2px solid rgba(42,51,66,0.85);box-shadow:0 10px 28px rgba(0,0,0,0.40),inset 0 1px 0 rgba(255,255,255,0.165);backdrop-filter:blur(14px) saturate(135%);color:#F3F1EA;font-family:'Cascadia Mono','Consolas',monospace;pointer-events:none;user-select:none}
+                        .bar{position:absolute;left:8px;top:10px;bottom:10px;width:3.5px;border-radius:1.8px;background:#3898FF}
+                        .time{font-size:38px;font-weight:600;line-height:1.05;letter-spacing:-0.4px;color:#F3F1EA;white-space:nowrap}
+                        .meta{display:flex;align-items:center;gap:7px;margin-top:6px;font-size:11.5px;font-weight:500;letter-spacing:0.35px;color:#B0BAC9;white-space:nowrap}
+                        .cells{display:inline-flex;gap:1.6px;align-items:center}
                         .cell{width:3.6px;height:8.5px;border-radius:1px}
-                        .media{margin-top:7px;padding-top:6px;border-top:1px solid rgba(56,68,88,0.65);font-family:'Segoe UI Variable Text','Segoe UI',sans-serif;font-size:12.5px;color:#F3F1EA;max-width:310px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+                        .media{margin-top:8px;padding-top:6px;border-top:1px solid rgba(42,51,66,0.62);font-family:'Segoe UI Variable Text','Segoe UI',sans-serif;font-size:13px;color:#F3F1EA;max-width:310px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
                     </style><div class="card" id="c"><div class="bar" id="b"></div><div class="time" id="t"></div><div class="meta" id="m"><span class="cells" id="g"></span><span id="ml"></span></div><div class="media" id="md"></div></div>`;
                 }
                 return !!hudShadow;
+            }
+
+            function scheduleNextHudMinuteTick() {
+                if (hudMinuteTimer) { clearTimeout(hudMinuteTimer); hudMinuteTimer = 0; }
+                if (window.__auraSoftFrozen || !hudCfg || !hudCfg.allow) return;
+                const now = new Date();
+                const delay = Math.max(250, 60000 - (now.getSeconds() * 1000 + now.getMilliseconds()) + 25);
+                hudMinuteTimer = setTimeout(() => {
+                    hudMinuteTimer = 0;
+                    if (!window.__auraSoftFrozen && hudCfg && hudCfg.allow) renderHud();
+                    scheduleNextHudMinuteTick();
+                }, delay);
             }
 
             function renderHud() {
                 if (!ensureHudMounted() || !hudShadow) return;
                 const card = hudShadow.getElementById('c');
                 if (!card) return;
-
                 const showClock = !!(hudCfg && hudCfg.allow && hudCfg.clock && !visualState.suppressClock);
                 const showBat = !!(hudCfg && hudCfg.allow && hudCfg.bat && (!visualState.suppressClock || hudCfg.clock === false));
                 const mediaTxt = (hudCfg && hudCfg.allow && hudCfg.media) ? String(hudCfg.media).trim() : '';
@@ -214,6 +224,7 @@ internal static class WebSandboxPolicy
                 if (!showClock && !showBat && !hasMedia) {
                     card.style.display = 'none';
                     hudHostEl.setAttribute('data-hud-visible', 'false');
+                    if (hudMinuteTimer) { clearTimeout(hudMinuteTimer); hudMinuteTimer = 0; }
                     return;
                 }
 
@@ -237,7 +248,8 @@ internal static class WebSandboxPolicy
                 const metaLine = (datePart && batPart) ? `${datePart}  \u2022  ${batPart}` : (datePart || batPart);
 
                 const accent = (hudCfg.onBat && batPct <= 20) ? '#F5A524' : (hudCfg.onBat ? '#2AD88E' : '#3898FF');
-                const alpha = Math.min(0.96, Math.max(0.50, Number(hudCfg.opacity || 88) / 100));
+                const lumBoost = Number(hudCfg.lum || 0.18) > 0.42 ? 0.055 : 0;
+                const alpha = Math.min(0.98, Math.max(0.47, (Number(hudCfg.opacity || 86) / 100) + lumBoost));
                 card.style.background = `rgba(11, 14, 19, ${alpha.toFixed(2)})`;
                 hudShadow.getElementById('b').style.background = accent;
 
@@ -257,7 +269,7 @@ internal static class WebSandboxPolicy
                 const mWrap = hudShadow.getElementById('m');
                 hudShadow.getElementById('ml').textContent = metaLine;
                 mWrap.style.display = metaLine ? 'flex' : 'none';
-                mWrap.style.marginTop = showClock ? '5px' : '0px';
+                mWrap.style.marginTop = showClock ? '6px' : '0px';
 
                 const mdEl = hudShadow.getElementById('md');
                 mdEl.textContent = mediaTxt;
@@ -265,7 +277,7 @@ internal static class WebSandboxPolicy
 
                 const panelScale = Math.max(0.76, Math.min(2.25, (window.innerHeight || 1080) / 1080));
                 const totalScale = panelScale * (Math.max(80, Math.min(135, Number(hudCfg.scale || 100))) / 100);
-                const padX = Math.round(44 * panelScale), padTop = Math.round(42 * panelScale), padBot = Math.round(68 * panelScale);
+                const padX = Math.round(46 * panelScale), padTop = Math.round(44 * panelScale), padBot = Math.round(82 * panelScale);
                 const dx = Number(hudCfg.dx || 0), dy = Number(hudCfg.dy || 0);
                 const anchor = String(hudCfg.anchor || 'BottomLeft');
 
@@ -288,6 +300,7 @@ internal static class WebSandboxPolicy
                 card.style.transform = `translate(${tx}, ${dy.toFixed(1)}px) scale(${totalScale.toFixed(3)})`;
                 card.style.display = 'block';
                 hudHostEl.setAttribute('data-hud-visible', 'true');
+                scheduleNextHudMinuteTick();
             }
 
             function applyVisualAndAudioDom() {
@@ -323,7 +336,6 @@ internal static class WebSandboxPolicy
                             el.style.width = cw + 'px'; el.style.height = ch + 'px';
                         }
                     });
-
                     document.querySelectorAll('video').forEach(v => {
                         v.volume = Math.min(1, Math.max(0, visualState.vol));
                         v.muted = !visualState.audioOn;
@@ -377,11 +389,9 @@ internal static class WebSandboxPolicy
             });
             window.addEventListener('load', applyVisualAndAudioDom);
             window.addEventListener('resize', renderHud);
-            setInterval(() => { if (!window.__auraSoftFrozen && hudCfg && hudCfg.allow) renderHud(); }, 15000);
 
             const nativeRaf = window.requestAnimationFrame.bind(window);
             let pendingCbs = [], loopScheduled = false, lastFrameTime = 0;
-
             function pumpRaf(now) {
                 loopScheduled = false;
                 if (window.__auraSoftFrozen) return;
@@ -392,7 +402,6 @@ internal static class WebSandboxPolicy
                 const batch = pendingCbs; pendingCbs = [];
                 for (let i = 0; i < batch.length; i++) { try { batch[i](now); } catch {} }
             }
-
             window.requestAnimationFrame = function(cb) {
                 pendingCbs.push(cb);
                 if (!loopScheduled && !window.__auraSoftFrozen) { loopScheduled = true; nativeRaf(pumpRaf); }
@@ -405,6 +414,7 @@ internal static class WebSandboxPolicy
                     if (!msg) return;
                     if (msg.type === 'freeze') {
                         window.__auraSoftFrozen = !!msg.frozen;
+                        if (window.__auraSoftFrozen && hudMinuteTimer) { clearTimeout(hudMinuteTimer); hudMinuteTimer = 0; }
                         document.querySelectorAll('video').forEach(v => {
                             if (window.__auraSoftFrozen) v.pause();
                             else v.play().catch(() => {});
@@ -433,7 +443,7 @@ internal static class WebSandboxPolicy
             WallpaperFitMode.Fill => "fill",
             _ => "cover"
         };
-        bool playSound = item.Kind == WallpaperKind.Video && item.EnableAcAudio && !item.IsLaptopOptimized;
+        bool playSound = item.EnableAcAudio && item.SupportsVideoAudio;
         string mutedAttr = playSound ? string.Empty : " muted";
         string volStr = Math.Clamp(item.AcVolume, 0f, 1f).ToString("F3", CultureInfo.InvariantCulture);
 

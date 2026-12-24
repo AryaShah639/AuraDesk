@@ -1,5 +1,6 @@
 param(
-    [switch]$SkipBuild
+    [switch]$SkipBuild,
+    [switch]$NoRestoreLiveDaemon
 )
 
 $ErrorActionPreference = 'Stop'
@@ -10,6 +11,12 @@ $liveCfg = Join-Path $env:LOCALAPPDATA 'AuraDesk\config.json'
 $liveExisted = Test-Path $liveCfg
 $liveTicksBefore = if ($liveExisted) { (Get-Item $liveCfg).LastWriteTimeUtc.Ticks } else { 0L }
 $liveHashBefore  = if ($liveExisted) { (Get-FileHash $liveCfg -Algorithm SHA256).Hash } else { '' }
+
+$existingLiveCoreExe = $null
+$runningCore = Get-Process AuraDesk.Core -ErrorAction SilentlyContinue | Select-Object -First 1
+if ($runningCore -and $runningCore.Path) {
+    $existingLiveCoreExe = $runningCore.Path
+}
 
 Get-Process AuraDesk.Core, AuraDesk.Worker.Web, AuraDesk.Manager -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 Start-Sleep -Milliseconds 350
@@ -23,13 +30,30 @@ if (-not $SkipBuild) {
 $coreExe = Join-Path $repoRoot 'AuraDesk.Core\bin\Debug\net10.0-windows\AuraDesk.Core.exe'
 $mgrExe  = Join-Path $repoRoot 'AuraDesk.Manager\bin\Debug\net10.0-windows10.0.19041.0\AuraDesk.Manager.exe'
 
+function Wait-CorePipeReady([System.Diagnostics.Process]$proc) {
+    for ($i = 0; $i -lt 60; $i++) {
+        if ($proc.HasExited) {
+            throw "AuraDesk.Core.exe exited prematurely with code $($proc.ExitCode)!"
+        }
+        $hasPipe = [System.IO.Directory]::GetFiles('\\.\pipe\') | Where-Object { $_ -like '*AuraDesk_Ctrl_MgrToCore*' }
+        if ($hasPipe) {
+            $st = (& $coreExe --sim status 2>$null | Out-String).Trim()
+            if ($LASTEXITCODE -eq 0 -and $st -match 'PID=') {
+                return
+            }
+        }
+        Start-Sleep -Milliseconds 200
+    }
+    throw 'Timed out waiting for AuraDesk.Core.exe IPC pipe readiness!'
+}
+
 function Wait-ReadyDomState([string]$expectedWpId) {
     $latest = ''
-    for ($attempt = 0; $attempt -lt 30; $attempt++) {
-        Start-Sleep -Milliseconds 350
+    for ($attempt = 0; $attempt -lt 32; $attempt++) {
+        Start-Sleep -Milliseconds 280
         $latest = (& $coreExe --sim dump-web-state | Out-String).Trim()
-        if ($latest -match 'Dom=' -and $latest -match ("Wp=" + [regex]::Escape($expectedWpId))) {
-            Start-Sleep -Milliseconds 150
+        if ($latest -match 'fps=[0-9]' -and $latest -match ('Wp=' + [regex]::Escape($expectedWpId))) {
+            Start-Sleep -Milliseconds 120
             return (& $coreExe --sim dump-web-state | Out-String).Trim()
         }
     }
@@ -44,25 +68,23 @@ try {
     $env:AURADESK_PROFILE_DIR = $hermeticDir
     $logsDir = Join-Path $hermeticDir 'Logs'
 
-    Write-Host '[Gate 2/4] Running Studio, Schema, HSL Color, Dropdown & Import Safety checks...' -ForegroundColor Cyan
+    Write-Host '[Gate 2/4] Running Studio, Compact Display Fit, Starter Posters, Real H.264 Synthesis, HSL Color, Dropdown & Import Safety...' -ForegroundColor Cyan
     $mgrProc = Start-Process -FilePath $mgrExe -ArgumentList '--run-regression-suite' -PassThru
     if (-not $mgrProc.WaitForExit(25000)) {
         Stop-Process -Id $mgrProc.Id -Force -ErrorAction SilentlyContinue
-        throw 'Manager regression runner timed out!'
+        $lastStage = if (Test-Path (Join-Path $logsDir 'studio_regression.txt')) { Get-Content (Join-Path $logsDir 'studio_regression.txt') -Raw } else { 'NO_REPORT' }
+        throw "Manager regression runner timed out at: $lastStage"
     }
-
     $studioReportFile = Join-Path $logsDir 'studio_regression.txt'
-    if (-not (Test-Path $studioReportFile)) { throw 'studio_regression.txt was not written!' }
+    if (-not (Test-Path $studioReportFile)) { throw "studio_regression.txt was not written! ExitCode=$($mgrProc.ExitCode)" }
     $studioReport = (Get-Content $studioReportFile -Raw).Trim()
     Write-Host "  -> $studioReport" -ForegroundColor Green
     if (-not $studioReport.StartsWith('PASS|')) { throw "Studio regression failed: $studioReport" }
 
-    & $coreExe --sim exit 2>$null | Out-Null
-    Start-Sleep -Milliseconds 500
-    Get-Process AuraDesk.Core, AuraDesk.Worker.Web -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    Get-Process AuraDesk.Core, AuraDesk.Worker.Web, AuraDesk.Manager -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
     Start-Sleep -Milliseconds 250
 
-    Write-Host '[Gate 3/4] Verifying Live WebView2 DOM Property Replay, Smoked-Glass HUD Clock, FPS Switch, Battery Reap & Video Audio...' -ForegroundColor Cyan
+    Write-Host '[Gate 3/4] Verifying Live WebView2 Replay, Live Pipe Deltas, Clock Suppression, Job/Browser Reap & Real H.264 Decode...' -ForegroundColor Cyan
     $libDir = Join-Path $hermeticDir 'Library'
     New-Item -ItemType Directory -Path $libDir -Force | Out-Null
 
@@ -74,7 +96,9 @@ try {
 
     $vidDir = Join-Path $libDir 'wp_vid01'
     New-Item -ItemType Directory -Path $vidDir -Force | Out-Null
-    [IO.File]::WriteAllBytes((Join-Path $vidDir 'media.mp4'), [byte[]]@(0,0,0,24,102,116,121,112,109,112,52,50))
+    $realProbeMp4 = Join-Path $hermeticDir 'gate3_real_probe.mp4'
+    if (-not (Test-Path $realProbeMp4)) { throw 'gate3_real_probe.mp4 missing from Gate 2!' }
+    Copy-Item $realProbeMp4 (Join-Path $vidDir 'media.mp4') -Force
 
     $cfgObj = @{
         schemaVersion = 3
@@ -103,14 +127,15 @@ try {
             },
             @{
                 id = 'vid01'
-                title = 'Audio Probe Video'
+                title = 'Real H264 Preserved Audio Video'
                 folderPath = $vidDir
                 entryFile = 'media.mp4'
                 kind = 'Video'
                 fitMode = 'Contain'
                 enableAcAudio = $true
                 acVolume = 0.75
-                isLaptopOptimized = $false
+                isLaptopOptimized = $true
+                hasPreservedAudio = $true
                 targetFps = 30
                 brightnessPercent = 100
                 contrastPercent = 100
@@ -124,57 +149,99 @@ try {
     ($cfgObj | ConvertTo-Json -Depth 12) | Set-Content -Path $cfgPath -Encoding UTF8
 
     $coreProc = Start-Process -FilePath $coreExe -PassThru -WindowStyle Hidden
-    Start-Sleep -Milliseconds 1000
-    & $coreExe --sim ac | Out-Null
+    Wait-CorePipeReady $coreProc
+
+    # Blind Spot #1: Audit real GridOcclusionMonitor BEFORE applying --sim unoccluded!
+    $coldRealOcc = (& $coreExe --sim eval-real-occlusion | Out-String).Trim()
+    Write-Host "  -> Cold-Start Real Shell Boundary Audit: $coldRealOcc" -ForegroundColor Green
+    if ($coldRealOcc -notmatch 'PASS\|' -or $coldRealOcc -notmatch 'ShellZStopHit=True' -or $coldRealOcc -notmatch 'ShellSelfTiles=0') {
+        throw "Cold-start real desktop shell Z-stop failed: $coldRealOcc"
+    }
+
     & $coreExe --sim unoccluded | Out-Null
+    & $coreExe --sim ac | Out-Null
 
     $domInitial = Wait-ReadyDomState 'probe01'
     Write-Host "  -> Initial Load DOM: $domInitial" -ForegroundColor Green
-    if ($domInitial -notmatch '#3898FF' -or $domInitial -notmatch 'Ultra' -or $domInitial -notmatch 'hudVis=true' -or $domInitial -notmatch 'brightness\(120%\)' -or $domInitial -notmatch 'dim=0\.4') {
+    if ($domInitial -notmatch '#3898FF' -or $domInitial -notmatch 'Ultra' -or $domInitial -notmatch 'hudVis=true' -or $domInitial -notmatch 'brightness\((120%|1\.2)\)' -or $domInitial -notmatch 'dim=0\.4') {
         throw "Saved custom properties, HUD clock, or visual filters failed on initial load! DOM=$domInitial"
     }
+
+    # Blind Spot #3A: Run --sim verify-job WHILE Worker.Web & msedgewebview2 are actively running!
+    $liveJobCheck = (& $coreExe --sim verify-job | Out-String).Trim()
+    Write-Host "  -> Live Atomic Job Guard: $liveJobCheck" -ForegroundColor Green
+    if ($liveJobCheck -notmatch 'WorkerPID=([1-9]\d*)\(InJob=True\)' -or $liveJobCheck -notmatch 'BrowserPID=([1-9]\d*)\(InJob=True\)') {
+        throw "Worker or Browser process missing from atomic Job Object! $liveJobCheck"
+    }
+    $trackedWorkerPid  = [int]([regex]::Match($liveJobCheck, 'WorkerPID=(\d+)').Groups[1].Value)
+    $trackedBrowserPid = [int]([regex]::Match($liveJobCheck, 'BrowserPID=(\d+)').Groups[1].Value)
+
+    # Blind Spot #6: Positive live UpdatePropertyDelta DOM mutation + Clock Suppression (hudVis=false) + Foreign ID Isolation
+    & $coreExe --sim prop probe01 accentColor '#2AD88E' | Out-Null
+    & $coreExe --sim prop probe01 __aura_suppress_clock true | Out-Null
+    & $coreExe --sim prop vid01 accentColor '#FF0000' | Out-Null
+    Start-Sleep -Milliseconds 250
+    $domLiveMutated = (& $coreExe --sim dump-web-state | Out-String).Trim()
+    Write-Host "  -> Live Pipe Delta + Clock Suppression + Foreign Isolation DOM: $domLiveMutated" -ForegroundColor Green
+    if ($domLiveMutated -notmatch '#2AD88E' -or $domLiveMutated -match '#FF0000' -or $domLiveMutated -notmatch 'hudVis=false') {
+        throw "Live UpdatePropertyDelta, foreign isolation, or clock suppression failed! DOM=$domLiveMutated"
+    }
+    & $coreExe --sim prop probe01 __aura_suppress_clock false | Out-Null
 
     $cfgReload = Get-Content $cfgPath -Raw | ConvertFrom-Json -Depth 15
     $cfgReload.wallpapers[0].targetFps = 60
     ($cfgReload | ConvertTo-Json -Depth 15) | Set-Content -Path $cfgPath -Encoding UTF8
     $ewh = [System.Threading.EventWaitHandle]::OpenExisting('Local\AuraDesk_ReloadConfig')
     [void]$ewh.Set(); $ewh.Dispose()
-    Start-Sleep -Milliseconds 400
 
     $dom60 = ''
     for ($k = 0; $k -lt 20; $k++) {
         $dom60 = Wait-ReadyDomState 'probe01'
         if ($dom60 -match 'fps=16\.7') { break }
-        Start-Sleep -Milliseconds 250
+        Start-Sleep -Milliseconds 220
     }
     Write-Host "  -> Post 60FPS Switch DOM: $dom60" -ForegroundColor Green
     if ($dom60 -notmatch 'fps=16\.7' -or $dom60 -notmatch '#3898FF' -or $dom60 -notmatch 'Ultra' -or $dom60 -notmatch 'hudVis=true') {
         throw "Custom properties or HUD clock reset after 30->60 FPS reload! DOM=$dom60"
     }
 
-    $reapSw = [Diagnostics.Stopwatch]::StartNew()
+    # Blind Spot #3B: Battery transition -> Job Object reap < 500 ms SLA + zero Worker.Web AND zero msedgewebview2 orphans!
     & $coreExe --sim battery | Out-Null
-    for ($r = 0; $r -lt 20; $r++) {
-        if (-not (Get-Process AuraDesk.Worker.Web -ErrorAction SilentlyContinue)) { break }
-        Start-Sleep -Milliseconds 35
+    $e2eSw = [Diagnostics.Stopwatch]::StartNew()
+    for ($r = 0; $r -lt 250; $r++) {
+        $wAny = Get-Process AuraDesk.Worker.Web -ErrorAction SilentlyContinue
+        $bAlive = Get-Process -Id $trackedBrowserPid -ErrorAction SilentlyContinue
+        if (-not $wAny -and -not $bAlive) { break }
+        Start-Sleep -Milliseconds 10
     }
-    $reapSw.Stop()
-    if (Get-Process AuraDesk.Worker.Web -ErrorAction SilentlyContinue) { throw 'Worker.Web was not reaped on battery!' }
-    Write-Host "  -> Battery Worker Reap: $($reapSw.ElapsedMilliseconds) ms (0 Worker.Web PIDs)" -ForegroundColor Green
+    $e2eSw.Stop()
+    if (Get-Process AuraDesk.Worker.Web -ErrorAction SilentlyContinue) { throw 'Worker.Web survived battery reap!' }
+    if (Get-Process -Id $trackedBrowserPid -ErrorAction SilentlyContinue) { throw "Orphaned msedgewebview2 BrowserPID=$trackedBrowserPid survived battery reap!" }
+    $postReapJob = (& $coreExe --sim verify-job | Out-String).Trim()
+    if ($postReapJob -notmatch 'LastReapMs=([0-9\.]+)') { throw "verify-job missing LastReapMs: $postReapJob" }
+    $daemonReapMs = [double]([regex]::Match($postReapJob, 'LastReapMs=([0-9\.]+)').Groups[1].Value)
+    Write-Host "  -> Battery Worker+Browser Reap: JobReap=$daemonReapMs ms (< 500 ms SLA) | E2E=$($e2eSw.ElapsedMilliseconds) ms | 0 msedgewebview2 orphans | $postReapJob" -ForegroundColor Green
+    if ($daemonReapMs -le 0.0 -or $daemonReapMs -ge 500.0) { throw "Daemon Job Object reap breached 500 ms SLA: $daemonReapMs ms" }
 
+    # Blind Spot #5: Real H.264 MP4 frame decode (vw=320;vh=180;rs>=2) + Preserved Audio + Contain Fit
     $cfgReload.defaultWallpaperId = 'vid01'
     ($cfgReload | ConvertTo-Json -Depth 15) | Set-Content -Path $cfgPath -Encoding UTF8
     $ewh2 = [System.Threading.EventWaitHandle]::OpenExisting('Local\AuraDesk_ReloadConfig')
     [void]$ewh2.Set(); $ewh2.Dispose()
     & $coreExe --sim ac | Out-Null
 
-    $domVid = Wait-ReadyDomState 'vid01'
-    Write-Host "  -> Video Audio, HUD Clock & Contain Fit DOM: $domVid" -ForegroundColor Green
-    if ($domVid -notmatch 'WvMuted=False' -or $domVid -notmatch 'muted=false;vol=0\.75' -or $domVid -notmatch 'fit=contain' -or $domVid -notmatch 'hudVis=true') {
-        throw "Video audio/volume, FitMode, or HUD clock failed! DOM=$domVid"
+    $domVid = ''
+    for ($vAttempt = 0; $vAttempt -lt 20; $vAttempt++) {
+        $domVid = Wait-ReadyDomState 'vid01'
+        if ($domVid -match 'vw=320;vh=180;rs=[234]') { break }
+        Start-Sleep -Milliseconds 220
+    }
+    Write-Host "  -> Real H.264 Decode + Audio + Contain Fit DOM: $domVid" -ForegroundColor Green
+    if ($domVid -notmatch 'WvMuted=False' -or $domVid -notmatch 'muted=false;vol=0\.75;vw=320;vh=180;rs=[234]' -or $domVid -notmatch 'fit=contain' -or $domVid -notmatch 'hudVis=true') {
+        throw "Real H.264 video decode, audio/volume, FitMode, or HUD clock failed! DOM=$domVid"
     }
 
-    Write-Host '[Gate 4/4] Verifying Desktop Z-Order, Occlusion Freeze, Honest 4K RAM & Focus Wake SLA...' -ForegroundColor Cyan
+    Write-Host '[Gate 4/4] Verifying Z-Order, Real 64/64 Occlusion, SoftFreeze + DeepSuspend -> Wake Cycle, Numeric 4K RAM (<25MB) & Focus Wake (<16ms)...' -ForegroundColor Cyan
     $hierCheck = (& $coreExe --sim inspect-desktop | Out-String).Trim()
     $webPos = $hierCheck.IndexOf('AuraDesk_WebSurfaceWnd')
     $hstPos = $hierCheck.IndexOf('AuraDesk_DesktopHostWnd')
@@ -182,18 +249,93 @@ try {
         throw "Z-Order check failed (WebSurface must sit above DesktopHost): $hierCheck"
     }
 
-    & $coreExe --sim occluded-soft | Out-Null
-    Start-Sleep -Milliseconds 500
-    $domFrozen = (& $coreExe --sim dump-web-state | Out-String).Trim()
-    if ($domFrozen -notmatch 'frozen=true') { throw "SoftFreeze failed to freeze WebView2 DOM: $domFrozen" }
-    & $coreExe --sim unoccluded | Out-Null
+    Add-Type -AssemblyName System.Windows.Forms
+    Add-Type -AssemblyName System.Drawing
+    if (-not ('AuraWin32Cover' -as [type])) {
+        Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class AuraWin32Cover {
+    [DllImport("user32.dll")] public static extern int GetWindowLongW(IntPtr hWnd, int nIndex);
+    [DllImport("user32.dll")] public static extern int SetWindowLongW(IntPtr hWnd, int nIndex, int dwNewLong);
+    [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
+    public static void ShowTopMostNoActivate(IntPtr hwnd, int x, int y, int w, int h) {
+        int ex = GetWindowLongW(hwnd, -20);
+        SetWindowLongW(hwnd, -20, ex | 0x08000080);
+        SetWindowPos(hwnd, new IntPtr(-1), x, y, w, h, 0x0010u | 0x0040u);
+    }
+}
+'@
+    }
 
+    $workBounds = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+    $coverForm = [System.Windows.Forms.Form]::new()
+    $coverForm.FormBorderStyle = [System.Windows.Forms.FormBorderStyle]::None
+    $coverForm.ShowInTaskbar = $false
+    $coverForm.StartPosition = [System.Windows.Forms.FormStartPosition]::Manual
+    $coverForm.Bounds = $workBounds
+    $coverForm.BackColor = [System.Drawing.Color]::FromArgb(14, 18, 24)
+    try {
+        $coverHwnd = $coverForm.Handle
+        [AuraWin32Cover]::ShowTopMostNoActivate($coverHwnd, $workBounds.X, $workBounds.Y, $workBounds.Width, $workBounds.Height)
+        [System.Windows.Forms.Application]::DoEvents()
+        Start-Sleep -Milliseconds 140
+        $fullOccCheck = (& $coreExe --sim eval-real-occlusion | Out-String).Trim()
+        Write-Host "  -> Real 64/64 Cover Window Audit: $fullOccCheck" -ForegroundColor Green
+        if ($fullOccCheck -notmatch 'LiveTiles=64' -or $fullOccCheck -notmatch 'LiveTier=DeepSuspend') {
+            throw "Real desktop 64/64 fullscreen window failed to register DeepSuspend: $fullOccCheck"
+        }
+    } finally {
+        $coverForm.Close()
+        $coverForm.Dispose()
+    }
+
+    # Blind Spot #4: Test BOTH SoftFreeze AND DeepSuspend (TrySuspendAsync) -> Unoccluded instant wake cycle!
+    & $coreExe --sim occluded-soft | Out-Null
+    Start-Sleep -Milliseconds 450
+    $domSoft = (& $coreExe --sim dump-web-state | Out-String).Trim()
+    if ($domSoft -notmatch 'Tier=SoftFreeze' -or $domSoft -notmatch 'frozen=true') {
+        throw "SoftFreeze failed to freeze WebView2 DOM: $domSoft"
+    }
+
+    & $coreExe --sim occluded-deep | Out-Null
+    Start-Sleep -Milliseconds 650
+    $domDeep = (& $coreExe --sim dump-web-state | Out-String).Trim()
+    Write-Host "  -> DeepSuspend State: $domDeep" -ForegroundColor Green
+    if ($domDeep -notmatch 'Tier=DeepSuspend' -or $domDeep -notmatch 'suspended=true') {
+        throw "DeepSuspend failed to enter suspended state: $domDeep"
+    }
+
+    & $coreExe --sim unoccluded | Out-Null
+    Start-Sleep -Milliseconds 400
+    $domWoke = (& $coreExe --sim dump-web-state | Out-String).Trim()
+    Write-Host "  -> Post-DeepSuspend Wake DOM: $domWoke" -ForegroundColor Green
+    if ($domWoke -notmatch 'Tier=Unoccluded' -or $domWoke -notmatch 'frozen=false' -or $domWoke -notmatch 'vw=320') {
+        throw "DeepSuspend -> Unoccluded wake failed to resume live DOM/video! DOM=$domWoke"
+    }
+
+    # Blind Spot #2: Parse and enforce strict numeric SLA thresholds (< 25.0 MB post-4K RAM & < 16.0 ms Focus wake)!
     $auditOut = (& $coreExe --sim honest-audit | Out-String).Trim()
     $focusOut = (& $coreExe --sim gate4-focus | Out-String).Trim()
     Write-Host "  -> $auditOut" -ForegroundColor Green
     Write-Host "  -> $focusOut" -ForegroundColor Green
-    if ($auditOut -notmatch 'PASS\|Hermetic=True\|ZeroWinRtDll=True') { throw "Honest RAM audit failed: $auditOut" }
-    if ($focusOut -notmatch 'PASS\|BlockedDuringVideo=True\|FocusPreserved=True') { throw "Focus wake SLA failed: $focusOut" }
+
+    if ($auditOut -notmatch 'PASS\|Hermetic=True\|ZeroWinRtDll=True' -or $auditOut -notmatch 'HonestPost4kMB=([0-9\.]+)') {
+        throw "Honest RAM audit failed: $auditOut"
+    }
+    $post4kMb = [double]([regex]::Match($auditOut, 'HonestPost4kMB=([0-9\.]+)').Groups[1].Value)
+    if ($post4kMb -ge 25.0) {
+        throw "Core Post-4K Working Set breached 25.0 MB SLA: $post4kMb MB"
+    }
+
+    if ($focusOut -notmatch 'PASS\|BlockedDuringVideo=True\|FocusPreserved=True\|WakeMs=([0-9\.]+)') {
+        throw "Focus wake flags failed: $focusOut"
+    }
+    $wakeMs = [double]([regex]::Match($focusOut, 'WakeMs=([0-9\.]+)').Groups[1].Value)
+    if ($wakeMs -ge 16.0) {
+        throw "Focus wake latency breached 16.0 ms SLA: $wakeMs ms"
+    }
+
 } finally {
     try { & $coreExe --sim exit 2>$null | Out-Null } catch {}
     Start-Sleep -Milliseconds 350
@@ -211,4 +353,18 @@ if ($liveExisted) {
     }
 }
 
-Write-Host '[ALL 4 REGRESSION GATES PASSED - 0 LIVE PROFILE TOUCHES]' -ForegroundColor Green
+if (-not $NoRestoreLiveDaemon) {
+    $restoreTarget = if ($existingLiveCoreExe -and (Test-Path $existingLiveCoreExe)) { $existingLiveCoreExe } elseif ($liveExisted -and (Test-Path $coreExe)) { $coreExe } else { $null }
+    if ($restoreTarget) {
+        $escapedTarget = $restoreTarget.Replace("'", "''")
+        $relaunchCmd = "Remove-Item Env:\AURADESK_PROFILE_DIR -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 1400; if (-not (Get-Process AuraDesk.Core -ErrorAction SilentlyContinue)) { Start-Process -FilePath '$escapedTarget' -ArgumentList '--silent' -WindowStyle Hidden }"
+        $psiRestore = [System.Diagnostics.ProcessStartInfo]::new('pwsh')
+        $psiRestore.Arguments = "-NoProfile -WindowStyle Hidden -Command `"$relaunchCmd`""
+        $psiRestore.UseShellExecute = $true
+        $psiRestore.WindowStyle = [System.Diagnostics.ProcessWindowStyle]::Hidden
+        [void][System.Diagnostics.Process]::Start($psiRestore)
+        Write-Host '[Live Desktop] Scheduled seamless live AuraDesk.Core.exe restore (+1.4s post-ProfileGuard).' -ForegroundColor Cyan
+    }
+}
+
+Write-Host '[ALL 4 REGRESSION GATES + ALL 7 ADVERSARIAL CHECKS PASSED - 0 LIVE PROFILE TOUCHES]' -ForegroundColor Green

@@ -42,12 +42,72 @@ if ($Undo) {
     return
 }
 
+function Invoke-BoundedPowerShellTest([string]$scriptBody, [string]$workingDir, [string]$hermeticProfileDir, [int]$timeoutSec = 90) {
+    $psi = [System.Diagnostics.ProcessStartInfo]::new('pwsh')
+    $psi.ArgumentList.Add('-NoProfile')
+    $psi.ArgumentList.Add('-NonInteractive')
+    $psi.ArgumentList.Add('-Command')
+    $psi.ArgumentList.Add($scriptBody)
+    $psi.WorkingDirectory = $workingDir
+    $psi.UseShellExecute = $false
+    $psi.CreateNoWindow = $true
+    $psi.RedirectStandardOutput = $true
+    $psi.RedirectStandardError = $true
+    $psi.Environment['AURADESK_PROFILE_DIR'] = $hermeticProfileDir
+
+    $proc = [System.Diagnostics.Process]::new()
+    $proc.StartInfo = $psi
+
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    $timedOut = $false
+    try {
+        [void]$proc.Start()
+        $outTask = $proc.StandardOutput.ReadToEndAsync()
+        $errTask = $proc.StandardError.ReadToEndAsync()
+
+        $limitMs = [Math]::Max(5, $timeoutSec) * 1000L
+        while (-not $proc.WaitForExit(200)) {
+            if ($sw.ElapsedMilliseconds -ge $limitMs) {
+                $timedOut = $true
+                break
+            }
+        }
+
+        if ($timedOut) {
+            try { $proc.Kill($true) } catch {}
+        }
+
+        [void][System.Threading.Tasks.Task]::WaitAll(@($outTask, $errTask), 1500)
+        $stdOut = if ($outTask.Status -eq [System.Threading.Tasks.TaskStatus]::RanToCompletion) { $outTask.Result } else { '' }
+        $stdErr = if ($errTask.Status -eq [System.Threading.Tasks.TaskStatus]::RanToCompletion) { $errTask.Result } else { '' }
+        $combined = ($stdOut + "`n" + $stdErr).Trim()
+
+        if ($timedOut) {
+            return [pscustomobject]@{
+                ExitCode = 124
+                Output   = ($combined + "`n[TIMEOUT] Test exceeded ${timeoutSec}s and process tree was killed.").Trim()
+            }
+        }
+
+        return [pscustomobject]@{
+            ExitCode = $proc.ExitCode
+            Output   = $combined
+        }
+    } finally {
+        if (-not $proc.HasExited) {
+            try { $proc.Kill($true) } catch {}
+        }
+        $proc.Dispose()
+    }
+}
+
 function Invoke-StepFromRaw([string]$raw) {
     $trimmed = $raw.Trim()
     if (-not $trimmed.StartsWith('# AURADESK-STEP-V1')) {
         Write-Host '[AuraStep] Clipboard does not start with # AURADESK-STEP-V1.' -ForegroundColor Yellow
         return $false
     }
+
     $nl = $trimmed.IndexOf("`n")
     if ($nl -lt 0) { throw 'Malformed step payload (missing JSON body).' }
     $jsonBody = $trimmed.Substring($nl + 1).Trim()
@@ -63,6 +123,7 @@ function Invoke-StepFromRaw([string]$raw) {
 
     if (($step.PSObject.Properties['writeFiles'] -and $step.writeFiles.Count -gt 0) -or
         ($step.PSObject.Properties['deleteFiles'] -and $step.deleteFiles.Count -gt 0)) {
+
         if (Test-Path $backupRoot) { Remove-Item $backupRoot -Recurse -Force }
         New-Item -ItemType Directory -Path $backupFilesDir -Force | Out-Null
         $backupEntries = [System.Collections.Generic.List[object]]::new()
@@ -101,9 +162,11 @@ function Invoke-StepFromRaw([string]$raw) {
                 }
                 $parent = Split-Path $full -Parent
                 if (-not (Test-Path $parent)) { New-Item -ItemType Directory -Path $parent -Force | Out-Null }
+
                 $tmp = "$full.auratmp"
                 [System.IO.File]::WriteAllText($tmp, [string]$wf.content, $utf8NoBom)
                 Move-Item $tmp $full -Force
+
                 $backupEntries.Add([pscustomobject]@{ relPath = $rel; existed = $existed; backupName = $bName })
                 $touched.Add("WRITE $rel")
             }
@@ -145,26 +208,21 @@ function Invoke-StepFromRaw([string]$raw) {
     $testOutput = ''
     $testOk = $true
     if ($buildOk -and $step.PSObject.Properties['testScript'] -and -not [string]::IsNullOrWhiteSpace($step.testScript)) {
+        $timeoutSec = if ($step.PSObject.Properties['testTimeoutSec']) { [int]$step.testTimeoutSec } else { 90 }
         $hermeticDir = Join-Path $env:TEMP ("AuraDesk_Hermetic_" + $stepId + "_" + [guid]::NewGuid().ToString('N').Substring(0, 8))
         New-Item -ItemType Directory -Path $hermeticDir -Force | Out-Null
-        $prevProfile = $env:AURADESK_PROFILE_DIR
         try {
-            $env:AURADESK_PROFILE_DIR = $hermeticDir
-            Push-Location $RepoRoot
-            $tLines = & pwsh -NoProfile -NonInteractive -Command ([string]$step.testScript) 2>&1
-            $tExit = $LASTEXITCODE
-            $testOutput = ($tLines | Out-String).Trim()
-            if ($tExit -eq 0) {
+            $res = Invoke-BoundedPowerShellTest -scriptBody ([string]$step.testScript) -workingDir $RepoRoot -hermeticProfileDir $hermeticDir -timeoutSec $timeoutSec
+            $testOutput = $res.Output
+            if ($res.ExitCode -eq 0) {
                 $testStatus = 'PASS'
                 Write-Host '[Tests] PASS' -ForegroundColor Green
             } else {
-                $testStatus = "FAIL (Exit $tExit)"
+                $testStatus = "FAIL (Exit $($res.ExitCode))"
                 $testOk = $false
                 Write-Host "[Tests] $testStatus`n$testOutput" -ForegroundColor Red
             }
         } finally {
-            Pop-Location -ErrorAction SilentlyContinue
-            $env:AURADESK_PROFILE_DIR = $prevProfile
             if (Test-Path $hermeticDir) { Remove-Item $hermeticDir -Recurse -Force -ErrorAction SilentlyContinue }
         }
     }

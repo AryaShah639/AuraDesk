@@ -46,10 +46,9 @@ public sealed class LibraryManagerService : IDisposable
         return live;
     }
 
-    public async Task<long> ActivateWallpaperAsync(string wallpaperId, string? specificMonitor = null)
+    public Task<long> ActivateWallpaperAsync(string wallpaperId, string? specificMonitor = null)
     {
         Stopwatch sw = Stopwatch.StartNew();
-
         if (!string.IsNullOrWhiteSpace(specificMonitor) && Config.MonitorLayout == MultiMonitorMode.PerMonitor)
             Config.MonitorAssignments[specificMonitor] = wallpaperId;
         else
@@ -57,38 +56,14 @@ public sealed class LibraryManagerService : IDisposable
 
         ConfigStore.SaveAtomic(Config);
         _reloadSignal.Pulse();
-
-        try
-        {
-            await ControlPipeChannel.SendOnceAsync(
-                ControlPipeNames.ManagerToCore,
-                new PipeEnvelope { Command = PipeCommandKind.ConfigureMonitorSurface, WallpaperId = wallpaperId },
-                connectTimeoutMs: 120).ConfigureAwait(false);
-        }
-        catch
-        {
-            // Core daemon picks up ReloadSignal automatically if pipe is busy
-        }
-
         sw.Stop();
-        return sw.ElapsedMilliseconds;
+        return Task.FromResult(sw.ElapsedMilliseconds);
     }
 
     public void SaveSettingsAndNotify()
     {
         ConfigStore.SaveAtomic(Config);
         _reloadSignal.Pulse();
-        _ = Task.Run(async () =>
-        {
-            try
-            {
-                await ControlPipeChannel.SendOnceAsync(
-                    ControlPipeNames.ManagerToCore,
-                    new PipeEnvelope { Command = PipeCommandKind.ConfigureMonitorSurface },
-                    connectTimeoutMs: 120).ConfigureAwait(false);
-            }
-            catch { }
-        });
     }
 
     public async Task<WallpaperItem> ImportMediaFileAsync(string sourceFilePath)
@@ -123,8 +98,8 @@ public sealed class LibraryManagerService : IDisposable
     public async Task<WallpaperItem?> ImportStandaloneHtmlFileAsync(string htmlFilePath)
     {
         if (!File.Exists(htmlFilePath)) return null;
-        string? parentDir = Path.GetDirectoryName(htmlFilePath);
 
+        string? parentDir = Path.GetDirectoryName(htmlFilePath);
         if (parentDir is not null && IsDedicatedSmallPackageFolder(parentDir))
         {
             WallpaperItem? asPkg = await ImportPackageDirectoryAsync(parentDir).ConfigureAwait(false);
@@ -153,11 +128,10 @@ public sealed class LibraryManagerService : IDisposable
 
         WallpaperItem? loaded = ManifestLoader.TryLoadFromDirectory(destDir);
         if (loaded is null) return null;
-
         loaded.Id = id;
         loaded.FolderPath = destDir;
-        _ = await ThumbnailService.EnsurePosterCachedAsync(loaded).ConfigureAwait(false);
 
+        _ = await ThumbnailService.EnsurePosterCachedAsync(loaded).ConfigureAwait(false);
         Config.Wallpapers.Add(loaded);
         Config.DefaultWallpaperId ??= loaded.Id;
         SaveSettingsAndNotify();
@@ -179,6 +153,7 @@ public sealed class LibraryManagerService : IDisposable
 
         loaded.Id = id;
         loaded.FolderPath = destDir;
+
         if (!string.IsNullOrWhiteSpace(loaded.CustomPosterPath))
         {
             string relPoster = Path.GetRelativePath(packageFolder, loaded.CustomPosterPath);
@@ -187,7 +162,6 @@ public sealed class LibraryManagerService : IDisposable
         }
 
         _ = await ThumbnailService.EnsurePosterCachedAsync(loaded).ConfigureAwait(false);
-
         Config.Wallpapers.Add(loaded);
         Config.DefaultWallpaperId ??= loaded.Id;
         SaveSettingsAndNotify();
@@ -216,17 +190,7 @@ public sealed class LibraryManagerService : IDisposable
         _reloadSignal.Pulse();
 
         if (wasActive)
-        {
-            try
-            {
-                await ControlPipeChannel.SendOnceAsync(
-                    ControlPipeNames.ManagerToCore,
-                    new PipeEnvelope { Command = PipeCommandKind.ConfigureMonitorSurface },
-                    connectTimeoutMs: 200).ConfigureAwait(false);
-            }
-            catch { }
             await Task.Delay(120).ConfigureAwait(false);
-        }
 
         string posterPath = AppPaths.GetPosterCachePath(wallpaperId);
         if (File.Exists(posterPath))
@@ -287,6 +251,7 @@ public sealed class LibraryManagerService : IDisposable
         Directory.CreateDirectory(dstDir);
         foreach (string file in Directory.GetFiles(srcDir))
             File.Copy(file, Path.Combine(dstDir, Path.GetFileName(file)), overwrite: true);
+
         foreach (string sub in Directory.GetDirectories(srcDir))
             CopyDirectoryRecursive(sub, Path.Combine(dstDir, Path.GetFileName(sub)));
     }

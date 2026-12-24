@@ -22,8 +22,9 @@ public partial class PowerRulesPage : UserControl
         Loaded += (_, _) =>
         {
             _service.ReloadFromDisk();
-            AutoOptimizeSwitch.IsChecked = _service.Config.AutoOptimizeImportedVideos;
-            StartupSwitch.IsChecked = IsWindowsStartupEnabled();
+            AutoOptimizeSwitch.IsChecked      = _service.Config.AutoOptimizeImportedVideos;
+            KeepAudioOptimizeSwitch.IsChecked = _service.Config.KeepVideoAudioOnOptimize;
+            StartupSwitch.IsChecked           = IsWindowsStartupEnabled();
             RefreshPreferenceVisuals();
         };
     }
@@ -60,6 +61,12 @@ public partial class PowerRulesPage : UserControl
     private void OnAutoOptimizeToggled(object sender, RoutedEventArgs e)
     {
         _service.Config.AutoOptimizeImportedVideos = AutoOptimizeSwitch.IsChecked == true;
+        _service.SaveSettingsAndNotify();
+    }
+
+    private void OnKeepAudioOptimizeToggled(object sender, RoutedEventArgs e)
+    {
+        _service.Config.KeepVideoAudioOnOptimize = KeepAudioOptimizeSwitch.IsChecked == true;
         _service.SaveSettingsAndNotify();
     }
 

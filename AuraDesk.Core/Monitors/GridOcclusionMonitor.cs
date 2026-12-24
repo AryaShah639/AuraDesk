@@ -9,6 +9,12 @@ namespace AuraDesk.Core.Monitors;
 
 internal readonly record struct MonitorOcclusionResult(string DeviceName, int CoveredTiles, OcclusionTier Tier);
 
+internal readonly record struct RealDesktopShellAudit(
+    bool ShellZStopHit,
+    int ShellSelfOcclusionTiles,
+    int LiveMaxTiles,
+    OcclusionTier LivePrimaryTier);
+
 internal sealed unsafe class GridOcclusionMonitor : IDisposable
 {
     public const nuint DebounceTimerId = 0xD003;
@@ -27,6 +33,8 @@ internal sealed unsafe class GridOcclusionMonitor : IDisposable
     private nint _hookCloak;
     private bool _paused;
     private bool _debouncePending;
+    private bool _auditShellOnlyMode;
+    private bool _lastEvalHitShellZStop;
 
     private MonitorDescriptor[] _evalMonitors = [];
     private ulong[] _evalMasks = [];
@@ -85,6 +93,8 @@ internal sealed unsafe class GridOcclusionMonitor : IDisposable
             _evalMasks[i] = 0UL;
         }
 
+        _auditShellOnlyMode = false;
+        _lastEvalHitShellZStop = false;
         _ = Win32Native.EnumWindows(&EnumWindowCallback, 0);
 
         bool changed = false;
@@ -115,6 +125,37 @@ internal sealed unsafe class GridOcclusionMonitor : IDisposable
         OccludedMonitorCount = occludedCount;
         MaxTileCount = maxTiles;
         return changed;
+    }
+
+    public RealDesktopShellAudit AuditLiveDesktopAndShellBoundary(IReadOnlyList<MonitorDescriptor> monitors)
+    {
+        if (monitors.Count == 0)
+            return new RealDesktopShellAudit(false, 0, 0, OcclusionTier.Unoccluded);
+
+        if (_evalMonitors.Length != monitors.Count)
+        {
+            _evalMonitors = new MonitorDescriptor[monitors.Count];
+            _evalMasks = new ulong[monitors.Count];
+        }
+
+        for (int i = 0; i < monitors.Count; i++)
+        {
+            _evalMonitors[i] = monitors[i];
+            _evalMasks[i] = 0UL;
+        }
+
+        _auditShellOnlyMode = true;
+        _lastEvalHitShellZStop = false;
+        _ = Win32Native.EnumWindows(&EnumWindowCallback, 0);
+        bool shellZStop = _lastEvalHitShellZStop;
+        int shellSelfTiles = 0;
+        for (int i = 0; i < _evalMasks.Length; i++)
+            shellSelfTiles = Math.Max(shellSelfTiles, BitOperations.PopCount(_evalMasks[i]));
+        _auditShellOnlyMode = false;
+
+        _ = Evaluate(monitors);
+        OcclusionTier priTier = _results.TryGetValue(monitors[0].DeviceName, out var r) ? r.Tier : OcclusionTier.Unoccluded;
+        return new RealDesktopShellAudit(shellZStop, shellSelfTiles, MaxTileCount, priTier);
     }
 
     public static ulong RasterizeWindowMask(Win32Native.RECT workspace, Win32Native.RECT windowRect)
@@ -150,6 +191,7 @@ internal sealed unsafe class GridOcclusionMonitor : IDisposable
                     mask |= (1UL << (row * 8 + col));
             }
         }
+
         return mask;
     }
 
@@ -163,6 +205,7 @@ internal sealed unsafe class GridOcclusionMonitor : IDisposable
             _onOcclusionChanged();
             return;
         }
+
         if (!_debouncePending)
         {
             _debouncePending = true;
@@ -194,6 +237,7 @@ internal sealed unsafe class GridOcclusionMonitor : IDisposable
         GridOcclusionMonitor? self = s_active;
         if (self is null || self._paused || idObject != Win32Native.OBJID_WINDOW || idChild != 0 || hwnd == 0)
             return;
+
         if (Win32Native.GetParent(hwnd) != 0)
             return;
 
@@ -207,6 +251,7 @@ internal sealed unsafe class GridOcclusionMonitor : IDisposable
             case Win32Native.EVENT_OBJECT_UNCLOAKED:
                 self.RequestDebouncedEvaluation(40);
                 break;
+
             case Win32Native.EVENT_OBJECT_SHOW:
             case Win32Native.EVENT_OBJECT_HIDE:
             case Win32Native.EVENT_OBJECT_DESTROY:
@@ -221,8 +266,12 @@ internal sealed unsafe class GridOcclusionMonitor : IDisposable
     {
         GridOcclusionMonitor? self = s_active;
         if (self is null) return 0;
+
         if (self.DesktopShellParentHwnd != 0 && hwnd == self.DesktopShellParentHwnd)
+        {
+            self._lastEvalHitShellZStop = true;
             return 0;
+        }
 
         char* clsBuf = stackalloc char[64];
         int clsLen = Win32Native.GetClassNameW(hwnd, clsBuf, 64);
@@ -230,26 +279,34 @@ internal sealed unsafe class GridOcclusionMonitor : IDisposable
 
         // Hard Z-stop at desktop shell boundary in both Branch A (Progman) and Branch B (Explorer WorkerW hosting SHELLDLL_DefView)
         if (cls.Equals("Progman", StringComparison.Ordinal) || cls.Equals("SHELLDLL_DefView", StringComparison.Ordinal))
+        {
+            self._lastEvalHitShellZStop = true;
             return 0;
+        }
 
         if (cls.Equals("WorkerW", StringComparison.Ordinal) &&
             Win32Native.FindWindowExW(hwnd, 0, "SHELLDLL_DefView", null) != 0)
         {
+            self._lastEvalHitShellZStop = true;
             return 0;
         }
 
         if (Win32Native.IsWindowVisible(hwnd) == 0 || Win32Native.IsIconic(hwnd) != 0)
             return 1;
 
-        if (cls.Equals("WorkerW", StringComparison.Ordinal) ||
+        bool isShellClass =
+            cls.Equals("WorkerW", StringComparison.Ordinal) ||
             cls.Equals("Shell_TrayWnd", StringComparison.Ordinal) ||
             cls.Equals("Shell_SecondaryTrayWnd", StringComparison.Ordinal) ||
             cls.Equals("Windows.UI.Core.CoreWindow", StringComparison.Ordinal) ||
             cls.Equals("XamlExplorerHostIslandWindow", StringComparison.Ordinal) ||
-            cls.Equals("AuraDesk_WebSurfaceWnd", StringComparison.Ordinal))
-        {
+            cls.Equals("AuraDesk_WebSurfaceWnd", StringComparison.Ordinal);
+
+        if (self._auditShellOnlyMode && !isShellClass)
             return 1;
-        }
+
+        if (isShellClass)
+            return 1;
 
         _ = Win32Native.GetWindowThreadProcessId(hwnd, out uint pid);
         if (pid == self._ownPid)
@@ -278,6 +335,7 @@ internal sealed unsafe class GridOcclusionMonitor : IDisposable
             if (Win32Native.GetWindowRect(hwnd, out winRect) == 0)
                 return 1;
         }
+
         if (winRect.Width <= 0 || winRect.Height <= 0)
             return 1;
 
@@ -286,10 +344,12 @@ internal sealed unsafe class GridOcclusionMonitor : IDisposable
         {
             if (self._evalMasks[i] != ulong.MaxValue)
                 self._evalMasks[i] |= RasterizeWindowMask(self._evalMonitors[i].WorkRect, winRect);
+
             if (self._evalMasks[i] != ulong.MaxValue)
                 allFull = false;
         }
-        return allFull ? 0 : 1;
+
+        return (!self._auditShellOnlyMode && allFull) ? 0 : 1;
     }
 
     public void Dispose()

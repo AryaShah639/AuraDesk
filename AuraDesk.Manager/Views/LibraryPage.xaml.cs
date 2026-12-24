@@ -75,7 +75,7 @@ public partial class LibraryPage : UserControl
         {
             WallpaperCardViewModel? newestRawVideo = _allCards.LastOrDefault(c => c.NeedsOptimization && !c.IsOptimizing && c.IsActiveOnDesktop);
             if (newestRawVideo is not null)
-                _ = OptimizeCardInPlaceAsync(newestRawVideo, silentStart: true);
+                _ = OptimizeCardInPlaceAsync(newestRawVideo, silentStart: true, preserveAudio: _service.Config.KeepVideoAudioOnOptimize);
         }
     }
 
@@ -86,7 +86,6 @@ public partial class LibraryPage : UserControl
 
         Brush vermil  = (Brush)FindResource("SignalVermilionBrush");
         Brush restCap = (Brush)FindResource("KeycapRestBrush");
-
         foreach (Button fb in new[] { FilterAllBtn, FilterFavBtn, FilterAnimBtn, FilterImgBtn })
             fb.Background = string.Equals(fb.Tag?.ToString(), _activeFilter, StringComparison.OrdinalIgnoreCase) ? vermil : restCap;
 
@@ -165,6 +164,7 @@ public partial class LibraryPage : UserControl
             string? assignedId = perScreen && _service.Config.MonitorAssignments.TryGetValue(mon.DeviceName, out string? cid)
                 ? cid
                 : _service.Config.DefaultWallpaperId;
+
             WallpaperItem? activeWp = _service.GetWallpaperById(assignedId);
             bool targeted = !perScreen || string.Equals(_targetMonitorDevice, mon.DeviceName, StringComparison.OrdinalIgnoreCase);
 
@@ -200,6 +200,7 @@ public partial class LibraryPage : UserControl
                 foreach (var c in _allCards) c.IsActiveOnDesktop = IsItemActiveOnCurrentTarget(c.Id);
                 await RefreshDisplayHeaderAsync();
             };
+
             MonitorStagePanel.Children.Add(bezel);
         }
     }
@@ -220,6 +221,7 @@ public partial class LibraryPage : UserControl
         _selectedVm = vm;
         _service.ReloadFromDisk();
         _service.Config.PowerMode = PowerOverrideMode.Automatic;
+
         string? targetMon = _service.Config.MonitorLayout == MultiMonitorMode.PerMonitor ? _targetMonitorDevice : null;
         _ = await _service.ActivateWallpaperAsync(vm.Id, targetMon);
 
@@ -245,32 +247,40 @@ public partial class LibraryPage : UserControl
     {
         e.Handled = true;
         if ((sender as FrameworkElement)?.DataContext is WallpaperCardViewModel vm && !vm.IsOptimizing)
-            await OptimizeCardInPlaceAsync(vm, silentStart: false);
+            await OptimizeCardInPlaceAsync(vm, silentStart: false, preserveAudio: _service.Config.KeepVideoAudioOnOptimize);
     }
 
-    private async Task OptimizeCardInPlaceAsync(WallpaperCardViewModel vm, bool silentStart)
+    private async Task OptimizeCardInPlaceAsync(WallpaperCardViewModel vm, bool silentStart, bool preserveAudio)
     {
         if (vm.IsOptimizing || !vm.NeedsOptimization) return;
         vm.IsOptimizing = true;
         vm.OptimizeStatusText = "0%";
+
         if (!silentStart)
-            HostWindow?.ShowToast($"Optimizing '{vm.Title}' for smooth looping & battery life...");
+        {
+            HostWindow?.ShowToast(preserveAudio
+                ? $"Optimizing '{vm.Title}' for panel resolution while keeping audio..."
+                : $"Optimizing '{vm.Title}' for smooth looping & battery life...");
+        }
 
         try
         {
             Progress<double> prog = new(p => vm.OptimizeStatusText = $"{p:F0}%");
-            double savedPct = await LaptopOptimizerService.OptimizeExistingItemInPlaceAsync(vm.Model, _service, prog);
+            double savedPct = await LaptopOptimizerService.OptimizeExistingItemInPlaceAsync(vm.Model, _service, prog, preserveAudio: preserveAudio);
+
             if (_service.GetWallpaperById(vm.Id) is { } fresh)
                 vm.RebindModel(fresh);
             vm.Thumbnail = await ThumbnailService.LoadZeroLockThumbnailAsync(vm.Model, 320);
             vm.IsOptimizing = false;
             vm.RefreshComputedState();
+
             if (ReferenceEquals(_selectedVm, vm))
                 _onSelectionChanged(vm.Model);
 
+            string modeSuffix = vm.Model.HasPreservedAudio ? "audio preserved" : "seamless loop ready";
             HostWindow?.ShowToast(savedPct >= 5.0
-                ? $"Optimized '{vm.Title}' — {savedPct:F0}% lower GPU power & seamless loop ready."
-                : $"Optimized '{vm.Title}' with a seamless loop.");
+                ? $"Optimized '{vm.Title}' — {savedPct:F0}% lower GPU power & {modeSuffix}."
+                : $"Optimized '{vm.Title}' ({modeSuffix}).");
         }
         catch (Exception ex)
         {
@@ -311,11 +321,11 @@ public partial class LibraryPage : UserControl
 
         _allCards.Remove(vm);
         _visibleCards.Remove(vm);
-
         await _service.DeleteWallpaperZeroLockAsync(vm.Id, deleteLibraryFiles: false);
 
         foreach (var c in _allCards)
             c.IsActiveOnDesktop = IsItemActiveOnCurrentTarget(c.Id);
+
         SyncSelectionAndFilter();
         await RefreshDisplayHeaderAsync();
 
@@ -380,6 +390,7 @@ public partial class LibraryPage : UserControl
             : null;
 
     private async void OnMenuApplyClick(object sender, RoutedEventArgs e) { if (GetMenuCardVm(sender) is { } vm) await ApplyCardToDesktopAsync(vm); }
+
     private void OnMenuCustomizeClick(object sender, RoutedEventArgs e)
     {
         if (GetMenuCardVm(sender) is { } vm)
@@ -390,9 +401,11 @@ public partial class LibraryPage : UserControl
             HostWindow?.OpenInspectorForWallpaper(vm.Model);
         }
     }
+
     private void OnMenuFavoriteClick(object sender, RoutedEventArgs e) { if (GetMenuCardVm(sender) is { } vm) ToggleFavorite(vm); }
     private void OnMenuRenameClick(object sender, RoutedEventArgs e) { if (GetMenuCardVm(sender) is { } vm) BeginInlineRename(vm); }
-    private async void OnMenuOptimizeClick(object sender, RoutedEventArgs e) { if (GetMenuCardVm(sender) is { } vm) await OptimizeCardInPlaceAsync(vm, silentStart: false); }
+    private async void OnMenuOptimizeClick(object sender, RoutedEventArgs e) { if (GetMenuCardVm(sender) is { } vm) await OptimizeCardInPlaceAsync(vm, silentStart: false, preserveAudio: false); }
+    private async void OnMenuOptimizeKeepAudioClick(object sender, RoutedEventArgs e) { if (GetMenuCardVm(sender) is { } vm) await OptimizeCardInPlaceAsync(vm, silentStart: false, preserveAudio: true); }
     private async void OnMenuDeleteClick(object sender, RoutedEventArgs e) { if (GetMenuCardVm(sender) is { } vm) await StageUndoableDeleteAsync(vm); }
 
     private void OnMenuRevealClick(object sender, RoutedEventArgs e)

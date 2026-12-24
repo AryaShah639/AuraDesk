@@ -5,6 +5,7 @@ public static class AppPaths
     public const string ProfileEnvVar = "AURADESK_PROFILE_DIR";
 
     public static string RootDir { get; } = ResolveRootDirectory();
+
     public static bool IsHermeticTestProfile { get; } =
         !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(ProfileEnvVar));
 
@@ -58,7 +59,7 @@ public static class AppPaths
     public static bool IsSafeRelativeSubPath(string baseDirectory, string relativePath, out string resolvedFullPath)
     {
         resolvedFullPath = string.Empty;
-        if (string.IsNullOrWhiteSpace(relativePath) || Path.IsPathRooted(relativePath))
+        if (string.IsNullOrWhiteSpace(baseDirectory) || string.IsNullOrWhiteSpace(relativePath) || Path.IsPathRooted(relativePath))
             return false;
 
         string rootFull = Path.GetFullPath(baseDirectory);

@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using AuraDesk.Core.Desktop;
 using AuraDesk.Core.Interop;
 using AuraDesk.Core.Monitors;
@@ -18,6 +19,7 @@ internal sealed class WebWorkerController : IDisposable
     private readonly BoundedLogWriter _log;
     private readonly string _workerExePath;
     private readonly ConcurrentDictionary<string, OcclusionTier> _lastSentTierByMonitor = new(StringComparer.OrdinalIgnoreCase);
+    private readonly SemaphoreSlim _pipeOrderLock = new(1, 1);
 
     private nint _hWorkerProcess;
     private int _workerPid;
@@ -31,6 +33,7 @@ internal sealed class WebWorkerController : IDisposable
     public int WorkerPid => IsWorkerAlive() ? _workerPid : 0;
     public int BrowserPid => IsWorkerAlive() ? _browserPid : 0;
     public string WorkerExePath => _workerExePath;
+    public double LastReapElapsedMs { get; private set; }
 
     public WebWorkerController(JobObjectManager jobManager, DesktopAttacher attacher, BoundedLogWriter log)
     {
@@ -42,7 +45,7 @@ internal sealed class WebWorkerController : IDisposable
 
     public void RecordBrowserPid(int browserPid)
     {
-        if (browserPid > 0)
+        if (browserPid > 0 && _browserPid != browserPid)
         {
             _browserPid = browserPid;
             bool inJob = _jobManager.IsPidInJob(browserPid);
@@ -56,7 +59,7 @@ internal sealed class WebWorkerController : IDisposable
         IReadOnlyDictionary<string, MonitorOcclusionResult> occlusionByMonitor,
         bool allMonitorsOccluded,
         int maxTiles,
-        string hudJson,
+        Func<string, string> buildHudJsonForMonitor,
         out string? userWarningToast)
     {
         userWarningToast = null;
@@ -122,7 +125,7 @@ internal sealed class WebWorkerController : IDisposable
             _lastSentTierByMonitor.Clear();
             _deepSuspendSent = false;
             _deepOccludedSinceTick = 0;
-            _ = Task.Run(() => PushMonitorConfigurationsAsync(config, occlusionByMonitor, hudJson));
+            _ = Task.Run(() => PushMonitorConfigurationsAsync(config, occlusionByMonitor, buildHudJsonForMonitor));
             return true;
         }
 
@@ -170,15 +173,15 @@ internal sealed class WebWorkerController : IDisposable
         BroadcastOcclusionTier(OcclusionTier.DeepSuspend);
     }
 
-    public void PushAllMonitorWallpapers(AppConfig config, IReadOnlyDictionary<string, MonitorOcclusionResult> occlusion, string hudJson)
+    public void PushAllMonitorWallpapers(AppConfig config, IReadOnlyDictionary<string, MonitorOcclusionResult> occlusion, Func<string, string> buildHudJsonForMonitor)
     {
         if (!IsWorkerAlive()) return;
         _deepOccludedSinceTick = 0;
         _deepSuspendSent = false;
-        _ = Task.Run(() => PushMonitorConfigurationsAsync(config, occlusion, hudJson));
+        _ = Task.Run(() => PushMonitorConfigurationsAsync(config, occlusion, buildHudJsonForMonitor));
     }
 
-    public void PushHudState(AppConfig config, string hudJson)
+    public void PushHudState(AppConfig config, Func<string, string> buildHudJsonForMonitor)
     {
         if (!IsWorkerAlive()) return;
         foreach (MonitorDescriptor mon in _attacher.Monitors)
@@ -190,7 +193,7 @@ internal sealed class WebWorkerController : IDisposable
                 MonitorDeviceName = mon.DeviceName,
                 WallpaperId = wp?.Id,
                 PropertyKey = "__aura_hud",
-                PropertyValue = hudJson
+                PropertyValue = buildHudJsonForMonitor(mon.DeviceName)
             });
         }
     }
@@ -204,27 +207,40 @@ internal sealed class WebWorkerController : IDisposable
     public void TerminateWorkerImmediate()
     {
         if (_hWorkerProcess == 0) return;
+        Stopwatch sw = Stopwatch.StartNew();
         int dyingWorker = _workerPid;
         int dyingBrowser = _browserPid;
+        nint hWorker = _hWorkerProcess;
         nint hBrowser = dyingBrowser > 0 ? Win32Native.OpenProcess(Win32Native.SYNCHRONIZE, 0, (uint)dyingBrowser) : 0;
+
+        _hWorkerProcess = 0;
+        _workerPid = 0;
+        _browserPid = 0;
+        _lastSentTierByMonitor.Clear();
 
         try
         {
             _jobManager.TerminateActiveSessionJob();
-            _ = Win32Native.WaitForSingleObject(_hWorkerProcess, 300);
-            if (hBrowser != 0) _ = Win32Native.WaitForSingleObject(hBrowser, 300);
+            _ = Win32Native.WaitForSingleObject(hWorker, 350);
+            if (hBrowser != 0)
+            {
+                uint remMs = (uint)Math.Max(25, 420 - (int)sw.ElapsedMilliseconds);
+                _ = Win32Native.WaitForSingleObject(hBrowser, remMs);
+            }
         }
         finally
         {
+            _ = Win32Native.CloseHandle(hWorker);
             if (hBrowser != 0) _ = Win32Native.CloseHandle(hBrowser);
         }
 
-        CleanupHandles();
         _attacher.ClearWorkerWebHwnds();
-        _log.Info($"Terminated Worker.Web (PID={dyingWorker}, BrowserPID={dyingBrowser}) via atomic Job Object.");
+        sw.Stop();
+        LastReapElapsedMs = sw.Elapsed.TotalMilliseconds;
+        _log.Info($"Terminated Worker.Web (PID={dyingWorker}, BrowserPID={dyingBrowser}) via atomic Job Object in {LastReapElapsedMs:F1} ms.");
     }
 
-    private async Task PushMonitorConfigurationsAsync(AppConfig config, IReadOnlyDictionary<string, MonitorOcclusionResult> occlusion, string hudJson)
+    private async Task PushMonitorConfigurationsAsync(AppConfig config, IReadOnlyDictionary<string, MonitorOcclusionResult> occlusion, Func<string, string> buildHudJsonForMonitor)
     {
         IReadOnlyList<MonitorDescriptor> monitors = _attacher.Monitors;
         if (monitors.Count == 0) return;
@@ -246,7 +262,7 @@ internal sealed class WebWorkerController : IDisposable
                 await ControlPipeChannel.SendOnceAsync(ControlPipeNames.CoreToWorker, new PipeEnvelope { Command = PipeCommandKind.Ping }, 120).ConfigureAwait(false);
                 break;
             }
-            catch { await Task.Delay(80).ConfigureAwait(false); }
+            catch { await Task.Delay(55).ConfigureAwait(false); }
         }
 
         foreach (MonitorDescriptor mon in monitors)
@@ -257,6 +273,7 @@ internal sealed class WebWorkerController : IDisposable
                 ? OcclusionTier.SoftFreeze : OcclusionTier.Unoccluded;
 
             _lastSentTierByMonitor[mon.DeviceName] = initialTier;
+
             PipeEnvelope cfgMsg = new()
             {
                 Command = PipeCommandKind.ConfigureMonitorSurface,
@@ -274,6 +291,7 @@ internal sealed class WebWorkerController : IDisposable
                 Tier = initialTier
             };
 
+            await _pipeOrderLock.WaitAsync().ConfigureAwait(false);
             try
             {
                 await ControlPipeChannel.SendOnceAsync(ControlPipeNames.CoreToWorker, cfgMsg, 400).ConfigureAwait(false);
@@ -283,10 +301,11 @@ internal sealed class WebWorkerController : IDisposable
                     MonitorDeviceName = mon.DeviceName,
                     WallpaperId = wp?.Id,
                     PropertyKey = "__aura_hud",
-                    PropertyValue = hudJson
+                    PropertyValue = buildHudJsonForMonitor(mon.DeviceName)
                 }, 250).ConfigureAwait(false);
             }
             catch { }
+            finally { _pipeOrderLock.Release(); }
         }
     }
 
@@ -295,8 +314,8 @@ internal sealed class WebWorkerController : IDisposable
         string? targetId = null;
         if (config.MonitorLayout == MultiMonitorMode.PerMonitor && config.MonitorAssignments.TryGetValue(deviceName, out string? assignedId))
             targetId = assignedId;
-        targetId ??= config.DefaultWallpaperId;
 
+        targetId ??= config.DefaultWallpaperId;
         if (!string.IsNullOrWhiteSpace(targetId))
         {
             foreach (WallpaperItem item in config.Wallpapers)
@@ -314,8 +333,18 @@ internal sealed class WebWorkerController : IDisposable
         }
     }
 
-    private static void SendToWorkerFireAndForget(PipeEnvelope env) =>
-        _ = Task.Run(async () => { try { await ControlPipeChannel.SendOnceAsync(ControlPipeNames.CoreToWorker, env, 150).ConfigureAwait(false); } catch { } });
+    private void SendToWorkerFireAndForget(PipeEnvelope env) =>
+        _ = Task.Run(async () =>
+        {
+            await _pipeOrderLock.WaitAsync().ConfigureAwait(false);
+            try
+            {
+                if (IsWorkerAlive())
+                    await ControlPipeChannel.SendOnceAsync(ControlPipeNames.CoreToWorker, env, 150).ConfigureAwait(false);
+            }
+            catch { }
+            finally { _pipeOrderLock.Release(); }
+        });
 
     private static string ResolveWorkerExePath()
     {

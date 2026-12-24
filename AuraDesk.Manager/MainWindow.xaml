@@ -3,8 +3,8 @@
                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                  Title="AuraDesk"
-                 Width="1200" Height="760"
-                 MinWidth="940" MinHeight="580"
+                 Width="1200" Height="740"
+                 MinWidth="920" MinHeight="560"
                  WindowStartupLocation="CenterScreen"
                  Background="{StaticResource ChassisBaseBrush}"
                  ExtendsContentIntoTitleBar="True"
@@ -13,11 +13,10 @@
                  PreviewDragOver="OnWindowPreviewDragOver"
                  DragLeave="OnWindowDragLeave"
                  Drop="OnWindowDrop">
-
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="62"/>
+            <RowDefinition Height="56"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
@@ -25,7 +24,7 @@
 
         <ui:TitleBar Grid.Row="0" Title="AuraDesk"/>
 
-        <Border Grid.Row="1" Background="#151A22" BorderBrush="{StaticResource HairlineDividerBrush}" BorderThickness="0,1,0,1" Padding="18,0">
+        <Border Grid.Row="1" Background="#151A22" BorderBrush="{StaticResource HairlineDividerBrush}" BorderThickness="0,1,0,1" Padding="16,0">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
@@ -34,11 +33,11 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Width="28" Height="28" CornerRadius="6" Background="#181E27"
-                            BorderBrush="#364458" BorderThickness="1" Margin="0,0,12,0">
+                    <Border Width="26" Height="26" CornerRadius="6" Background="#181E27"
+                            BorderBrush="#364458" BorderThickness="1" Margin="0,0,10,0">
                         <Grid>
-                            <Ellipse Width="17" Height="17" Stroke="{StaticResource SignalVermilionBrush}" StrokeThickness="2.2" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            <Ellipse Width="6" Height="6" Fill="{StaticResource InkPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Ellipse Width="16" Height="16" Stroke="{StaticResource SignalVermilionBrush}" StrokeThickness="2.1" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <Ellipse Width="5.5" Height="5.5" Fill="{StaticResource InkPrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Grid>
                     </Border>
 
@@ -47,7 +46,7 @@
                             ToolTip="Click to view or hide technical performance details">
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
-                                <Border x:Name="Pill" Style="{StaticResource FieldRecessedWellStyle}" Padding="12,6">
+                                <Border x:Name="Pill" Style="{StaticResource FieldRecessedWellStyle}" Padding="11,5">
                                     <ContentPresenter VerticalAlignment="Center"/>
                                 </Border>
                                 <ControlTemplate.Triggers>
@@ -66,39 +65,39 @@
                 </StackPanel>
 
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button x:Name="ToggleClockBtn" Style="{StaticResource FieldSecondaryKeycapStyle}" Margin="0,0,8,0"
+                    <Button x:Name="ToggleClockBtn" Style="{StaticResource FieldSecondaryKeycapStyle}" Margin="0,0,7,0"
                             Click="OnToggleDesktopClockClick"
                             ToolTip="Show or hide the Smoked-Glass Desktop Clock overlay (open Clock &amp; Focus to move or resize)">
                         <StackPanel Orientation="Horizontal">
                             <Path x:Name="ToggleClockIcon" Data="{StaticResource IconClockFocus}" Stroke="{StaticResource PhosphorJadeBrush}" StrokeThickness="1.7"
-                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="15" Height="15" Stretch="Uniform" Margin="0,0,7,0"/>
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="14" Height="14" Stretch="Uniform" Margin="0,0,6,0"/>
                             <TextBlock x:Name="ToggleClockLabel" Text="Clock: On"/>
                         </StackPanel>
                     </Button>
 
-                    <Button Style="{StaticResource FieldSecondaryKeycapStyle}" Margin="0,0,8,0"
+                    <Button Style="{StaticResource FieldSecondaryKeycapStyle}" Margin="0,0,7,0"
                             Click="OnStartFocusNowClick" ToolTip="Launch fullscreen 25-minute OLED Focus Timer (Win+Alt+F)">
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource IconTimer}" Stroke="{StaticResource SignalVermilionBrush}" StrokeThickness="1.7"
-                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="15" Height="15" Stretch="Uniform" Margin="0,0,7,0"/>
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="14" Height="14" Stretch="Uniform" Margin="0,0,6,0"/>
                             <TextBlock Text="25m Focus"/>
                         </StackPanel>
                     </Button>
 
-                    <Button x:Name="ToggleInspectorBtn" Style="{StaticResource FieldSecondaryKeycapStyle}" Margin="0,0,8,0"
+                    <Button x:Name="ToggleInspectorBtn" Style="{StaticResource FieldSecondaryKeycapStyle}" Margin="0,0,7,0"
                             Click="OnToggleInspectorClick" ToolTip="Show or hide wallpaper customization panel">
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource IconSliders}" Stroke="{StaticResource InkPrimaryBrush}" StrokeThickness="1.6"
-                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="15" Height="15" Stretch="Uniform" Margin="0,0,7,0"/>
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="14" Height="14" Stretch="Uniform" Margin="0,0,6,0"/>
                             <TextBlock Text="Customize"/>
                         </StackPanel>
                     </Button>
 
-                    <Button Style="{StaticResource FieldSecondaryKeycapStyle}" Margin="0,0,10,0"
+                    <Button Style="{StaticResource FieldSecondaryKeycapStyle}" Margin="0,0,8,0"
                             Click="OnRestoreWallpaperClick" ToolTip="Pause AuraDesk and show your standard Windows wallpaper">
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource IconRestore}" Stroke="{StaticResource InkSecondaryBrush}" StrokeThickness="1.7"
-                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="14" Height="14" Stretch="Uniform" Margin="0,0,7,0"/>
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="14" Height="14" Stretch="Uniform" Margin="0,0,6,0"/>
                             <TextBlock Text="Pause"/>
                         </StackPanel>
                     </Button>
@@ -107,7 +106,7 @@
                             ToolTip="Add any video, image, .ZIP wallpaper pack, or web scene">
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource IconAdd}" Stroke="#FFFDFB" StrokeThickness="2"
-                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="14" Height="14" Stretch="Uniform" Margin="0,0,7,0"/>
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="14" Height="14" Stretch="Uniform" Margin="0,0,6,0"/>
                             <TextBlock Text="Add Wallpaper"/>
                         </StackPanel>
                     </Button>
@@ -117,7 +116,7 @@
 
         <Border x:Name="BatteryNoticeBar" Grid.Row="2" Visibility="Collapsed"
                 Background="{StaticResource PhosphorJadeWellBrush}" BorderBrush="{StaticResource PhosphorJadeBorderBrush}"
-                BorderThickness="0,0,0,1" Padding="20,9">
+                BorderThickness="0,0,0,1" Padding="18,8">
             <DockPanel LastChildFill="False">
                 <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
                     <Path Data="{StaticResource IconBatteryBolt}" Stroke="{StaticResource PhosphorJadeBrush}" StrokeThickness="1.7"
@@ -138,7 +137,7 @@
 
         <Border x:Name="TelemetryDrawer" Grid.Row="3" Visibility="Collapsed"
                 Background="{StaticResource WellRecessedBrush}" BorderBrush="{StaticResource HairlineDividerBrush}"
-                BorderThickness="0,0,0,1" Padding="20,9">
+                BorderThickness="0,0,0,1" Padding="18,8">
             <UniformGrid Rows="1" Columns="4">
                 <StackPanel>
                     <TextBlock Text="BACKGROUND MEMORY" Style="{StaticResource FieldEtchedLabelStyle}"/>
@@ -161,13 +160,13 @@
 
         <Grid Grid.Row="4">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="184"/>
+                <ColumnDefinition Width="176"/>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition x:Name="InspectorColumn" Width="0"/>
             </Grid.ColumnDefinitions>
 
             <Border Grid.Column="0" Background="{StaticResource ChassisBaseBrush}"
-                    BorderBrush="{StaticResource HairlineDividerBrush}" BorderThickness="0,0,1,0" Padding="10,14">
+                    BorderBrush="{StaticResource HairlineDividerBrush}" BorderThickness="0,0,1,0" Padding="10,12">
                 <DockPanel LastChildFill="False">
                     <StackPanel DockPanel.Dock="Top">
                         <Button x:Name="NavBtn0" Tag="0" Click="OnNavBayClick" Cursor="Hand" Margin="0,0,0,6"
@@ -175,7 +174,7 @@
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
                                     <Border x:Name="NavCard" CornerRadius="6" Background="{StaticResource ModuleSurfaceBrush}"
-                                            BorderBrush="{StaticResource ModuleTopCatchlightBrush}" BorderThickness="1" Padding="12,10">
+                                            BorderBrush="{StaticResource ModuleTopCatchlightBrush}" BorderThickness="1" Padding="12,9">
                                         <StackPanel Orientation="Horizontal">
                                             <Border x:Name="ActiveBar" Width="3" Height="18" CornerRadius="1.5"
                                                     Background="{StaticResource SignalVermilionBrush}" Margin="-6,0,10,0"/>
@@ -195,7 +194,7 @@
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
                                     <Border x:Name="NavCard" CornerRadius="6" Background="Transparent"
-                                            BorderBrush="Transparent" BorderThickness="1" Padding="12,10">
+                                            BorderBrush="Transparent" BorderThickness="1" Padding="12,9">
                                         <StackPanel Orientation="Horizontal">
                                             <Border x:Name="ActiveBar" Width="3" Height="18" CornerRadius="1.5"
                                                     Background="Transparent" Margin="-6,0,10,0"/>
@@ -215,7 +214,7 @@
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
                                     <Border x:Name="NavCard" CornerRadius="6" Background="Transparent"
-                                            BorderBrush="Transparent" BorderThickness="1" Padding="12,10">
+                                            BorderBrush="Transparent" BorderThickness="1" Padding="12,9">
                                         <StackPanel Orientation="Horizontal">
                                             <Border x:Name="ActiveBar" Width="3" Height="18" CornerRadius="1.5"
                                                     Background="Transparent" Margin="-6,0,10,0"/>
@@ -231,7 +230,7 @@
                         </Button>
                     </StackPanel>
 
-                    <Border DockPanel.Dock="Bottom" Style="{StaticResource FieldRecessedWellStyle}" Padding="10,9">
+                    <Border DockPanel.Dock="Bottom" Style="{StaticResource FieldRecessedWellStyle}" Padding="10,8">
                         <TextBlock Text="Safe to close anytime — your wallpaper keeps running quietly in the system tray."
                                    FontSize="11.5" Foreground="{StaticResource InkSecondaryBrush}" TextWrapping="Wrap"/>
                     </Border>
@@ -246,7 +245,7 @@
                 </ContentControl>
 
                 <Border x:Name="ToastBanner" Visibility="Collapsed"
-                        HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="24,0,24,20"
+                        HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="24,0,24,18"
                         Background="#F518202B" BorderBrush="#3A4960" BorderThickness="1" CornerRadius="8" Padding="16,10">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <Ellipse x:Name="ToastDot" Width="7" Height="7" Fill="{StaticResource PhosphorJadeBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
@@ -260,11 +259,11 @@
             </Grid>
 
             <Border x:Name="InspectorBayBorder" Grid.Column="2" Visibility="Collapsed" Background="#141922"
-                    BorderBrush="{StaticResource HairlineDividerBrush}" BorderThickness="1,0,0,0" Padding="16,14">
+                    BorderBrush="{StaticResource HairlineDividerBrush}" BorderThickness="1,0,0,0" Padding="14,12">
                 <DockPanel>
-                    <DockPanel DockPanel.Dock="Top" LastChildFill="False" Margin="0,0,0,12">
+                    <DockPanel DockPanel.Dock="Top" LastChildFill="False" Margin="0,0,0,10">
                         <TextBlock DockPanel.Dock="Left" Text="Customize Wallpaper"
-                                   FontFamily="{StaticResource InstrumentDisplayFont}" FontSize="16" FontWeight="SemiBold"
+                                   FontFamily="{StaticResource InstrumentDisplayFont}" FontSize="15.5" FontWeight="SemiBold"
                                    Foreground="{StaticResource InkPrimaryBrush}" VerticalAlignment="Center"/>
                         <Button DockPanel.Dock="Right" Content="&#x2715;" Style="{StaticResource FieldSecondaryKeycapStyle}"
                                 Padding="8,3" FontSize="11" Click="OnCloseInspectorClick" ToolTip="Close panel"/>
