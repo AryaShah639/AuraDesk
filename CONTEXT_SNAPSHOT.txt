@@ -1,9 +1,10 @@
 ====================================================================
 AURADESK -- COMPLETE REPOSITORY SNAPSHOT (AryaShah639/AuraDesk)
-Generated UTC: 2026-12-24 00.02.49Z
+Generated UTC: 2026-12-24 00.09.57Z
 ====================================================================
 
 === 1. GIT COMMIT LOG ===
+774c37f feat(v3.1.1): real shell Z-stop, WebView2 TrySuspendAsync, audio-preserving optimizer, 1366x768 fit & 7-point hermetic suite
 30986da fix(live): resolve WorkerW self-occlusion black screen, add Shadow DOM & Static Smoked-Glass Clock + Studio/Tray toggles
 8803010 test(regression): add 4-gate hermetic regression suite & fix WebView2 DocumentCreated DOM bug
 fe978c2 feat(manager): universal customization, bidirectional color studio, canonical config sync & Z-order lock
@@ -22,9 +23,9 @@ a51943c Sprint 0 complete: Pure-Win32 daemon, 26H2 Branch A attacher, 8x8 occlus
 
 === 2. BINARY ASSETS AND LOCAL RELEASE ARTIFACTS ===
   PRESENT: Assets\AuraDesk.ico (16.4 KB | SHA256:42975C9B23E803D1)
-  PRESENT: Releases\AuraDesk-win-Setup.exe (97.22 MB | SHA256:4838EF639BDA1CAF)
-  PRESENT: Releases\AuraDesk-win-Portable.zip (90.06 MB | SHA256:79596A8858EC610B)
-  PRESENT: Releases\RELEASES (0.1 KB | SHA256:3438DFFD9F1BAA5C)
+  PRESENT: Releases\AuraDesk-win-Setup.exe (97.34 MB | SHA256:E59C9C4F6E9C293E)
+  PRESENT: Releases\AuraDesk-win-Portable.zip (90.17 MB | SHA256:85832B1714C309C4)
+  PRESENT: Releases\RELEASES (0.1 KB | SHA256:30B12122826FE0D0)
 
 === 3. TRACKED SOURCE TREE (83 FILES) ===
   - .gitattributes (22 bytes)
