@@ -125,6 +125,12 @@ internal sealed class WebWorkerController : IDisposable
                 return false;
 
             _lastSentTierByMonitor.Clear();
+            foreach (var kvp in occlusionByMonitor)
+            {
+                _lastSentTierByMonitor[kvp.Key] = kvp.Value.Tier == OcclusionTier.Unoccluded
+                    ? OcclusionTier.Unoccluded
+                    : OcclusionTier.SoftFreeze;
+            }
             _deepSuspendSent = false;
             _deepOccludedSinceTick = 0;
             _ = Task.Run(() => PushMonitorConfigurationsAsync(config, occlusionByMonitor, buildHudJsonForMonitor));
@@ -180,6 +186,12 @@ internal sealed class WebWorkerController : IDisposable
         if (!IsWorkerAlive()) return;
         _deepOccludedSinceTick = 0;
         _deepSuspendSent = false;
+        foreach (var kvp in occlusion)
+        {
+            _lastSentTierByMonitor[kvp.Key] = kvp.Value.Tier == OcclusionTier.Unoccluded
+                ? OcclusionTier.Unoccluded
+                : OcclusionTier.SoftFreeze;
+        }
         _ = Task.Run(() => PushMonitorConfigurationsAsync(config, occlusion, buildHudJsonForMonitor));
     }
 
@@ -272,31 +284,36 @@ internal sealed class WebWorkerController : IDisposable
         {
             Win32Native.RECT rel = DesktopAttacher.ComputeRelativeBounds(mon.ScreenRect, _attacher.ParentOriginX, _attacher.ParentOriginY);
             WallpaperItem? wp = WallpaperResolver.ResolveForMonitor(config, mon.DeviceName);
-            OcclusionTier initialTier = occlusion.TryGetValue(mon.DeviceName, out var occ) && occ.Tier != OcclusionTier.Unoccluded
-                ? OcclusionTier.SoftFreeze : OcclusionTier.Unoccluded;
-
-            _lastSentTierByMonitor[mon.DeviceName] = initialTier;
-
-            PipeEnvelope cfgMsg = new()
-            {
-                Command = PipeCommandKind.ConfigureMonitorSurface,
-                MonitorDeviceName = mon.DeviceName,
-                RelX = rel.Left,
-                RelY = rel.Top,
-                Width = rel.Width,
-                Height = rel.Height,
-                SpanOffsetX = config.MonitorLayout == MultiMonitorMode.Span ? (mon.ScreenRect.Left - minX) : 0,
-                SpanOffsetY = config.MonitorLayout == MultiMonitorMode.Span ? (mon.ScreenRect.Top - minY) : 0,
-                SpanTotalWidth = config.MonitorLayout == MultiMonitorMode.Span ? Math.Max(1, maxR - minX) : rel.Width,
-                SpanTotalHeight = config.MonitorLayout == MultiMonitorMode.Span ? Math.Max(1, maxB - minY) : rel.Height,
-                DefViewHwndValue = _attacher.GetZAnchorForWebSurface(mon.DeviceName),
-                Wallpaper = wp,
-                Tier = initialTier
-            };
 
             await _pipeOrderLock.WaitAsync().ConfigureAwait(false);
             try
             {
+                if (!IsWorkerAlive()) return;
+
+                OcclusionTier latestTier = _lastSentTierByMonitor.TryGetValue(mon.DeviceName, out OcclusionTier tracked)
+                    ? tracked
+                    : (occlusion.TryGetValue(mon.DeviceName, out var occ) && occ.Tier != OcclusionTier.Unoccluded
+                        ? OcclusionTier.SoftFreeze : OcclusionTier.Unoccluded);
+
+                _lastSentTierByMonitor[mon.DeviceName] = latestTier;
+
+                PipeEnvelope cfgMsg = new()
+                {
+                    Command = PipeCommandKind.ConfigureMonitorSurface,
+                    MonitorDeviceName = mon.DeviceName,
+                    RelX = rel.Left,
+                    RelY = rel.Top,
+                    Width = rel.Width,
+                    Height = rel.Height,
+                    SpanOffsetX = config.MonitorLayout == MultiMonitorMode.Span ? (mon.ScreenRect.Left - minX) : 0,
+                    SpanOffsetY = config.MonitorLayout == MultiMonitorMode.Span ? (mon.ScreenRect.Top - minY) : 0,
+                    SpanTotalWidth = config.MonitorLayout == MultiMonitorMode.Span ? Math.Max(1, maxR - minX) : rel.Width,
+                    SpanTotalHeight = config.MonitorLayout == MultiMonitorMode.Span ? Math.Max(1, maxB - minY) : rel.Height,
+                    DefViewHwndValue = _attacher.GetZAnchorForWebSurface(mon.DeviceName),
+                    Wallpaper = wp,
+                    Tier = latestTier
+                };
+
                 await ControlPipeChannel.SendOnceAsync(ControlPipeNames.CoreToWorker, cfgMsg, 400).ConfigureAwait(false);
                 await ControlPipeChannel.SendOnceAsync(ControlPipeNames.CoreToWorker, new PipeEnvelope
                 {

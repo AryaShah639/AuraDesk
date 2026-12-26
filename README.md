@@ -1,4 +1,4 @@
-# AuraDesk (v3.1.2)
+# AuraDesk (v3.1.3)
 
 **A laptop-first, Field Chromatic live wallpaper and ambient desktop instrument for Windows 10 & Windows 11.**
 
@@ -10,7 +10,7 @@ Built on **C# 14 / .NET 10 LTS** with a pure-Win32 background daemon (`AuraDesk.
 
 Every metric below is measured and enforced automatically by `tools/Invoke-HermeticRegressionSuite.ps1`:
 
-| Metric | Enforced SLA | Verified `v3.1.2` Baseline |
+| Metric | Enforced SLA | Verified `v3.1.3` Baseline |
 |---|---|---|
 | **Closed Studio UI (`AuraDesk.Manager.exe`)** | `0 MB` RAM | **`0 MB` RAM** (exits completely on close) |
 | **Always-On Daemon (`AuraDesk.Core.exe`) Post-4K** | `< 25.0 MB` | **`~6.1 MB`** Private Working Set (`ZeroWinRtDll=True`) |
@@ -41,5 +41,5 @@ dotnet build AuraDesk.slnx -warnaserror
 pwsh -NoProfile -File .\tools\Invoke-HermeticRegressionSuite.ps1
 
 # 3. Package win-x64 ReadyToRun Setup.exe & Portable.zip via Velopack
-pwsh -NoProfile -File .\build-release.ps1 -Version "3.1.2"
+pwsh -NoProfile -File .\build-release.ps1 -Version "3.1.3"
 ```

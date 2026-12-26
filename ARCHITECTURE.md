@@ -1,4 +1,4 @@
-# AuraDesk Architecture Reference (v3.1.2)
+# AuraDesk Architecture Reference (v3.1.3)
 
 * **Runtime:** C# 14 on `.NET 10.0` (`net10.0` / `net10.0-windows` / `net10.0-windows10.0.19041.0`)
 * **Target OS:** Windows 10 (`19041+`) & Windows 11 (`24H2` / `25H2` / `26H2`)
@@ -45,5 +45,5 @@ dotnet build AuraDesk.slnx -warnaserror
 pwsh -NoProfile -File .\tools\Invoke-HermeticRegressionSuite.ps1
 
 # 3. Production win-x64 ReadyToRun packaging
-pwsh -NoProfile -File .\build-release.ps1 -Version "3.1.2"
+pwsh -NoProfile -File .\build-release.ps1 -Version "3.1.3"
 ```

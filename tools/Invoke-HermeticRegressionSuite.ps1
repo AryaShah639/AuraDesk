@@ -68,7 +68,7 @@ try {
     $env:AURADESK_PROFILE_DIR = $hermeticDir
     $logsDir = Join-Path $hermeticDir 'Logs'
 
-    Write-Host '[Gate 2/4] Running Studio, Compact Display Fit, Starter Posters, Real H.264 Synthesis, HSL Color, Dropdown & Import Safety...' -ForegroundColor Cyan
+    Write-Host '[Gate 2/4] Running Studio, Compact Display Fit, Starter Labels/Posters, Real H.264 Synthesis, HSL Color & Import Safety...' -ForegroundColor Cyan
     $mgrProc = Start-Process -FilePath $mgrExe -ArgumentList '--run-regression-suite' -PassThru
     if (-not $mgrProc.WaitForExit(25000)) {
         Stop-Process -Id $mgrProc.Id -Force -ErrorAction SilentlyContinue
@@ -85,15 +85,15 @@ try {
     Get-Process AuraDesk.Core, AuraDesk.Worker.Web, AuraDesk.Manager -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
     Start-Sleep -Milliseconds 250
 
-    Write-Host '[Gate 3/4] Verifying Live WebView2 Replay, Live Pipe Deltas, Clock Suppression, Job/Browser Reap & Real H.264 Decode...' -ForegroundColor Cyan
+    Write-Host '[Gate 3/4] Verifying Live WebView2 Replay, Cursor Bridge, Pipe Deltas, Clock Suppression, Job Reap & Real H.264 Decode...' -ForegroundColor Cyan
     $libDir = Join-Path $hermeticDir 'Library'
     New-Item -ItemType Directory -Path $libDir -Force | Out-Null
 
     $shaderDir = Join-Path $libDir 'pkg_probe01'
     New-Item -ItemType Directory -Path $shaderDir -Force | Out-Null
-    [IO.File]::WriteAllText((Join-Path $shaderDir 'auradesk.json'), '{"title":"Probe Shader","entryFile":"index.html","targetFps":30}')
+    [IO.File]::WriteAllText((Join-Path $shaderDir 'auradesk.json'), '{"title":"Probe Shader","entryFile":"index.html","targetFps":30,"isInteractive":true}')
     [IO.File]::WriteAllText((Join-Path $shaderDir 'Properties.json'), '{"accentColor":{"type":"color","text":"Accent","value":"#FF5A36"},"gridMode":{"type":"dropdown","text":"Mode","value":0,"items":["Minimal","Ultra"]}}')
-    [IO.File]::WriteAllText((Join-Path $shaderDir 'index.html'), '<!DOCTYPE html><html><body style="margin:0;background:#0b0e13"><script>window.__regProbe={};window.auraPropertyListener=(k,v)=>{window.__regProbe[k]=v;};</script></body></html>')
+    [IO.File]::WriteAllText((Join-Path $shaderDir 'index.html'), '<!DOCTYPE html><html><body style="margin:0;background:#0b0e13"><script>window.__regProbe={};window.auraPropertyListener=(k,v)=>{window.__regProbe[k]=v;};window.auraCursorListener=(x,y,nx,ny,act)=>{window.__regProbe.cur=nx.toFixed(2)+":"+ny.toFixed(2)+":"+act;};window.addEventListener("mousemove",e=>{window.__regProbe.mm=e.clientX+":"+e.clientY;});window.addEventListener("mouseleave",()=>{window.__regProbe.ml="true";});</script></body></html>')
 
     $vidDir = Join-Path $libDir 'wp_vid01'
     New-Item -ItemType Directory -Path $vidDir -Force | Out-Null
@@ -116,6 +116,7 @@ try {
                 folderPath = $shaderDir
                 entryFile = 'index.html'
                 kind = 'Web'
+                isInteractive = $true
                 targetFps = 30
                 brightnessPercent = 120
                 contrastPercent = 100
@@ -132,6 +133,7 @@ try {
                 folderPath = $vidDir
                 entryFile = 'media.mp4'
                 kind = 'Video'
+                isInteractive = $false
                 fitMode = 'Contain'
                 enableAcAudio = $true
                 acVolume = 0.75
@@ -164,8 +166,8 @@ try {
 
     $domInitial = Wait-ReadyDomState 'probe01'
     Write-Host "  -> Initial Load DOM: $domInitial" -ForegroundColor Green
-    if ($domInitial -notmatch '#3898FF' -or $domInitial -notmatch 'Ultra' -or $domInitial -notmatch 'hudVis=true' -or $domInitial -notmatch 'brightness\((120%|1\.2)\)' -or $domInitial -notmatch 'dim=0\.4') {
-        throw "Saved custom properties, HUD clock, or visual filters failed on initial load! DOM=$domInitial"
+    if ($domInitial -notmatch '#3898FF' -or $domInitial -notmatch 'Ultra' -or $domInitial -notmatch 'hudVis=true' -or $domInitial -notmatch 'CurTimer=True' -or $domInitial -notmatch 'brightness\((120%|1\.2)\)' -or $domInitial -notmatch 'dim=0\.4') {
+        throw "Saved custom properties, CurTimer=True, HUD clock, or visual filters failed on initial load! DOM=$domInitial"
     }
 
     # Blind Spot #3A: Run --sim verify-job WHILE Worker.Web & msedgewebview2 are actively running
@@ -176,15 +178,18 @@ try {
     }
     $trackedBrowserPid = [int]([regex]::Match($liveJobCheck, 'BrowserPID=(\d+)').Groups[1].Value)
 
-    # Blind Spot #6: Positive live UpdatePropertyDelta DOM mutation + Clock Suppression (hudVis=false) + Foreign ID Isolation
+    # Blind Spot #6 + Cursor Bridge: Live UpdatePropertyDelta + Desktop Cursor Dispatch & Release + Clock Suppression + Foreign Isolation
     & $coreExe --sim prop probe01 accentColor '#2AD88E' | Out-Null
     & $coreExe --sim prop probe01 __aura_suppress_clock true | Out-Null
+    & $coreExe --sim prop probe01 __aura_cursor_sim '0.25,0.75,true' | Out-Null
     & $coreExe --sim prop vid01 accentColor '#FF0000' | Out-Null
-    Start-Sleep -Milliseconds 250
+    Start-Sleep -Milliseconds 160
+    & $coreExe --sim prop probe01 __aura_cursor_sim '0.25,0.75,false' | Out-Null
+    Start-Sleep -Milliseconds 160
     $domLiveMutated = (& $coreExe --sim dump-web-state | Out-String).Trim()
-    Write-Host "  -> Live Pipe Delta + Clock Suppression + Foreign Isolation DOM: $domLiveMutated" -ForegroundColor Green
-    if ($domLiveMutated -notmatch '#2AD88E' -or $domLiveMutated -match '#FF0000' -or $domLiveMutated -notmatch 'hudVis=false') {
-        throw "Live UpdatePropertyDelta, foreign isolation, or clock suppression failed! DOM=$domLiveMutated"
+    Write-Host "  -> Live Pipe Delta + Cursor Bridge + Clock Suppression DOM: $domLiveMutated" -ForegroundColor Green
+    if ($domLiveMutated -notmatch '#2AD88E' -or $domLiveMutated -match '#FF0000' -or $domLiveMutated -notmatch 'hudVis=false' -or $domLiveMutated -notmatch '0\.25:0\.75:false' -or $domLiveMutated -notmatch 'ml\\":\\"true') {
+        throw "Live UpdatePropertyDelta, cursor dispatch/release, foreign isolation, or clock suppression failed! DOM=$domLiveMutated"
     }
     & $coreExe --sim prop probe01 __aura_suppress_clock false | Out-Null
 
@@ -226,7 +231,7 @@ try {
     Write-Host "  -> Battery Worker+Browser Reap: JobReap=$daemonReapMs ms (< 500 ms SLA) | E2E=$($e2eSw.ElapsedMilliseconds) ms | 0 msedgewebview2 orphans | $postReapJob" -ForegroundColor Green
     if ($daemonReapMs -le 0.0 -or $daemonReapMs -ge 500.0) { throw "Daemon Job Object reap breached 500 ms SLA: $daemonReapMs ms" }
 
-    # Blind Spot #5: Real H.264 MP4 frame decode (vw=320;vh=180;rs>=2) + Preserved Audio + Contain Fit
+    # Blind Spot #5: Real H.264 MP4 frame decode + Preserved Audio + Contain Fit + CurTimer=False on non-interactive video
     $cfgReload.defaultWallpaperId = 'vid01'
     ($cfgReload | ConvertTo-Json -Depth 15) | Set-Content -Path $cfgPath -Encoding UTF8
     $ewh2 = [System.Threading.EventWaitHandle]::OpenExisting('Local\AuraDesk_ReloadConfig')
@@ -239,9 +244,9 @@ try {
         if ($domVid -match 'vw=320;vh=180;rs=[234]') { break }
         Start-Sleep -Milliseconds 220
     }
-    Write-Host "  -> Real H.264 Decode + Audio + Contain Fit DOM: $domVid" -ForegroundColor Green
-    if ($domVid -notmatch 'WvMuted=False' -or $domVid -notmatch 'muted=false;vol=0\.75;vw=320;vh=180;rs=[234]' -or $domVid -notmatch 'fit=contain' -or $domVid -notmatch 'hudVis=true') {
-        throw "Real H.264 video decode, audio/volume, FitMode, or HUD clock failed! DOM=$domVid"
+    Write-Host "  -> Real H.264 Decode + Audio + CurTimer=False DOM: $domVid" -ForegroundColor Green
+    if ($domVid -notmatch 'WvMuted=False' -or $domVid -notmatch 'CurTimer=False' -or $domVid -notmatch 'muted=false;vol=0\.75;vw=320;vh=180;rs=[234]' -or $domVid -notmatch 'fit=contain' -or $domVid -notmatch 'hudVis=true') {
+        throw "Real H.264 video decode, CurTimer=False guard, audio/volume, FitMode, or HUD clock failed! DOM=$domVid"
     }
 
     Write-Host '[Gate 4/4] Verifying Z-Order, Real 64/64 Occlusion, SoftFreeze + DeepSuspend -> Wake Cycle, Numeric 4K RAM (<25MB) & Focus Wake (<16ms)...' -ForegroundColor Cyan
@@ -366,15 +371,15 @@ public static class AuraWin32NativeCover {
     & $coreExe --sim occluded-soft | Out-Null
     Start-Sleep -Milliseconds 450
     $domSoft = (& $coreExe --sim dump-web-state | Out-String).Trim()
-    if ($domSoft -notmatch 'Tier=SoftFreeze' -or $domSoft -notmatch 'frozen=true') {
-        throw "SoftFreeze failed to freeze WebView2 DOM: $domSoft"
+    if ($domSoft -notmatch 'Tier=SoftFreeze' -or $domSoft -notmatch 'CurTimer=False' -or $domSoft -notmatch 'frozen=true') {
+        throw "SoftFreeze failed to freeze WebView2 DOM or disarm CurTimer: $domSoft"
     }
 
     & $coreExe --sim occluded-deep | Out-Null
     Start-Sleep -Milliseconds 650
     $domDeep = (& $coreExe --sim dump-web-state | Out-String).Trim()
     Write-Host "  -> DeepSuspend State: $domDeep" -ForegroundColor Green
-    if ($domDeep -notmatch 'Tier=DeepSuspend' -or $domDeep -notmatch 'suspended=true') {
+    if ($domDeep -notmatch 'Tier=DeepSuspend' -or $domDeep -notmatch 'CurTimer=False' -or $domDeep -notmatch 'suspended=true') {
         throw "DeepSuspend failed to enter suspended state: $domDeep"
     }
 

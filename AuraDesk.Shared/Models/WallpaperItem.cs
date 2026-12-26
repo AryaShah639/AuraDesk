@@ -79,22 +79,33 @@ public sealed class WallpaperItem
     public string EntryFile { get; set; } = string.Empty;
     public WallpaperKind Kind { get; set; } = WallpaperKind.StaticImage;
     public WallpaperFitMode FitMode { get; set; } = WallpaperFitMode.Cover;
+
     public int BrightnessPercent { get; set; } = 100;
     public int ContrastPercent { get; set; } = 100;
     public int SaturationPercent { get; set; } = 100;
     public int DimOverlayPercent { get; set; } = 0;
     public bool SuppressDesktopClock { get; set; } = false;
+
     public string? CustomPosterPath { get; set; } = null;
     public double AnchorLuminance { get; set; } = 0.25;
+
     public bool AllowExternalNetwork { get; set; } = false;
+    public bool IsInteractive { get; set; } = false;
     public bool EnableAcAudio { get; set; } = false;
     public float AcVolume { get; set; } = 0.5f;
     public int TargetFps { get; set; } = 30;
     public bool IsFavorite { get; set; } = false;
     public bool IsLaptopOptimized { get; set; } = false;
     public bool HasPreservedAudio { get; set; } = false;
+
     public Dictionary<string, WallpaperPropertyDef> Properties { get; set; } = new();
 
     [JsonIgnore]
     public bool SupportsVideoAudio => Kind == WallpaperKind.Video && (!IsLaptopOptimized || HasPreservedAudio);
+
+    [JsonIgnore]
+    public string WebSceneTypeLabel =>
+        IsInteractive
+            ? "Interactive Scene"
+            : (Title.Contains("Clock", StringComparison.OrdinalIgnoreCase) ? "Live Clock" : "Live Scene");
 }

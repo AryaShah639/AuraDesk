@@ -11,6 +11,7 @@ internal static unsafe partial class WorkerNative
     public const uint WM_SIZE = 0x0005;
     public const uint WM_CLOSE = 0x0010;
     public const uint WM_ERASEBKGND = 0x0014;
+    public const uint WM_TIMER = 0x0113;
     public const uint WM_APP = 0x8000;
     public const uint WM_APP_SYNC_CTX = WM_APP + 10;
     public const uint WM_APP_PIPE_CMD = WM_APP + 11;
@@ -30,6 +31,7 @@ internal static unsafe partial class WorkerNative
     public const uint SWP_NOACTIVATE = 0x0010;
     public const uint SWP_NOOWNERZORDER = 0x0200;
     public const uint SWP_NOSENDCHANGING = 0x0400;
+    public const uint GA_ROOT = 2;
 
     public const uint BELOW_NORMAL_PRIORITY_CLASS = 0x00004000;
     public const int ProcessMemoryPriority = 0;
@@ -133,6 +135,30 @@ internal static unsafe partial class WorkerNative
 
     [LibraryImport("user32.dll", SetLastError = true)]
     public static partial int SetWindowPos(nint hWnd, nint hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
+
+    [LibraryImport("user32.dll", SetLastError = true)]
+    public static partial nuint SetTimer(nint hWnd, nuint nIDEvent, uint uElapse, nint lpTimerFunc);
+
+    [LibraryImport("user32.dll", SetLastError = true)]
+    public static partial int KillTimer(nint hWnd, nuint uIDEvent);
+
+    [LibraryImport("user32.dll", SetLastError = true)]
+    public static partial int GetCursorPos(out POINT lpPoint);
+
+    [LibraryImport("user32.dll", SetLastError = true)]
+    public static partial int ScreenToClient(nint hWnd, ref POINT lpPoint);
+
+    [LibraryImport("user32.dll")]
+    public static partial nint WindowFromPoint(POINT Point);
+
+    [LibraryImport("user32.dll")]
+    public static partial nint GetAncestor(nint hwnd, uint gaFlags);
+
+    [LibraryImport("user32.dll")]
+    public static partial nint GetParent(nint hWnd);
+
+    [LibraryImport("user32.dll", SetLastError = true)]
+    public static partial int GetClassNameW(nint hWnd, char* lpClassName, int nMaxCount);
 
     [LibraryImport("user32.dll", SetLastError = true)]
     public static partial uint GetWindowThreadProcessId(nint hWnd, out uint lpdwProcessId);

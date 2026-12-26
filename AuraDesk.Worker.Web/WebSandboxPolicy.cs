@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using System.Text.Json;
 using Microsoft.Web.WebView2.Core;
 using AuraDesk.Shared.Ipc;
 using AuraDesk.Shared.Models;
@@ -82,17 +83,45 @@ internal static class WebSandboxPolicy
         return $"https://{HostPlayerDomain}/default_aurora.html?{spanQuery}";
     }
 
+    public static string BuildCursorMessageJson(int x, int y, double nx, double ny, bool active)
+    {
+        const char q = '"';
+        StringBuilder sb = new(96);
+        sb.Append('{').Append(q).Append("type").Append(q).Append(':').Append(q).Append("cursor").Append(q)
+          .Append(',').Append(q).Append('x').Append(q).Append(':').Append(x)
+          .Append(',').Append(q).Append('y').Append(q).Append(':').Append(y)
+          .Append(',').Append(q).Append("nx").Append(q).Append(':').Append(nx.ToString("F4", CultureInfo.InvariantCulture))
+          .Append(',').Append(q).Append("ny").Append(q).Append(':').Append(ny.ToString("F4", CultureInfo.InvariantCulture))
+          .Append(',').Append(q).Append("active").Append(q).Append(':').Append(active ? "true" : "false")
+          .Append('}');
+        return sb.ToString();
+    }
+
+    public static string BuildPropMessageJson(string key, string value)
+    {
+        const char q = '"';
+        StringBuilder sb = new(64 + key.Length + value.Length);
+        sb.Append('{').Append(q).Append("type").Append(q).Append(':').Append(q).Append("prop").Append(q)
+          .Append(',').Append(q).Append("key").Append(q).Append(':').Append(q).Append(EscapeJson(key)).Append(q)
+          .Append(',').Append(q).Append("value").Append(q).Append(':').Append(q).Append(EscapeJson(value)).Append(q)
+          .Append('}');
+        return sb.ToString();
+    }
+
     public static string BuildSyncStateJson(WallpaperItem? item, string? latestHudJson = null)
     {
+        const char q = '"';
         string hudJson = latestHudJson ?? BuildFallbackHudJsonFromDisk();
         StringBuilder sb = new(768);
-        sb.Append("{\"type\":\"syncState\",\"props\":{");
+        sb.Append('{').Append(q).Append("type").Append(q).Append(':').Append(q).Append("syncState").Append(q)
+          .Append(',').Append(q).Append("props").Append(q).Append(':').Append('{');
         bool first = true;
+
         void AppendPair(string k, string v)
         {
             if (!first) sb.Append(',');
             first = false;
-            sb.Append('"').Append(EscapeJson(k)).Append("\":\"").Append(EscapeJson(v)).Append('"');
+            sb.Append(q).Append(EscapeJson(k)).Append(q).Append(':').Append(q).Append(EscapeJson(v)).Append(q);
         }
 
         AppendPair("__aura_suppress_clock", (item?.SuppressDesktopClock == true) ? "true" : "false");
@@ -133,9 +162,23 @@ internal static class WebSandboxPolicy
         AppConfig cfg = ConfigStore.LoadOrDefault();
         bool allow = cfg.PowerMode != PowerOverrideMode.ForcePaused &&
                      (cfg.ShowBatteryClockOverlay || cfg.ShowBatteryPillOverlay || cfg.ShowNowPlayingOverlay);
-        return string.Create(
-            CultureInfo.InvariantCulture,
-            $"{{\"allow\":{(allow ? "true" : "false")},\"clock\":{(cfg.ShowBatteryClockOverlay ? "true" : "false")},\"bat\":{(cfg.ShowBatteryPillOverlay ? "true" : "false")},\"batPct\":100,\"onBat\":false,\"media\":\"\",\"anchor\":\"{cfg.HudAnchor}\",\"use12h\":{(cfg.Use12HourClock ? "true" : "false")},\"scale\":{Math.Clamp(cfg.HudScalePercent, 80, 135)},\"opacity\":{Math.Clamp(cfg.HudOpacityPercent, 50, 98)},\"lum\":0.18,\"dx\":0,\"dy\":0}}");
+
+        DesktopHudState hud = new(
+            Allow: allow,
+            Clock: cfg.ShowBatteryClockOverlay,
+            Battery: cfg.ShowBatteryPillOverlay,
+            BatteryPercent: 100,
+            OnBattery: false,
+            Media: string.Empty,
+            Anchor: cfg.HudAnchor.ToString(),
+            Use12Hour: cfg.Use12HourClock,
+            Scale: Math.Clamp(cfg.HudScalePercent, AppConfig.HudScaleMin, AppConfig.HudScaleMax),
+            Opacity: Math.Clamp(cfg.HudOpacityPercent, AppConfig.HudOpacityMin, AppConfig.HudOpacityMax),
+            Luminance: 0.18,
+            OffsetX: 0f,
+            OffsetY: 0f);
+
+        return JsonSerializer.Serialize(hud, AuraDeskPipeJsonContext.Default.DesktopHudState);
     }
 
     public static string EscapeJson(string s) =>
@@ -160,6 +203,7 @@ internal static class WebSandboxPolicy
             const fpsCap = parseInt(params.get('fps') || '30', 10);
             window.__auraSoftFrozen = false;
             window.__auraTargetInterval = 1000 / (fpsCap === 60 ? 60 : 30);
+            window.__auraCursor = { x: 0, y: 0, nx: 0.5, ny: 0.5, active: false };
 
             const hasSpan = params.has('ox');
             const ox = parseInt(params.get('ox') || '0', 10);
@@ -172,6 +216,31 @@ internal static class WebSandboxPolicy
             let hudCfg = null, hudShadow = null, hudHostEl = null, hudMinuteTimer = 0;
             let auraListener = typeof window.auraPropertyListener === 'function' ? window.auraPropertyListener : null;
             let livelyListener = typeof window.livelyPropertyListener === 'function' ? window.livelyPropertyListener : null;
+            let cursorListener = typeof window.auraCursorListener === 'function' ? window.auraCursorListener : null;
+            let wasCursorActive = false;
+
+            function dispatchDesktopCursor(msg) {
+                const x = Number(msg.x || 0), y = Number(msg.y || 0);
+                const nx = Number(msg.nx ?? 0.5), ny = Number(msg.ny ?? 0.5);
+                const active = !!msg.active;
+                window.__auraCursor = { x, y, nx, ny, active };
+                if (typeof cursorListener === 'function') {
+                    try { cursorListener(x, y, nx, ny, active); } catch {}
+                }
+                if (active) {
+                    wasCursorActive = true;
+                    const init = { clientX: x, clientY: y, screenX: x, screenY: y, bubbles: true };
+                    try {
+                        const target = document.elementFromPoint(x, y) || document.body || window;
+                        if (typeof PointerEvent === 'function')
+                            target.dispatchEvent(new PointerEvent('pointermove', Object.assign({ pointerId: 1, pointerType: 'mouse', isPrimary: true }, init)));
+                        target.dispatchEvent(new MouseEvent('mousemove', init));
+                    } catch {}
+                } else if (wasCursorActive) {
+                    wasCursorActive = false;
+                    try { window.dispatchEvent(new MouseEvent('mouseleave', { bubbles: false })); } catch {}
+                }
+            }
 
             function ensureHudMounted() {
                 const root = document.documentElement;
@@ -216,6 +285,7 @@ internal static class WebSandboxPolicy
                 if (!ensureHudMounted() || !hudShadow) return;
                 const card = hudShadow.getElementById('c');
                 if (!card) return;
+
                 const showClock = !!(hudCfg && hudCfg.allow && hudCfg.clock && !visualState.suppressClock);
                 const showBat = !!(hudCfg && hudCfg.allow && hudCfg.bat && (!visualState.suppressClock || hudCfg.clock === false));
                 const mediaTxt = (hudCfg && hudCfg.allow && hudCfg.media) ? String(hudCfg.media).trim() : '';
@@ -296,7 +366,6 @@ internal static class WebSandboxPolicy
                 }
                 if (anchor.startsWith('Top')) card.style.top = `${padTop}px`;
                 else card.style.bottom = `${padBot}px`;
-
                 card.style.transform = `translate(${tx}, ${dy.toFixed(1)}px) scale(${totalScale.toFixed(3)})`;
                 card.style.display = 'block';
                 hudHostEl.setAttribute('data-hud-visible', 'true');
@@ -313,11 +382,9 @@ internal static class WebSandboxPolicy
                     if (ch > 0) root.style.setProperty('--auradesk-canvas-h', ch + 'px');
                 }
                 root.style.setProperty('--auradesk-fit', visualState.fit);
-
                 if (document.body) {
                     const isDef = visualState.b === 100 && visualState.c === 100 && visualState.s === 100;
                     document.body.style.filter = isDef ? '' : `brightness(${visualState.b}%) contrast(${visualState.c}%) saturate(${visualState.s}%)`;
-
                     let veil = document.getElementById('__aura_dim_veil');
                     if (visualState.dim > 0) {
                         if (!veil) {
@@ -379,6 +446,17 @@ internal static class WebSandboxPolicy
                     get() { return livelyListener; },
                     set(fn) { livelyListener = fn; replayCustomProps(fn); }
                 });
+                Object.defineProperty(window, 'auraCursorListener', {
+                    configurable: true, enumerable: true,
+                    get() { return cursorListener; },
+                    set(fn) {
+                        cursorListener = fn;
+                        if (typeof fn === 'function' && window.__auraCursor.active) {
+                            const c = window.__auraCursor;
+                            try { fn(c.x, c.y, c.nx, c.ny, c.active); } catch {}
+                        }
+                    }
+                });
             } catch {}
 
             document.addEventListener('readystatechange', applyVisualAndAudioDom);
@@ -412,7 +490,9 @@ internal static class WebSandboxPolicy
                 window.chrome.webview.addEventListener('message', (ev) => {
                     const msg = ev.data;
                     if (!msg) return;
-                    if (msg.type === 'freeze') {
+                    if (msg.type === 'cursor') {
+                        dispatchDesktopCursor(msg);
+                    } else if (msg.type === 'freeze') {
                         window.__auraSoftFrozen = !!msg.frozen;
                         if (window.__auraSoftFrozen && hudMinuteTimer) { clearTimeout(hudMinuteTimer); hudMinuteTimer = 0; }
                         document.querySelectorAll('video').forEach(v => {

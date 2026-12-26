@@ -13,6 +13,7 @@ public sealed class NativeAuraManifest
     public string? PosterFile { get; set; }
     public bool AllowExternalNetwork { get; set; }
     public bool SuppressDesktopClock { get; set; }
+    public bool? IsInteractive { get; set; }
     public int? TargetFps { get; set; }
 }
 
@@ -34,10 +35,21 @@ public sealed class WallpaperEngineProjectDto
 
 public static class ManifestLoader
 {
+    private static readonly string[] InteractiveTokens =
+    [
+        "auraCursorListener",
+        "pointermove",
+        "mousemove",
+        "onmousemove",
+        "onpointermove"
+    ];
+
     public static WallpaperItem? TryLoadFromDirectory(string directoryPath, bool allowInferredSingleEntry = false)
     {
         if (!Directory.Exists(directoryPath)) return null;
+
         WallpaperItem? item = null;
+        bool? explicitInteractive = null;
 
         string auraManifest = Path.Combine(directoryPath, "auradesk.json");
         if (File.Exists(auraManifest))
@@ -50,6 +62,7 @@ public static class ManifestLoader
                 {
                     item = BuildItem(directoryPath, dto.Title, dto.Author, dto.EntryFile, dto.PosterFile, dto.AllowExternalNetwork, dto.TargetFps ?? 30);
                     item.SuppressDesktopClock = dto.SuppressDesktopClock;
+                    explicitInteractive = dto.IsInteractive;
                 }
             }
             catch { }
@@ -103,9 +116,50 @@ public static class ManifestLoader
         }
 
         if (item is not null)
+        {
+            if (item.Kind == WallpaperKind.Web)
+                item.IsInteractive = explicitInteractive ?? DetectWebInteractivity(directoryPath, item.EntryFile);
+
             LoadCustomPropertiesSchema(directoryPath, item);
+        }
 
         return item;
+    }
+
+    public static bool DetectWebInteractivity(string directoryPath, string entryRelative)
+    {
+        try
+        {
+            if (AppPaths.IsSafeRelativeSubPath(directoryPath, entryRelative, out string entryFull) &&
+                File.Exists(entryFull) &&
+                FileContainsInteractiveToken(entryFull))
+            {
+                return true;
+            }
+
+            foreach (string jsFile in Directory.EnumerateFiles(directoryPath, "*.js", SearchOption.AllDirectories).Take(8))
+            {
+                if (FileContainsInteractiveToken(jsFile))
+                    return true;
+            }
+        }
+        catch { }
+        return false;
+    }
+
+    private static bool FileContainsInteractiveToken(string path)
+    {
+        FileInfo fi = new(path);
+        if (!fi.Exists || fi.Length <= 0 || fi.Length > 512 * 1024)
+            return false;
+
+        string text = File.ReadAllText(path);
+        foreach (string token in InteractiveTokens)
+        {
+            if (text.Contains(token, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+        return false;
     }
 
     public static void LoadCustomPropertiesSchema(string directoryPath, WallpaperItem item)
@@ -153,8 +207,8 @@ public static class ManifestLoader
         {
             if (string.Equals(prop.Name, "schemecolor", StringComparison.OrdinalIgnoreCase)) continue;
             if (prop.Value.ValueKind != JsonValueKind.Object) continue;
-            JsonElement obj = prop.Value;
 
+            JsonElement obj = prop.Value;
             string typeStr = obj.TryGetProperty("type", out var tEl) && tEl.ValueKind == JsonValueKind.String
                 ? tEl.GetString() ?? "slider" : "slider";
 
@@ -172,7 +226,6 @@ public static class ManifestLoader
 
             string[]? options = ExtractDropdownOptions(obj);
             string valStr = ExtractInitialValueString(obj, kind, options);
-
             string existingVal = item.Properties.TryGetValue(prop.Name, out WallpaperPropertyDef? prev) && !string.IsNullOrEmpty(prev.Value)
                 ? prev.Value : valStr;
 

@@ -1,9 +1,10 @@
 ====================================================================
 AURADESK -- COMPLETE REPOSITORY SNAPSHOT (AryaShah639/AuraDesk)
-Generated UTC: 2026-12-26 03.09.34Z
+Generated UTC: 2026-12-26 07.07.35Z
 ====================================================================
 
 === 1. GIT COMMIT LOG ===
+54be7db chore(v3.1.2): prune ~400 dead lines & CsWin32, unify WallpaperResolver/DesktopHudState, and harden Win32 Gate 4 cover
 09291f2 release(v3.1.1): real shell Z-stop, WebView2 TrySuspendAsync, audio-preserving optimizer, 1366x768 fit & 7-point hermetic suite
 774c37f feat(v3.1.1): real shell Z-stop, WebView2 TrySuspendAsync, audio-preserving optimizer, 1366x768 fit & 7-point hermetic suite
 30986da fix(live): resolve WorkerW self-occlusion black screen, add Shadow DOM & Static Smoked-Glass Clock + Studio/Tray toggles
@@ -24,9 +25,9 @@ a51943c Sprint 0 complete: Pure-Win32 daemon, 26H2 Branch A attacher, 8x8 occlus
 
 === 2. BINARY ASSETS AND LOCAL RELEASE ARTIFACTS ===
   PRESENT: Assets\AuraDesk.ico (16.4 KB | SHA256:42975C9B23E803D1)
-  PRESENT: Releases\AuraDesk-win-Setup.exe (97.34 MB | SHA256:E59C9C4F6E9C293E)
-  PRESENT: Releases\AuraDesk-win-Portable.zip (90.17 MB | SHA256:85832B1714C309C4)
-  PRESENT: Releases\RELEASES (0.1 KB | SHA256:30B12122826FE0D0)
+  PRESENT: Releases\AuraDesk-win-Setup.exe (97.35 MB | SHA256:8F88E6564604BB6F)
+  PRESENT: Releases\AuraDesk-win-Portable.zip (90.18 MB | SHA256:DEDEEFAB736103EF)
+  PRESENT: Releases\RELEASES (0.1 KB | SHA256:7F7B6E6911A7308B)
 
 === 3. TRACKED SOURCE TREE (83 FILES) ===
   - .gitattributes (22 bytes)
@@ -51,7 +52,7 @@ a51943c Sprint 0 complete: Pure-Win32 daemon, 26H2 Branch A attacher, 8x8 occlus
   - AuraDesk.Core\Rendering\ContrastAnalyzer.cs (2310 bytes)
   - AuraDesk.Core\Rendering\OledOrbitShifter.cs (660 bytes)
   - AuraDesk.Core\Rendering\StandbyFocusOverlay.cs (16561 bytes)
-  - AuraDesk.Core\Rendering\WebWorkerController.cs (13837 bytes)
+  - AuraDesk.Core\Rendering\WebWorkerController.cs (14597 bytes)
   - AuraDesk.Core\runtimeconfig.template.json (65 bytes)
   - AuraDesk.Core\System\CircuitBreaker.cs (1001 bytes)
   - AuraDesk.Core\System\GpuAdapterGuard.cs (4045 bytes)
@@ -70,13 +71,13 @@ a51943c Sprint 0 complete: Pure-Win32 daemon, 26H2 Branch A attacher, 8x8 occlus
   - AuraDesk.Manager\Services\DisplayTopologyScanner.cs (3120 bytes)
   - AuraDesk.Manager\Services\LaptopOptimizerService.cs (14073 bytes)
   - AuraDesk.Manager\Services\LibraryManagerService.cs (10685 bytes)
-  - AuraDesk.Manager\Services\PropertySchemaRenderer.cs (36093 bytes)
-  - AuraDesk.Manager\Services\RegressionSuiteRunner.cs (15733 bytes)
-  - AuraDesk.Manager\Services\StarterSceneSeeder.cs (23630 bytes)
+  - AuraDesk.Manager\Services\PropertySchemaRenderer.cs (36253 bytes)
+  - AuraDesk.Manager\Services\RegressionSuiteRunner.cs (17908 bytes)
+  - AuraDesk.Manager\Services\StarterSceneSeeder.cs (27732 bytes)
   - AuraDesk.Manager\Services\ThumbnailService.cs (4328 bytes)
   - AuraDesk.Manager\Themes\FieldIcons.xaml (2584 bytes)
   - AuraDesk.Manager\Themes\FieldInstrumentTheme.xaml (24384 bytes)
-  - AuraDesk.Manager\ViewModels\WallpaperCardViewModel.cs (7040 bytes)
+  - AuraDesk.Manager\ViewModels\WallpaperCardViewModel.cs (7052 bytes)
   - AuraDesk.Manager\Views\LibraryPage.xaml (20037 bytes)
   - AuraDesk.Manager\Views\LibraryPage.xaml.cs (20695 bytes)
   - AuraDesk.Manager\Views\OverlaysPage.xaml (16672 bytes)
@@ -86,7 +87,7 @@ a51943c Sprint 0 complete: Pure-Win32 daemon, 26H2 Branch A attacher, 8x8 occlus
   - AuraDesk.Shared\AssemblyInfo.cs (75 bytes)
   - AuraDesk.Shared\AuraDesk.Shared.csproj (288 bytes)
   - AuraDesk.Shared\Diagnostics\BoundedLogWriter.cs (1582 bytes)
-  - AuraDesk.Shared\Import\ManifestLoader.cs (13918 bytes)
+  - AuraDesk.Shared\Import\ManifestLoader.cs (15569 bytes)
   - AuraDesk.Shared\Ipc\ConfigStore.cs (2274 bytes)
   - AuraDesk.Shared\Ipc\ControlPipeChannel.cs (6917 bytes)
   - AuraDesk.Shared\Ipc\ReloadSignal.cs (1022 bytes)
@@ -95,22 +96,22 @@ a51943c Sprint 0 complete: Pure-Win32 daemon, 26H2 Branch A attacher, 8x8 occlus
   - AuraDesk.Shared\Models\AuraDeskJsonContext.cs (1486 bytes)
   - AuraDesk.Shared\Models\ControlMessages.cs (2013 bytes)
   - AuraDesk.Shared\Models\RuntimeStatusSnapshot.cs (884 bytes)
-  - AuraDesk.Shared\Models\WallpaperItem.cs (2857 bytes)
+  - AuraDesk.Shared\Models\WallpaperItem.cs (3134 bytes)
   - AuraDesk.Shared\Models\WallpaperResolver.cs (1154 bytes)
   - AuraDesk.Shared\Paths\AppPaths.cs (3858 bytes)
   - AuraDesk.slnx (275 bytes)
   - AuraDesk.Worker.Web\app.manifest (824 bytes)
   - AuraDesk.Worker.Web\AuraDesk.Worker.Web.csproj (1030 bytes)
-  - AuraDesk.Worker.Web\Interop\WorkerNative.cs (6154 bytes)
+  - AuraDesk.Worker.Web\Interop\WorkerNative.cs (7196 bytes)
   - AuraDesk.Worker.Web\Program.cs (11748 bytes)
-  - AuraDesk.Worker.Web\WebSandboxPolicy.cs (27641 bytes)
-  - AuraDesk.Worker.Web\WebSurfaceWindow.cs (16220 bytes)
+  - AuraDesk.Worker.Web\WebSandboxPolicy.cs (31681 bytes)
+  - AuraDesk.Worker.Web\WebSurfaceWindow.cs (22224 bytes)
   - AuraDesk.Worker.Web\Win32StaSynchronizationContext.cs (1500 bytes)
   - build-release.ps1 (1909 bytes)
   - global.json (87 bytes)
   - README.md (2804 bytes)
   - tools\Invoke-AuraStep.ps1 (14952 bytes)
-  - tools\Invoke-HermeticRegressionSuite.ps1 (22717 bytes)
+  - tools\Invoke-HermeticRegressionSuite.ps1 (23647 bytes)
   - tools\Update-ContextSnapshot.ps1 (3150 bytes)
 
 === 4. FULL UNABRIDGED SOURCE FILES ===
@@ -613,7 +614,7 @@ AuraDesk_Full_Codebase_*.txt
 --------------------------------------------------------------------
 FILE: ARCHITECTURE.md
 --------------------------------------------------------------------
-# AuraDesk Architecture Reference (v3.1.2)
+# AuraDesk Architecture Reference (v3.1.3)
 
 * **Runtime:** C# 14 on `.NET 10.0` (`net10.0` / `net10.0-windows` / `net10.0-windows10.0.19041.0`)
 * **Target OS:** Windows 10 (`19041+`) & Windows 11 (`24H2` / `25H2` / `26H2`)
@@ -660,7 +661,7 @@ dotnet build AuraDesk.slnx -warnaserror
 pwsh -NoProfile -File .\tools\Invoke-HermeticRegressionSuite.ps1
 
 # 3. Production win-x64 ReadyToRun packaging
-pwsh -NoProfile -File .\build-release.ps1 -Version "3.1.2"
+pwsh -NoProfile -File .\build-release.ps1 -Version "3.1.3"
 ```
 
 --------------------------------------------------------------------
@@ -4843,6 +4844,12 @@ internal sealed class WebWorkerController : IDisposable
                 return false;
 
             _lastSentTierByMonitor.Clear();
+            foreach (var kvp in occlusionByMonitor)
+            {
+                _lastSentTierByMonitor[kvp.Key] = kvp.Value.Tier == OcclusionTier.Unoccluded
+                    ? OcclusionTier.Unoccluded
+                    : OcclusionTier.SoftFreeze;
+            }
             _deepSuspendSent = false;
             _deepOccludedSinceTick = 0;
             _ = Task.Run(() => PushMonitorConfigurationsAsync(config, occlusionByMonitor, buildHudJsonForMonitor));
@@ -4898,6 +4905,12 @@ internal sealed class WebWorkerController : IDisposable
         if (!IsWorkerAlive()) return;
         _deepOccludedSinceTick = 0;
         _deepSuspendSent = false;
+        foreach (var kvp in occlusion)
+        {
+            _lastSentTierByMonitor[kvp.Key] = kvp.Value.Tier == OcclusionTier.Unoccluded
+                ? OcclusionTier.Unoccluded
+                : OcclusionTier.SoftFreeze;
+        }
         _ = Task.Run(() => PushMonitorConfigurationsAsync(config, occlusion, buildHudJsonForMonitor));
     }
 
@@ -4990,31 +5003,36 @@ internal sealed class WebWorkerController : IDisposable
         {
             Win32Native.RECT rel = DesktopAttacher.ComputeRelativeBounds(mon.ScreenRect, _attacher.ParentOriginX, _attacher.ParentOriginY);
             WallpaperItem? wp = WallpaperResolver.ResolveForMonitor(config, mon.DeviceName);
-            OcclusionTier initialTier = occlusion.TryGetValue(mon.DeviceName, out var occ) && occ.Tier != OcclusionTier.Unoccluded
-                ? OcclusionTier.SoftFreeze : OcclusionTier.Unoccluded;
-
-            _lastSentTierByMonitor[mon.DeviceName] = initialTier;
-
-            PipeEnvelope cfgMsg = new()
-            {
-                Command = PipeCommandKind.ConfigureMonitorSurface,
-                MonitorDeviceName = mon.DeviceName,
-                RelX = rel.Left,
-                RelY = rel.Top,
-                Width = rel.Width,
-                Height = rel.Height,
-                SpanOffsetX = config.MonitorLayout == MultiMonitorMode.Span ? (mon.ScreenRect.Left - minX) : 0,
-                SpanOffsetY = config.MonitorLayout == MultiMonitorMode.Span ? (mon.ScreenRect.Top - minY) : 0,
-                SpanTotalWidth = config.MonitorLayout == MultiMonitorMode.Span ? Math.Max(1, maxR - minX) : rel.Width,
-                SpanTotalHeight = config.MonitorLayout == MultiMonitorMode.Span ? Math.Max(1, maxB - minY) : rel.Height,
-                DefViewHwndValue = _attacher.GetZAnchorForWebSurface(mon.DeviceName),
-                Wallpaper = wp,
-                Tier = initialTier
-            };
 
             await _pipeOrderLock.WaitAsync().ConfigureAwait(false);
             try
             {
+                if (!IsWorkerAlive()) return;
+
+                OcclusionTier latestTier = _lastSentTierByMonitor.TryGetValue(mon.DeviceName, out OcclusionTier tracked)
+                    ? tracked
+                    : (occlusion.TryGetValue(mon.DeviceName, out var occ) && occ.Tier != OcclusionTier.Unoccluded
+                        ? OcclusionTier.SoftFreeze : OcclusionTier.Unoccluded);
+
+                _lastSentTierByMonitor[mon.DeviceName] = latestTier;
+
+                PipeEnvelope cfgMsg = new()
+                {
+                    Command = PipeCommandKind.ConfigureMonitorSurface,
+                    MonitorDeviceName = mon.DeviceName,
+                    RelX = rel.Left,
+                    RelY = rel.Top,
+                    Width = rel.Width,
+                    Height = rel.Height,
+                    SpanOffsetX = config.MonitorLayout == MultiMonitorMode.Span ? (mon.ScreenRect.Left - minX) : 0,
+                    SpanOffsetY = config.MonitorLayout == MultiMonitorMode.Span ? (mon.ScreenRect.Top - minY) : 0,
+                    SpanTotalWidth = config.MonitorLayout == MultiMonitorMode.Span ? Math.Max(1, maxR - minX) : rel.Width,
+                    SpanTotalHeight = config.MonitorLayout == MultiMonitorMode.Span ? Math.Max(1, maxB - minY) : rel.Height,
+                    DefViewHwndValue = _attacher.GetZAnchorForWebSurface(mon.DeviceName),
+                    Wallpaper = wp,
+                    Tier = latestTier
+                };
+
                 await ControlPipeChannel.SendOnceAsync(ControlPipeNames.CoreToWorker, cfgMsg, 400).ConfigureAwait(false);
                 await ControlPipeChannel.SendOnceAsync(ControlPipeNames.CoreToWorker, new PipeEnvelope
                 {
@@ -7904,10 +7922,17 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
 
         string ext = Path.GetExtension(item.EntryFile).ToLowerInvariant();
         bool isVideo = item.Kind == WallpaperKind.Video || ext is ".mp4" or ".webm" or ".mkv" or ".mov";
+        string kindLabel = item.Kind switch
+        {
+            WallpaperKind.StaticImage => "Still Image (0% GPU)",
+            WallpaperKind.Gif => "Animated GIF",
+            _ when isVideo => "Video Wallpaper",
+            _ => item.WebSceneTypeLabel
+        };
 
         previewStack.Children.Add(new TextBlock
         {
-            Text = item.Kind == WallpaperKind.StaticImage ? "Still Image (0% GPU)" : (isVideo ? "Video Wallpaper" : "Interactive Scene"),
+            Text = kindLabel,
             FontSize = 12, Foreground = item.Kind == WallpaperKind.StaticImage ? jade : inkSec,
             Margin = new Thickness(0, 2, 0, 8)
         });
@@ -8573,22 +8598,37 @@ internal static class RegressionSuiteRunner
             if (wa.Width > 0 && wa.Height > 0 && (window.Width > wa.Width || window.Height > wa.Height))
                 throw new InvalidOperationException($"MainWindow ({window.Width}x{window.Height}) overflows WorkArea ({wa.Width}x{wa.Height})!");
 
-            // 1. StarterSceneSeeder: Verify all 5 built-in scenes & Kinetic Dot Matrix poster generation
-            MarkStage("1_StarterPosters");
+            // 1. StarterSceneSeeder: Verify all 5 built-in scenes, posters, JS/WebGL string escaping, and honest labels
+            MarkStage("1_StarterPostersAndLabels");
             await StarterSceneSeeder.EnsureFirstRunStartersAsync(window.Service, forceReseed: true);
-            WallpaperItem dotMatrix = window.Service.Config.Wallpapers.FirstOrDefault(
-                w => string.Equals(w.Title, "Kinetic Dot Matrix", StringComparison.OrdinalIgnoreCase))
-                ?? throw new InvalidOperationException("Kinetic Dot Matrix starter missing!");
-            if (string.IsNullOrWhiteSpace(dotMatrix.CustomPosterPath) || !File.Exists(dotMatrix.CustomPosterPath))
-                throw new InvalidOperationException("Kinetic Dot Matrix preview poster missing!");
-            if (!File.Exists(AppPaths.GetPosterCachePath(dotMatrix.Id)))
-                throw new InvalidOperationException("Kinetic Dot Matrix PosterCache file missing!");
+
+            AssertValidSingleLineJsStrings(StarterSceneSeeder.BuildTopographicWebGlHtml(), "Topographic Field");
+            AssertValidSingleLineJsStrings(StarterSceneSeeder.BuildSolarisWebGlHtml(), "Solaris Twilight");
+
+            foreach (string interactiveTitle in new[] { "Topographic Field", "Solaris Twilight", "Kinetic Dot Matrix" })
+            {
+                WallpaperItem scene = window.Service.Config.Wallpapers.FirstOrDefault(
+                    w => string.Equals(w.Title, interactiveTitle, StringComparison.OrdinalIgnoreCase))
+                    ?? throw new InvalidOperationException($"{interactiveTitle} starter missing!");
+
+                if (!scene.IsInteractive || scene.WebSceneTypeLabel != "Interactive Scene" || scene.Properties.Count != 3)
+                    throw new InvalidOperationException($"{interactiveTitle} metadata mismatch: Interactive={scene.IsInteractive}, Label={scene.WebSceneTypeLabel}, Props={scene.Properties.Count}");
+
+                if (string.IsNullOrWhiteSpace(scene.CustomPosterPath) || !File.Exists(scene.CustomPosterPath) || !File.Exists(AppPaths.GetPosterCachePath(scene.Id)))
+                    throw new InvalidOperationException($"{interactiveTitle} preview poster missing!");
+            }
 
             WallpaperItem braunClock = window.Service.Config.Wallpapers.FirstOrDefault(
                 w => string.Equals(w.Title, "Braun Studio Clock", StringComparison.OrdinalIgnoreCase))
                 ?? throw new InvalidOperationException("Braun Studio Clock starter missing!");
             if (!braunClock.SuppressDesktopClock)
                 throw new InvalidOperationException("Braun Studio Clock must set SuppressDesktopClock=true!");
+            if (braunClock.IsInteractive || braunClock.WebSceneTypeLabel != "Live Clock" || braunClock.Properties.Count != 2 || braunClock.Properties.ContainsKey("motionSpeed"))
+                throw new InvalidOperationException($"Braun Studio Clock must be non-interactive 2-control Live Clock! Interactive={braunClock.IsInteractive}, Props={braunClock.Properties.Count}");
+
+            WallpaperCardViewModel braunVm = new(braunClock);
+            if (!braunVm.KindSubtitle.StartsWith("Live Clock", StringComparison.Ordinal))
+                throw new InvalidOperationException($"Braun card subtitle mismatch: {braunVm.KindSubtitle}");
 
             // 2. Synthesize a real H.264 MP4 clip with decodable video frames (bounded at 8s)
             MarkStage("2_RealH264Mp4");
@@ -8613,42 +8653,34 @@ internal static class RegressionSuiteRunner
             if (boneSat > 0.35)
                 throw new InvalidOperationException($"Warm Bone saturation unexpectedly high: {boneSat:F2}");
 
-            // 4. ManifestLoader: Lively Dropdown Options + Wallpaper Engine project.json Normalized Colors
+            // 4. ManifestLoader: Ambient vs Interactive Web Detection + Dropdown + WE Normalized Colors
             MarkStage("4_ManifestLoader");
             string livelyDir = Path.Combine(scratchRoot, "lively_pkg");
             Directory.CreateDirectory(livelyDir);
-            File.WriteAllText(Path.Combine(livelyDir, "LivelyInfo.json"), """{"Title":"Lively Grid","FileName":"index.html"}""");
-            File.WriteAllText(Path.Combine(livelyDir, "LivelyProperties.json"), """
-                {
-                  "gridMode": { "type": "dropdown", "text": "Grid Mode", "value": 1, "items": ["Minimal", "Dense", "Ultra"] },
-                  "accent": { "type": "color", "text": "Accent", "value": "#2AD88E" }
-                }
-                """);
+            File.WriteAllText(Path.Combine(livelyDir, "LivelyInfo.json"), "{\"Title\":\"Lively Grid\",\"FileName\":\"index.html\"}");
+            File.WriteAllText(Path.Combine(livelyDir, "LivelyProperties.json"),
+                "{\"gridMode\":{\"type\":\"dropdown\",\"text\":\"Grid Mode\",\"value\":1,\"items\":[\"Minimal\",\"Dense\",\"Ultra\"]},\"accent\":{\"type\":\"color\",\"text\":\"Accent\",\"value\":\"#2AD88E\"}}");
             File.WriteAllText(Path.Combine(livelyDir, "index.html"), "<!DOCTYPE html><html><body></body></html>");
 
             WallpaperItem livelyLoaded = ManifestLoader.TryLoadFromDirectory(livelyDir)
                 ?? throw new InvalidOperationException("Failed loading Lively package.");
+            if (livelyLoaded.IsInteractive || livelyLoaded.WebSceneTypeLabel != "Live Scene")
+                throw new InvalidOperationException($"Ambient Lively scene mislabeled interactive: {livelyLoaded.WebSceneTypeLabel}");
+
             WallpaperPropertyDef ddProp = livelyLoaded.Properties["gridMode"];
             if (ddProp.Kind != WallpaperPropertyKind.Dropdown || ddProp.Options is not { Length: 3 } || ddProp.Value != "Dense" || ddProp.DefaultValue != "Dense")
                 throw new InvalidOperationException($"Dropdown parse mismatch: Kind={ddProp.Kind}, Val={ddProp.Value}");
 
             string weDir = Path.Combine(scratchRoot, "we_pkg");
             Directory.CreateDirectory(weDir);
-            File.WriteAllText(Path.Combine(weDir, "project.json"), """
-                {
-                  "title": "Workshop Nebula",
-                  "file": "scene.html",
-                  "type": "web",
-                  "general": {
-                    "properties": {
-                      "tint": { "type": "color", "text": "Nebula Tint", "value": "0.0 0.5 1.0" }
-                    }
-                  }
-                }
-                """);
-            File.WriteAllText(Path.Combine(weDir, "scene.html"), "<!DOCTYPE html><html><body></body></html>");
+            File.WriteAllText(Path.Combine(weDir, "project.json"),
+                "{\"title\":\"Workshop Nebula\",\"file\":\"scene.html\",\"type\":\"web\",\"general\":{\"properties\":{\"tint\":{\"type\":\"color\",\"text\":\"Nebula Tint\",\"value\":\"0.0 0.5 1.0\"}}}}");
+            File.WriteAllText(Path.Combine(weDir, "scene.html"), "<!DOCTYPE html><html><body><script>window.addEventListener('mousemove',()=>{});</script></body></html>");
+
             WallpaperItem weLoaded = ManifestLoader.TryLoadFromDirectory(weDir)
                 ?? throw new InvalidOperationException("Failed loading Wallpaper Engine package.");
+            if (!weLoaded.IsInteractive || weLoaded.WebSceneTypeLabel != "Interactive Scene")
+                throw new InvalidOperationException("Mouse-listening Workshop scene failed IsInteractive auto-detection!");
             if (weLoaded.Properties["tint"].Value != "#0080FF")
                 throw new InvalidOperationException($"WE float color conversion failed: {weLoaded.Properties["tint"].Value}");
 
@@ -8656,6 +8688,7 @@ internal static class RegressionSuiteRunner
             MarkStage("5_InspectorAndZeroDiskDrag");
             WallpaperItem importedPkg = await window.Service.ImportPackageDirectoryAsync(livelyDir)
                 ?? throw new InvalidOperationException("ImportPackageDirectoryAsync returned null.");
+
             WallpaperCardViewModel cardVm = new(importedPkg);
             window.Service.ReloadFromDisk();
             cardVm.RebindModel(window.Service.GetWallpaperById(importedPkg.Id)!);
@@ -8710,7 +8743,7 @@ internal static class RegressionSuiteRunner
             MarkStage("6_StandaloneHtmlSafety");
             string messyDownloads = Path.Combine(scratchRoot, "SimulatedDownloads");
             Directory.CreateDirectory(messyDownloads);
-            File.WriteAllText(Path.Combine(messyDownloads, "auradesk.json"), """{"title":"Decoy","entryFile":"standalone.html"}""");
+            File.WriteAllText(Path.Combine(messyDownloads, "auradesk.json"), "{\"title\":\"Decoy\",\"entryFile\":\"standalone.html\"}");
             File.WriteAllText(Path.Combine(messyDownloads, "standalone.html"), "<!DOCTYPE html><html><body>Shader</body></html>");
             File.WriteAllBytes(Path.Combine(messyDownloads, "unrelated_iso.bin"), new byte[1024]);
             for (int d = 0; d < 85; d++)
@@ -8718,6 +8751,7 @@ internal static class RegressionSuiteRunner
 
             WallpaperItem htmlImported = await window.Service.ImportStandaloneHtmlFileAsync(Path.Combine(messyDownloads, "standalone.html"))
                 ?? throw new InvalidOperationException("Standalone HTML import failed!");
+
             if (File.Exists(Path.Combine(htmlImported.FolderPath, "unrelated_iso.bin")))
                 throw new InvalidOperationException("SECURITY/UX BUG: Standalone HTML import copied unrelated sibling files!");
 
@@ -8727,6 +8761,7 @@ internal static class RegressionSuiteRunner
             ZipFile.CreateFromDirectory(weDir, zipPath);
             string invalidFile = Path.Combine(scratchRoot, "unsupported.exe");
             File.WriteAllText(invalidFile, "MZ");
+
             int countBeforeInvalid = window.Service.Config.Wallpapers.Count;
             await window.ImportUniversalPathsAsync([invalidFile]);
             if (window.Service.Config.Wallpapers.Count != countBeforeInvalid)
@@ -8738,7 +8773,7 @@ internal static class RegressionSuiteRunner
 
             File.WriteAllText(
                 reportPath,
-                $"PASS|WorkAreaFit={window.Width:F0}x{window.Height:F0}|StartersAndPosters=True|RealH264Probe=True|ColorHslSync=True|DropdownCombo=True|AudioPreservedUi=True|ZeroDiskDrag=True|CanonicalPersist=True|HtmlFolderSafe=True|ZipAndInvalidDrop=True");
+                $"PASS|WorkAreaFit={window.Width:F0}x{window.Height:F0}|StartersAndWebGlSyntax=True|RealH264Probe=True|ColorHslSync=True|DropdownCombo=True|AudioPreservedUi=True|ZeroDiskDrag=True|CanonicalPersist=True|HtmlFolderSafe=True|ZipAndInvalidDrop=True");
         }
         catch (Exception ex)
         {
@@ -8748,6 +8783,16 @@ internal static class RegressionSuiteRunner
         {
             try { Directory.Delete(scratchRoot, recursive: true); } catch { }
         }
+    }
+
+    private static void AssertValidSingleLineJsStrings(string html, string sceneName)
+    {
+        if (!html.Contains("match(/\\d+/g)", StringComparison.Ordinal))
+            throw new InvalidOperationException($"{sceneName} HTML has malformed digit regex in parseCol!");
+        if (!html.Contains("#version 300 es\\n", StringComparison.Ordinal))
+            throw new InvalidOperationException($"{sceneName} HTML is missing escaped GLSL #version newline!");
+        if (html.Contains('\n') || html.Contains('\r'))
+            throw new InvalidOperationException($"{sceneName} HTML contains raw unescaped newline inside single-line script!");
     }
 
     private static async Task GenerateRealDecodableMp4Async(string scratchRoot, string outputMp4Path)
@@ -8776,6 +8821,7 @@ internal static class RegressionSuiteRunner
 
             using (File.Create(outputMp4Path)) { }
             StorageFile outFile = await StorageFile.GetFileFromPathAsync(outputMp4Path).AsTask(cts.Token);
+
             MediaEncodingProfile profile = MediaEncodingProfile.CreateMp4(VideoEncodingQuality.HD1080p);
             profile.Audio = null;
             profile.Video.Width = 320;
@@ -8819,6 +8865,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using AuraDesk.Shared.Import;
 using AuraDesk.Shared.Models;
 using AuraDesk.Shared.Paths;
 
@@ -8826,7 +8873,26 @@ namespace AuraDesk.Manager.Services;
 
 public static class StarterSceneSeeder
 {
-    private const string SeedMarkerName = ".starters_v311_seeded";
+    private const string SeedMarkerName = ".starters_v314_webgl_fix";
+
+    private sealed record StarterSpec(
+        string Title,
+        string PrimaryHex,
+        string SecondaryHex,
+        bool Favorite,
+        bool SuppressClock,
+        bool IsInteractive,
+        bool IncludeMotionSpeed,
+        string ScaleLabel,
+        Func<string> BuildHtml);
+
+    private static StarterSpec[] GetBuiltInSpecs() =>
+    [
+        new("Topographic Field",  "#FF5A36", "#2AD88E", true,  false, true,  true,  "Contour Density", BuildTopographicWebGlHtml),
+        new("Solaris Twilight",   "#F5A524", "#3898FF", true,  false, true,  true,  "Sun Elevation",   BuildSolarisWebGlHtml),
+        new("Braun Studio Clock", "#FF5A36", "#F3F1EA", false, true,  false, false, "Dial Scale",      BuildStudioClockHtml),
+        new("Kinetic Dot Matrix", "#3898FF", "#2AD88E", false, false, true,  true,  "Matrix Density",  BuildDotMatrixHtml)
+    ];
 
     public static async Task EnsureFirstRunStartersAsync(LibraryManagerService service, bool forceReseed = false)
     {
@@ -8838,17 +8904,11 @@ public static class StarterSceneSeeder
             return;
 
         service.ReloadFromDisk();
+        StarterSpec[] specs = GetBuiltInSpecs();
         bool upgradedExisting = false;
 
-        // Backfill DefaultValue, Braun double-clock guard, and distinct starter posters on existing v3.0/v3.1 libraries
         foreach (WallpaperItem existing in service.Config.Wallpapers)
         {
-            if (string.Equals(existing.Title, "Braun Studio Clock", StringComparison.OrdinalIgnoreCase) && !existing.SuppressDesktopClock)
-            {
-                existing.SuppressDesktopClock = true;
-                upgradedExisting = true;
-            }
-
             foreach (WallpaperPropertyDef prop in existing.Properties.Values)
             {
                 if (string.IsNullOrEmpty(prop.DefaultValue) && !string.IsNullOrEmpty(prop.Value))
@@ -8858,28 +8918,32 @@ public static class StarterSceneSeeder
                 }
             }
 
-            if (existing.Kind == WallpaperKind.Web && !string.IsNullOrWhiteSpace(existing.FolderPath) && Directory.Exists(existing.FolderPath))
-            {
-                (string pHex, string sHex)? colors = existing.Title switch
-                {
-                    var t when string.Equals(t, "Topographic Field", StringComparison.OrdinalIgnoreCase) => ("#FF5A36", "#2AD88E"),
-                    var t when string.Equals(t, "Solaris Twilight", StringComparison.OrdinalIgnoreCase) => ("#F5A524", "#3898FF"),
-                    var t when string.Equals(t, "Braun Studio Clock", StringComparison.OrdinalIgnoreCase) => ("#FF5A36", "#F3F1EA"),
-                    var t when string.Equals(t, "Kinetic Dot Matrix", StringComparison.OrdinalIgnoreCase) => ("#3898FF", "#2AD88E"),
-                    _ => null
-                };
+            if (existing.Kind != WallpaperKind.Web || string.IsNullOrWhiteSpace(existing.FolderPath) || !Directory.Exists(existing.FolderPath))
+                continue;
 
-                if (colors is var (cPrimary, cSecondary))
-                {
-                    string previewPath = Path.Combine(existing.FolderPath, "preview.png");
-                    RenderScenePosterPng(previewPath, existing.Title, cPrimary, cSecondary, w: 640, h: 400);
-                    try { File.Copy(previewPath, AppPaths.GetPosterCachePath(existing.Id), overwrite: true); } catch { }
-                    if (!string.Equals(existing.CustomPosterPath, previewPath, StringComparison.OrdinalIgnoreCase))
-                    {
-                        existing.CustomPosterPath = previewPath;
-                        upgradedExisting = true;
-                    }
-                }
+            StarterSpec? match = specs.FirstOrDefault(s => string.Equals(s.Title, existing.Title, StringComparison.OrdinalIgnoreCase));
+            if (match is not null)
+            {
+                WritePackageFiles(existing.FolderPath, match);
+                upgradedExisting = true;
+
+                string previewPath = Path.Combine(existing.FolderPath, "preview.png");
+                RenderScenePosterPng(previewPath, match.Title, match.PrimaryHex, match.SecondaryHex, w: 640, h: 400);
+                try { File.Copy(previewPath, AppPaths.GetPosterCachePath(existing.Id), overwrite: true); } catch { }
+
+                if (!string.Equals(existing.CustomPosterPath, previewPath, StringComparison.OrdinalIgnoreCase))
+                    existing.CustomPosterPath = previewPath;
+                if (existing.IsInteractive != match.IsInteractive)
+                    existing.IsInteractive = match.IsInteractive;
+                if (match.SuppressClock && !existing.SuppressDesktopClock)
+                    existing.SuppressDesktopClock = true;
+                if (!match.IncludeMotionSpeed)
+                    _ = existing.Properties.Remove("motionSpeed");
+            }
+            else if (!existing.IsInteractive && ManifestLoader.DetectWebInteractivity(existing.FolderPath, existing.EntryFile))
+            {
+                existing.IsInteractive = true;
+                upgradedExisting = true;
             }
         }
 
@@ -8894,88 +8958,60 @@ public static class StarterSceneSeeder
                 await service.DeleteWallpaperZeroLockAsync(old.Id, deleteLibraryFiles: true);
         }
 
-        WallpaperItem? first = await SeedWebSceneAsync(
-            service,
-            title: "Topographic Field",
-            primaryHex: "#FF5A36",
-            secondaryHex: "#2AD88E",
-            favorite: true,
-            suppressDesktopClock: false,
-            scaleLabel: "Contour Density",
-            html: BuildTopographicWebGlHtml());
-
-        _ = await SeedWebSceneAsync(
-            service,
-            title: "Solaris Twilight",
-            primaryHex: "#F5A524",
-            secondaryHex: "#3898FF",
-            favorite: true,
-            suppressDesktopClock: false,
-            scaleLabel: "Sun Elevation",
-            html: BuildSolarisWebGlHtml());
-
-        _ = await SeedWebSceneAsync(
-            service,
-            title: "Braun Studio Clock",
-            primaryHex: "#FF5A36",
-            secondaryHex: "#F3F1EA",
-            favorite: false,
-            suppressDesktopClock: true,
-            scaleLabel: "Dial Scale",
-            html: BuildStudioClockHtml());
-
-        _ = await SeedWebSceneAsync(
-            service,
-            title: "Kinetic Dot Matrix",
-            primaryHex: "#3898FF",
-            secondaryHex: "#2AD88E",
-            favorite: false,
-            suppressDesktopClock: false,
-            scaleLabel: "Matrix Density",
-            html: BuildDotMatrixHtml());
+        WallpaperItem? first = null;
+        foreach (StarterSpec spec in specs)
+        {
+            WallpaperItem? seeded = await SeedWebSceneAsync(service, spec);
+            first ??= seeded;
+        }
 
         _ = await SeedStillWallpaperAsync(service, "Obsidian Dunes");
 
         if (first is not null && string.IsNullOrWhiteSpace(service.Config.DefaultWallpaperId))
             _ = await service.ActivateWallpaperAsync(first.Id);
+        else if (upgradedExisting && !string.IsNullOrWhiteSpace(service.Config.DefaultWallpaperId))
+            _ = await service.ActivateWallpaperAsync(service.Config.DefaultWallpaperId);
 
         File.WriteAllText(markerPath, "ok");
     }
 
-    private static async Task<WallpaperItem?> SeedWebSceneAsync(
-        LibraryManagerService service,
-        string title,
-        string primaryHex,
-        string secondaryHex,
-        bool favorite,
-        bool suppressDesktopClock,
-        string scaleLabel,
-        string html)
+    private static void WritePackageFiles(string targetDir, StarterSpec spec)
     {
-        if (service.Config.Wallpapers.Any(w => string.Equals(w.Title, title, StringComparison.OrdinalIgnoreCase)))
+        string suppressJson = spec.SuppressClock ? "true" : "false";
+        string interactiveJson = spec.IsInteractive ? "true" : "false";
+
+        File.WriteAllText(
+            Path.Combine(targetDir, "auradesk.json"),
+            "{\"title\":\"" + spec.Title + "\",\"entryFile\":\"index.html\",\"targetFps\":60,\"suppressDesktopClock\":" + suppressJson + ",\"isInteractive\":" + interactiveJson + "}");
+
+        string propsJson = spec.IncludeMotionSpeed
+            ? "{\n" +
+              "  \"accentColor\": { \"type\": \"color\", \"text\": \"Accent Color\", \"value\": \"" + spec.PrimaryHex + "\" },\n" +
+              "  \"motionSpeed\": { \"type\": \"slider\", \"text\": \"Motion Speed\", \"min\": 10, \"max\": 100, \"step\": 5, \"value\": 45 },\n" +
+              "  \"detailScale\": { \"type\": \"slider\", \"text\": \"" + spec.ScaleLabel + "\", \"min\": 20, \"max\": 100, \"step\": 5, \"value\": 55 }\n" +
+              "}"
+            : "{\n" +
+              "  \"accentColor\": { \"type\": \"color\", \"text\": \"Accent Color\", \"value\": \"" + spec.PrimaryHex + "\" },\n" +
+              "  \"detailScale\": { \"type\": \"slider\", \"text\": \"" + spec.ScaleLabel + "\", \"min\": 20, \"max\": 100, \"step\": 5, \"value\": 55 }\n" +
+              "}";
+
+        File.WriteAllText(Path.Combine(targetDir, "Properties.json"), propsJson);
+        File.WriteAllText(Path.Combine(targetDir, "index.html"), spec.BuildHtml());
+    }
+
+    private static async Task<WallpaperItem?> SeedWebSceneAsync(LibraryManagerService service, StarterSpec spec)
+    {
+        if (service.Config.Wallpapers.Any(w => string.Equals(w.Title, spec.Title, StringComparison.OrdinalIgnoreCase)))
             return null;
 
         string tempPkg = Path.Combine(Path.GetTempPath(), $"auradesk_v3_{Guid.NewGuid():N}");
         Directory.CreateDirectory(tempPkg);
         try
         {
-            string suppressJson = suppressDesktopClock ? "true" : "false";
-            File.WriteAllText(Path.Combine(tempPkg, "auradesk.json"),
-                $$"""{"title":"{{title}}","entryFile":"index.html","targetFps":60,"suppressDesktopClock":{{suppressJson}}}""");
-
-            File.WriteAllText(Path.Combine(tempPkg, "Properties.json"),
-                $$"""
-                {
-                  "accentColor": { "type": "color", "text": "Accent Color", "value": "{{primaryHex}}" },
-                  "motionSpeed": { "type": "slider", "text": "Motion Speed", "min": 10, "max": 100, "step": 5, "value": 45 },
-                  "detailScale": { "type": "slider", "text": "{{scaleLabel}}", "min": 20, "max": 100, "step": 5, "value": 55 }
-                }
-                """);
-
-            File.WriteAllText(Path.Combine(tempPkg, "index.html"), html);
+            WritePackageFiles(tempPkg, spec);
 
             string posterTmp = Path.Combine(tempPkg, "preview.png");
-            RenderScenePosterPng(posterTmp, title, primaryHex, secondaryHex, w: 640, h: 400);
+            RenderScenePosterPng(posterTmp, spec.Title, spec.PrimaryHex, spec.SecondaryHex, w: 640, h: 400);
 
             WallpaperItem? item = await service.ImportPackageDirectoryAsync(tempPkg);
             if (item is not null)
@@ -8985,8 +9021,9 @@ public static class StarterSceneSeeder
                 _ = service.MutateWallpaper(item.Id, w =>
                 {
                     w.Author = "Built-in";
-                    w.IsFavorite = favorite;
-                    w.SuppressDesktopClock = suppressDesktopClock;
+                    w.IsFavorite = spec.Favorite;
+                    w.SuppressDesktopClock = spec.SuppressClock;
+                    w.IsInteractive = spec.IsInteractive;
                     w.CustomPosterPath = installedPoster;
                 });
             }
@@ -9112,176 +9149,199 @@ public static class StarterSceneSeeder
         enc.Save(fs);
     }
 
-    private static string BuildTopographicWebGlHtml() => """
-        <!DOCTYPE html><html><head><meta charset="utf-8">
-        <style>html,body,canvas{margin:0;width:100%;height:100%;overflow:hidden;background:#0B0E13}</style></head>
-        <body><canvas id="g"></canvas><script>
-        const cv=document.getElementById('g'),gl=cv.getContext('webgl2',{antialias:false,depth:false});
-        let col=[1.0,0.35,0.21],spd=0.45,scl=0.55,t0=performance.now();
-        const parseCol=s=>{
-          const d=document.createElement('div');d.style.color=s;document.body.appendChild(d);
-          const m=getComputedStyle(d).color.match(/\d+/g);d.remove();
-          if(m)col=[+m[0]/255,+m[1]/255,+m[2]/255];
-        };
-        window.auraPropertyListener=(k,v)=>{
-          if(k==='accentColor')parseCol(v);
-          else if(k==='motionSpeed')spd=Math.max(0.08,parseFloat(v)/100);
-          else if(k==='detailScale')scl=Math.max(0.15,parseFloat(v)/100);
-        };
-        const vs=`#version 300 es
-        in vec2 p;void main(){gl_Position=vec4(p,0,1);}`;
-        const fs=`#version 300 es
-        precision highp float;
-        uniform vec2 uR;uniform float uT,uS;uniform vec3 uC;out vec4 o;
-        float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-        float n(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);
-          return mix(mix(h(i),h(i+vec2(1,0)),u.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),u.x),u.y);}
-        float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n(p);p*=2.03;a*=.5;}return v;}
-        void main(){
-          vec2 uv=(gl_FragCoord.xy-.5*uR)/min(uR.x,uR.y);
-          float e=fbm(uv*(2.2+uS*3.8)+vec2(uT*.12,-uT*.08));
-          float lines=abs(fract(e*14.)-.5);
-          float iso=smoothstep(.09,.015,lines);
-          float major=smoothstep(.04,.008,abs(fract(e*3.5)-.5));
-          vec3 bg=mix(vec3(.043,.055,.075),vec3(.078,.102,.138),uv.y+.5);
-          vec3 c=bg+uC*(major*.68+iso*.18)+vec3(.16,.84,.55)*(iso*.14);
-          c+=(h(gl_FragCoord.xy+uT)-.5)/255.;
-          o=vec4(c,1);
-        }`;
-        const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x;};
-        const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
-        const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
-        gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-        const uR=gl.getUniformLocation(pr,'uR'),uT=gl.getUniformLocation(pr,'uT'),uS=gl.getUniformLocation(pr,'uS'),uC=gl.getUniformLocation(pr,'uC');
-        const rz=()=>{cv.width=innerWidth;cv.height=innerHeight;gl.viewport(0,0,cv.width,cv.height);};addEventListener('resize',rz);rz();
-        function frame(now){
-          gl.uniform2f(uR,cv.width,cv.height);gl.uniform1f(uT,(now-t0)*0.001*spd);gl.uniform1f(uS,scl);gl.uniform3fv(uC,col);
-          gl.drawArrays(gl.TRIANGLES,0,3);requestAnimationFrame(frame);
-        }
-        requestAnimationFrame(frame);
-        </script></body></html>
-        """;
+    public static string BuildTopographicWebGlHtml() =>
+        "<!DOCTYPE html><html><head><meta charset=\"utf-8\">" +
+        "<style>html,body,canvas{margin:0;width:100%;height:100%;overflow:hidden;background:#0B0E13}</style></head>" +
+        "<body><canvas id=\"g\"></canvas><script>" +
+        "const cv=document.getElementById('g'),gl=cv.getContext('webgl2',{antialias:false,depth:false});" +
+        "let col=[1.0,0.35,0.21],spd=0.45,scl=0.55,t0=performance.now(),lastNow=t0;" +
+        "let tx=0.5,ty=0.5,mx=0.5,my=0.5,mActive=false,mStrength=0,lastMoveAt=0;" +
+        "const parseCol=s=>{const d=document.createElement('div');d.style.color=s;document.body.appendChild(d);const m=getComputedStyle(d).color.match(/\\d+/g);d.remove();if(m)col=[+m[0]/255,+m[1]/255,+m[2]/255];};" +
+        "window.auraPropertyListener=(k,v)=>{if(k==='accentColor')parseCol(v);else if(k==='motionSpeed')spd=Math.max(0.08,parseFloat(v)/100);else if(k==='detailScale')scl=Math.max(0.15,parseFloat(v)/100);};" +
+        "window.auraCursorListener=(x,y,nx,ny,act)=>{mActive=act;if(act){if(!mStrength){mx=nx;my=1-ny;}tx=nx;ty=1-ny;lastMoveAt=performance.now();}};" +
+        "const vs='#version 300 es\\nin vec2 p;void main(){gl_Position=vec4(p,0,1);}';" +
+        "const fs='#version 300 es\\nprecision highp float;\\nuniform vec2 uR,uM;uniform float uT,uS,uMA;uniform vec3 uC;out vec4 o;\\n" +
+        "float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\\n" +
+        "float n(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),u.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),u.x),u.y);}\\n" +
+        "float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n(p);p*=2.03;a*=.5;}return v;}\\n" +
+        "void main(){\\n" +
+        "  float minDim=min(uR.x,uR.y);\\n" +
+        "  vec2 uv=(gl_FragCoord.xy-.5*uR)/minDim;\\n" +
+        "  vec2 mUv=(uM*uR-.5*uR)/minDim;\\n" +
+        "  vec2 d=uv-mUv;\\n" +
+        "  float swell=uMA*0.17*exp(-dot(d,d)*15.0);\\n" +
+        "  float e=fbm(uv*(2.2+uS*3.8)+vec2(uT*.12,-uT*.08))+swell;\\n" +
+        "  float lines=abs(fract(e*14.)-.5);\\n" +
+        "  float iso=smoothstep(.09,.015,lines);\\n" +
+        "  float major=smoothstep(.04,.008,abs(fract(e*3.5)-.5));\\n" +
+        "  vec3 bg=mix(vec3(.043,.055,.075),vec3(.078,.102,.138),uv.y+.5);\\n" +
+        "  vec3 c=bg+uC*(major*.68+iso*.18)+vec3(.16,.84,.55)*(iso*.14);\\n" +
+        "  c+=(h(gl_FragCoord.xy+uT)-.5)/255.;\\n" +
+        "  o=vec4(c,1);\\n" +
+        "}';" +
+        "const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x;};" +
+        "const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);" +
+        "const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);" +
+        "gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);" +
+        "const uR=gl.getUniformLocation(pr,'uR'),uT=gl.getUniformLocation(pr,'uT'),uS=gl.getUniformLocation(pr,'uS'),uC=gl.getUniformLocation(pr,'uC'),uM=gl.getUniformLocation(pr,'uM'),uMA=gl.getUniformLocation(pr,'uMA');" +
+        "const rz=()=>{cv.width=innerWidth;cv.height=innerHeight;gl.viewport(0,0,cv.width,cv.height);};addEventListener('resize',rz);rz();" +
+        "function frame(now){" +
+        "  const dt=Math.min(0.08,(now-lastNow)*0.001);lastNow=now;" +
+        "  const idleSec=(now-lastMoveAt)*0.001;" +
+        "  const target=mActive?(idleSec>2.2?0.32:1.0):0.0;" +
+        "  mStrength+=(target-mStrength)*Math.min(1,dt*4.5);" +
+        "  mx+=(tx-mx)*Math.min(1,dt*8.5);my+=(ty-my)*Math.min(1,dt*8.5);" +
+        "  gl.uniform2f(uR,cv.width,cv.height);gl.uniform1f(uT,(now-t0)*0.001*spd);gl.uniform1f(uS,scl);gl.uniform3fv(uC,col);gl.uniform2f(uM,mx,my);gl.uniform1f(uMA,mStrength);" +
+        "  gl.drawArrays(gl.TRIANGLES,0,3);requestAnimationFrame(frame);" +
+        "}" +
+        "requestAnimationFrame(frame);</script></body></html>";
 
-    private static string BuildSolarisWebGlHtml() => """
-        <!DOCTYPE html><html><head><meta charset="utf-8">
-        <style>html,body,canvas{margin:0;width:100%;height:100%;overflow:hidden;background:#0B0E13}</style></head>
-        <body><canvas id="g"></canvas><script>
-        const cv=document.getElementById('g'),gl=cv.getContext('webgl2',{antialias:false,depth:false});
-        let col=[0.96,0.65,0.14],spd=0.45,elev=0.55,t0=performance.now();
-        const parseCol=s=>{
-          const d=document.createElement('div');d.style.color=s;document.body.appendChild(d);
-          const m=getComputedStyle(d).color.match(/\d+/g);d.remove();
-          if(m)col=[+m[0]/255,+m[1]/255,+m[2]/255];
-        };
-        window.auraPropertyListener=(k,v)=>{
-          if(k==='accentColor')parseCol(v);
-          else if(k==='motionSpeed')spd=Math.max(0.08,parseFloat(v)/100);
-          else if(k==='detailScale')elev=Math.max(0.15,parseFloat(v)/100);
-        };
-        const vs=`#version 300 es
-        in vec2 p;void main(){gl_Position=vec4(p,0,1);}`;
-        const fs=`#version 300 es
-        precision highp float;
-        uniform vec2 uR;uniform float uT,uE;uniform vec3 uC;out vec4 o;
-        float h(vec2 p){return fract(sin(dot(p,vec2(91.7,241.3)))*43758.54);}
-        void main(){
-          vec2 uv=(gl_FragCoord.xy-.5*uR)/uR.y;
-          float hy=-.08+(uE-.5)*.22;
-          vec2 sun=vec2(0.,hy+.09);
-          float d=length(uv-sun);
-          vec3 sky=mix(vec3(.07,.10,.16),vec3(.035,.045,.07),clamp(uv.y+.5,0.,1.));
-          sky+=uC*(.26/(d*3.4+.12));
-          float disc=smoothstep(.125,.118,d);
-          float scan=step(.18,fract((uv.y-sun.y)*42.));
-          vec3 c=sky+uC*disc*mix(1.,scan,smoothstep(sun.y+.04,sun.y-.11,uv.y));
-          if(uv.y<hy){
-            float depth=hy-uv.y;
-            float wave=sin(uv.x*28./(depth+.04)+uT*3.2)*sin(depth*65.-uT*2.4);
-            float refl=exp(-abs(uv.x+wave*.035)*7.5)*exp(-depth*3.2);
-            c=mix(vec3(.028,.038,.058),uC*.85,clamp(refl*.75,0.,1.));
-          }
-          c+=(h(gl_FragCoord.xy+uT)-.5)/255.;
-          o=vec4(c,1);
-        }`;
-        const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x;};
-        const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
-        const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
-        gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-        const uR=gl.getUniformLocation(pr,'uR'),uT=gl.getUniformLocation(pr,'uT'),uE=gl.getUniformLocation(pr,'uE'),uC=gl.getUniformLocation(pr,'uC');
-        const rz=()=>{cv.width=innerWidth;cv.height=innerHeight;gl.viewport(0,0,cv.width,cv.height);};addEventListener('resize',rz);rz();
-        function frame(now){
-          gl.uniform2f(uR,cv.width,cv.height);gl.uniform1f(uT,(now-t0)*0.001*spd);gl.uniform1f(uE,elev);gl.uniform3fv(uC,col);
-          gl.drawArrays(gl.TRIANGLES,0,3);requestAnimationFrame(frame);
-        }
-        requestAnimationFrame(frame);
-        </script></body></html>
-        """;
+    public static string BuildSolarisWebGlHtml() =>
+        "<!DOCTYPE html><html><head><meta charset=\"utf-8\">" +
+        "<style>html,body,canvas{margin:0;width:100%;height:100%;overflow:hidden;background:#0B0E13}</style></head>" +
+        "<body><canvas id=\"g\"></canvas><script>" +
+        "const cv=document.getElementById('g'),gl=cv.getContext('webgl2',{antialias:false,depth:false});" +
+        "let col=[0.96,0.65,0.14],spd=0.45,elev=0.55,t0=performance.now(),lastNow=t0;" +
+        "let tx=0.5,ty=0.25,wx=0.5,wy=0.25,stir=0,prevNx=0.5,wasAct=false;" +
+        "const parseCol=s=>{const d=document.createElement('div');d.style.color=s;document.body.appendChild(d);const m=getComputedStyle(d).color.match(/\\d+/g);d.remove();if(m)col=[+m[0]/255,+m[1]/255,+m[2]/255];};" +
+        "window.auraPropertyListener=(k,v)=>{if(k==='accentColor')parseCol(v);else if(k==='motionSpeed')spd=Math.max(0.08,parseFloat(v)/100);else if(k==='detailScale')elev=Math.max(0.15,parseFloat(v)/100);};" +
+        "window.auraCursorListener=(x,y,nx,ny,act)=>{" +
+        "  const glY=1-ny;const hy=0.42+(elev-0.5)*0.22;" +
+        "  if(act&&glY<hy){" +
+        "    const d=wasAct?Math.hypot(nx-prevNx,glY-ty):0;" +
+        "    tx=nx;ty=glY;prevNx=nx;wasAct=true;" +
+        "    stir=Math.min(1.0,stir+Math.min(0.32,d*8.5+0.03));" +
+        "  }else{wasAct=false;}" +
+        "};" +
+        "const vs='#version 300 es\\nin vec2 p;void main(){gl_Position=vec4(p,0,1);}';" +
+        "const fs='#version 300 es\\nprecision highp float;\\nuniform vec2 uR,uW;uniform float uT,uE,uWA;uniform vec3 uC;out vec4 o;\\n" +
+        "float h(vec2 p){return fract(sin(dot(p,vec2(91.7,241.3)))*43758.54);}\\n" +
+        "void main(){\\n" +
+        "  vec2 uv=(gl_FragCoord.xy-.5*uR)/uR.y;\\n" +
+        "  float hy=-.08+(uE-.5)*.22;\\n" +
+        "  vec2 sun=vec2(0.,hy+.09);\\n" +
+        "  float d=length(uv-sun);\\n" +
+        "  vec3 sky=mix(vec3(.07,.10,.16),vec3(.035,.045,.07),clamp(uv.y+.5,0.,1.));\\n" +
+        "  sky+=uC*(.26/(d*3.4+.12));\\n" +
+        "  float disc=smoothstep(.125,.118,d);\\n" +
+        "  float scan=step(.18,fract((uv.y-sun.y)*42.));\\n" +
+        "  vec3 c=sky+uC*disc*mix(1.,scan,smoothstep(sun.y+.04,sun.y-.11,uv.y));\\n" +
+        "  if(uv.y<hy){\\n" +
+        "    float depth=hy-uv.y;\\n" +
+        "    float wave=sin(uv.x*28./(depth+.04)+uT*3.2)*sin(depth*65.-uT*2.4);\\n" +
+        "    float wakeX=0.,glint=0.;\\n" +
+        "    if(uWA>0.002){\\n" +
+        "      vec2 cUv=(uW*uR-.5*uR)/uR.y;\\n" +
+        "      float cDepth=max(0.012,hy-cUv.y);\\n" +
+        "      float z=1./(depth+.04),cz=1./(cDepth+.04);\\n" +
+        "      vec2 pPlane=vec2(uv.x*z*.32,z*.18);\\n" +
+        "      vec2 cPlane=vec2(cUv.x*cz*.32,cz*.18);\\n" +
+        "      float r=length(pPlane-cPlane);\\n" +
+        "      float env=uWA*exp(-r*1.85)*smoothstep(0.0,0.03,depth);\\n" +
+        "      float rip=sin(r*16.0-uT*5.4)*env;\\n" +
+        "      wakeX=rip*0.042;\\n" +
+        "      glint=max(0.,rip)*0.34*exp(-depth*2.2);\\n" +
+        "    }\\n" +
+        "    float refl=exp(-abs(uv.x+wave*.035+wakeX)*7.5)*exp(-depth*3.2);\\n" +
+        "    c=mix(vec3(.028,.038,.058),uC*.85,clamp(refl*.75+glint,0.,1.));\\n" +
+        "  }\\n" +
+        "  c+=(h(gl_FragCoord.xy+uT)-.5)/255.;\\n" +
+        "  o=vec4(c,1);\\n" +
+        "}';" +
+        "const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x;};" +
+        "const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);" +
+        "const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);" +
+        "gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);" +
+        "const uR=gl.getUniformLocation(pr,'uR'),uT=gl.getUniformLocation(pr,'uT'),uE=gl.getUniformLocation(pr,'uE'),uC=gl.getUniformLocation(pr,'uC'),uW=gl.getUniformLocation(pr,'uW'),uWA=gl.getUniformLocation(pr,'uWA');" +
+        "const rz=()=>{cv.width=innerWidth;cv.height=innerHeight;gl.viewport(0,0,cv.width,cv.height);};addEventListener('resize',rz);rz();" +
+        "function frame(now){" +
+        "  const dt=Math.min(0.08,(now-lastNow)*0.001);lastNow=now;" +
+        "  stir*=Math.exp(-dt*1.55);if(stir<0.001)stir=0;" +
+        "  wx+=(tx-wx)*Math.min(1,dt*6.5);wy+=(ty-wy)*Math.min(1,dt*6.5);" +
+        "  gl.uniform2f(uR,cv.width,cv.height);gl.uniform1f(uT,(now-t0)*0.001*spd);gl.uniform1f(uE,elev);gl.uniform3fv(uC,col);gl.uniform2f(uW,wx,wy);gl.uniform1f(uWA,stir);" +
+        "  gl.drawArrays(gl.TRIANGLES,0,3);requestAnimationFrame(frame);" +
+        "}" +
+        "requestAnimationFrame(frame);</script></body></html>";
 
-    private static string BuildStudioClockHtml() => """
-        <!DOCTYPE html><html><head><meta charset="utf-8">
-        <style>html,body,canvas{margin:0;width:100%;height:100%;overflow:hidden;background:#0D1117}</style></head>
-        <body><canvas id="c"></canvas><script>
-        const c=document.getElementById('c'),x=c.getContext('2d');
-        let accent='#FF5A36',scl=0.55;
-        const rz=()=>{c.width=innerWidth;c.height=innerHeight;};addEventListener('resize',rz);rz();
-        window.auraPropertyListener=(k,v)=>{if(k==='accentColor')accent=v;else if(k==='detailScale')scl=Math.max(0.25,parseFloat(v)/100);};
-        function draw(){
-          x.fillStyle='#0D1117';x.fillRect(0,0,c.width,c.height);
-          const cx=c.width*.5,cy=c.height*.5,r=Math.min(c.width,c.height)*(.18+scl*.18);
-          x.beginPath();x.arc(cx,cy,r+14,0,Math.PI*2);x.fillStyle='#141A24';x.fill();
-          x.lineWidth=1.5;x.strokeStyle='#283344';x.stroke();
-          for(let i=0;i<60;i++){
-            const a=(i*6-90)*Math.PI/180,maj=i%5===0;
-            x.beginPath();x.moveTo(cx+Math.cos(a)*(r-(maj?14:6)),cy+Math.sin(a)*(r-(maj?14:6)));
-            x.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);
-            x.strokeStyle=maj?'#B0BAC9':'#374458';x.lineWidth=maj?2.2:1;x.stroke();
-          }
-          const d=new Date(),sec=d.getSeconds()+d.getMilliseconds()/1000,min=d.getMinutes()+sec/60,hr=(d.getHours()%12)+min/60;
-          const hand=(ang,len,w,col)=>{
-            x.beginPath();x.moveTo(cx-Math.cos(ang)*16,cy-Math.sin(ang)*16);
-            x.lineTo(cx+Math.cos(ang)*len,cy+Math.sin(ang)*len);
-            x.strokeStyle=col;x.lineWidth=w;x.lineCap='round';x.stroke();
-          };
-          hand((hr*30-90)*Math.PI/180,r*.54,4.5,'#F3F1EA');
-          hand((min*6-90)*Math.PI/180,r*.78,3.2,'#F3F1EA');
-          hand((sec*6-90)*Math.PI/180,r*.86,1.8,accent);
-          x.beginPath();x.arc(cx,cy,5.5,0,Math.PI*2);x.fillStyle=accent;x.fill();
-          requestAnimationFrame(draw);
-        }
-        requestAnimationFrame(draw);
-        </script></body></html>
-        """;
+    private static string BuildStudioClockHtml() =>
+        "<!DOCTYPE html><html><head><meta charset=\"utf-8\">" +
+        "<style>html,body,canvas{margin:0;width:100%;height:100%;overflow:hidden;background:#0D1117}</style></head>" +
+        "<body><canvas id=\"c\"></canvas><script>" +
+        "const c=document.getElementById('c'),x=c.getContext('2d');" +
+        "let accent='#FF5A36',scl=0.55;" +
+        "const rz=()=>{c.width=innerWidth;c.height=innerHeight;};addEventListener('resize',rz);rz();" +
+        "window.auraPropertyListener=(k,v)=>{if(k==='accentColor')accent=v;else if(k==='detailScale')scl=Math.max(0.25,parseFloat(v)/100);};" +
+        "function draw(){" +
+        "  x.fillStyle='#0D1117';x.fillRect(0,0,c.width,c.height);" +
+        "  const cx=c.width*.5,cy=c.height*.5,r=Math.min(c.width,c.height)*(.18+scl*.18);" +
+        "  x.beginPath();x.arc(cx,cy,r+14,0,Math.PI*2);x.fillStyle='#141A24';x.fill();" +
+        "  x.lineWidth=1.5;x.strokeStyle='#283344';x.stroke();" +
+        "  for(let i=0;i<60;i++){" +
+        "    const a=(i*6-90)*Math.PI/180,maj=i%5===0;" +
+        "    x.beginPath();x.moveTo(cx+Math.cos(a)*(r-(maj?14:6)),cy+Math.sin(a)*(r-(maj?14:6)));" +
+        "    x.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);" +
+        "    x.strokeStyle=maj?'#B0BAC9':'#374458';x.lineWidth=maj?2.2:1;x.stroke();" +
+        "  }" +
+        "  const d=new Date(),sec=d.getSeconds()+d.getMilliseconds()/1000,min=d.getMinutes()+sec/60,hr=(d.getHours()%12)+min/60;" +
+        "  const hand=(ang,len,w,col)=>{" +
+        "    x.beginPath();x.moveTo(cx-Math.cos(ang)*16,cy-Math.sin(ang)*16);" +
+        "    x.lineTo(cx+Math.cos(ang)*len,cy+Math.sin(ang)*len);" +
+        "    x.strokeStyle=col;x.lineWidth=w;x.lineCap='round';x.stroke();" +
+        "  };" +
+        "  hand((hr*30-90)*Math.PI/180,r*.54,4.5,'#F3F1EA');" +
+        "  hand((min*6-90)*Math.PI/180,r*.78,3.2,'#F3F1EA');" +
+        "  hand((sec*6-90)*Math.PI/180,r*.86,1.8,accent);" +
+        "  x.beginPath();x.arc(cx,cy,5.5,0,Math.PI*2);x.fillStyle=accent;x.fill();" +
+        "  requestAnimationFrame(draw);" +
+        "}" +
+        "requestAnimationFrame(draw);</script></body></html>";
 
-    private static string BuildDotMatrixHtml() => """
-        <!DOCTYPE html><html><head><meta charset="utf-8">
-        <style>html,body,canvas{margin:0;width:100%;height:100%;overflow:hidden;background:#0B0E13}</style></head>
-        <body><canvas id="c"></canvas><script>
-        const c=document.getElementById('c'),x=c.getContext('2d');
-        let accent='#3898FF',spd=0.45,dens=0.55,t=0;
-        const rz=()=>{c.width=innerWidth;c.height=innerHeight;};addEventListener('resize',rz);rz();
-        window.auraPropertyListener=(k,v)=>{
-          if(k==='accentColor')accent=v;
-          else if(k==='motionSpeed')spd=Math.max(0.1,parseFloat(v)/100);
-          else if(k==='detailScale')dens=Math.max(0.2,parseFloat(v)/100);
-        };
-        function draw(){
-          t+=0.025*spd;x.fillStyle='#0B0E13';x.fillRect(0,0,c.width,c.height);
-          const step=Math.round(46-dens*22),cx=c.width*.5,cy=c.height*.5;
-          for(let py=step;py<c.height;py+=step){
-            for(let px=step;px<c.width;px+=step){
-              const dist=Math.hypot(px-cx,py-cy)*0.012;
-              const w=(Math.sin(dist-t)+Math.cos((px-py)*0.006+t*.7))*.5;
-              const act=Math.max(0,w);
-              x.beginPath();x.arc(px,py,1.3+act*2.6,0,Math.PI*2);
-              x.fillStyle=act>0.42?accent:'rgba(140,155,176,'+(0.12+act*0.35)+')';
-              x.fill();
-            }
-          }
-          requestAnimationFrame(draw);
-        }
-        requestAnimationFrame(draw);
-        </script></body></html>
-        """;
+    private static string BuildDotMatrixHtml() =>
+        "<!DOCTYPE html><html><head><meta charset=\"utf-8\">" +
+        "<style>html,body,canvas{margin:0;width:100%;height:100%;overflow:hidden;background:#0B0E13}</style></head>" +
+        "<body><canvas id=\"c\"></canvas><script>" +
+        "const c=document.getElementById('c'),x=c.getContext('2d');" +
+        "let accent='#3898FF',spd=0.45,dens=0.55,t=0,lastNow=performance.now();" +
+        "const trail=[];let prevX=-1,prevY=-1,wasAct=false;" +
+        "const rz=()=>{c.width=innerWidth;c.height=innerHeight;};addEventListener('resize',rz);rz();" +
+        "window.auraPropertyListener=(k,v)=>{if(k==='accentColor')accent=v;else if(k==='motionSpeed')spd=Math.max(0.1,parseFloat(v)/100);else if(k==='detailScale')dens=Math.max(0.2,parseFloat(v)/100);};" +
+        "window.auraCursorListener=(px,py,nx,ny,act)=>{" +
+        "  if(!act){wasAct=false;return;}" +
+        "  if(wasAct){" +
+        "    const move=Math.hypot(px-prevX,py-prevY);" +
+        "    if(move>3){" +
+        "      const e=Math.min(1,0.35+move*0.025);" +
+        "      trail.push({x:px,y:py,e});" +
+        "      if(trail.length>14)trail.shift();" +
+        "      prevX=px;prevY=py;" +
+        "    }" +
+        "  }else{prevX=px;prevY=py;wasAct=true;}" +
+        "};" +
+        "function draw(now){" +
+        "  const dt=Math.min(0.08,(now-lastNow)*0.001);lastNow=now;" +
+        "  t+=dt*1.5*spd;x.fillStyle='#0B0E13';x.fillRect(0,0,c.width,c.height);" +
+        "  const decay=Math.exp(-dt*3.4);" +
+        "  for(let i=trail.length-1;i>=0;i--){trail[i].e*=decay;if(trail[i].e<0.03)trail.splice(i,1);}" +
+        "  const step=Math.round(46-dens*22),cx=c.width*.5,cy=c.height*.5,invR2=1/(step*step*7.5);" +
+        "  for(let py=step;py<c.height;py+=step){" +
+        "    for(let px=step;px<c.width;px+=step){" +
+        "      const dist=Math.hypot(px-cx,py-cy)*0.012;" +
+        "      const w=(Math.sin(dist-t)+Math.cos((px-py)*0.006+t*.7))*.5;" +
+        "      let boost=0;" +
+        "      for(let k=0;k<trail.length;k++){" +
+        "        const dx=px-trail[k].x,dy=py-trail[k].y;" +
+        "        const b=trail[k].e*Math.exp(-(dx*dx+dy*dy)*invR2);" +
+        "        if(b>boost)boost=b;" +
+        "      }" +
+        "      const act=Math.min(1,Math.max(0,w)+boost*0.75);" +
+        "      x.beginPath();x.arc(px,py,1.3+act*2.6+boost*1.1,0,Math.PI*2);" +
+        "      x.fillStyle=(act>0.42||boost>0.22)?accent:'rgba(140,155,176,'+(0.12+act*0.35)+')';" +
+        "      x.fill();" +
+        "    }" +
+        "  }" +
+        "  requestAnimationFrame(draw);" +
+        "}" +
+        "requestAnimationFrame(draw);</script></body></html>";
 }
 
 --------------------------------------------------------------------
@@ -10007,7 +10067,7 @@ public sealed class WallpaperCardViewModel : INotifyPropertyChanged
         Model.Kind == WallpaperKind.StaticImage
             ? "Still Image  \u2022  0% GPU"
             : (IsShader
-                ? (Model.Properties.Count > 0 ? $"Interactive Scene  \u2022  {Model.Properties.Count} Controls" : "Interactive Scene")
+                ? (Model.Properties.Count > 0 ? $"{Model.WebSceneTypeLabel}  \u2022  {Model.Properties.Count} Controls" : Model.WebSceneTypeLabel)
                 : (NeedsOptimization
                     ? $"Video  \u2022  {Model.TargetFps} FPS"
                     : (Model.HasPreservedAudio
@@ -11614,6 +11674,7 @@ public sealed class NativeAuraManifest
     public string? PosterFile { get; set; }
     public bool AllowExternalNetwork { get; set; }
     public bool SuppressDesktopClock { get; set; }
+    public bool? IsInteractive { get; set; }
     public int? TargetFps { get; set; }
 }
 
@@ -11635,10 +11696,21 @@ public sealed class WallpaperEngineProjectDto
 
 public static class ManifestLoader
 {
+    private static readonly string[] InteractiveTokens =
+    [
+        "auraCursorListener",
+        "pointermove",
+        "mousemove",
+        "onmousemove",
+        "onpointermove"
+    ];
+
     public static WallpaperItem? TryLoadFromDirectory(string directoryPath, bool allowInferredSingleEntry = false)
     {
         if (!Directory.Exists(directoryPath)) return null;
+
         WallpaperItem? item = null;
+        bool? explicitInteractive = null;
 
         string auraManifest = Path.Combine(directoryPath, "auradesk.json");
         if (File.Exists(auraManifest))
@@ -11651,6 +11723,7 @@ public static class ManifestLoader
                 {
                     item = BuildItem(directoryPath, dto.Title, dto.Author, dto.EntryFile, dto.PosterFile, dto.AllowExternalNetwork, dto.TargetFps ?? 30);
                     item.SuppressDesktopClock = dto.SuppressDesktopClock;
+                    explicitInteractive = dto.IsInteractive;
                 }
             }
             catch { }
@@ -11704,9 +11777,50 @@ public static class ManifestLoader
         }
 
         if (item is not null)
+        {
+            if (item.Kind == WallpaperKind.Web)
+                item.IsInteractive = explicitInteractive ?? DetectWebInteractivity(directoryPath, item.EntryFile);
+
             LoadCustomPropertiesSchema(directoryPath, item);
+        }
 
         return item;
+    }
+
+    public static bool DetectWebInteractivity(string directoryPath, string entryRelative)
+    {
+        try
+        {
+            if (AppPaths.IsSafeRelativeSubPath(directoryPath, entryRelative, out string entryFull) &&
+                File.Exists(entryFull) &&
+                FileContainsInteractiveToken(entryFull))
+            {
+                return true;
+            }
+
+            foreach (string jsFile in Directory.EnumerateFiles(directoryPath, "*.js", SearchOption.AllDirectories).Take(8))
+            {
+                if (FileContainsInteractiveToken(jsFile))
+                    return true;
+            }
+        }
+        catch { }
+        return false;
+    }
+
+    private static bool FileContainsInteractiveToken(string path)
+    {
+        FileInfo fi = new(path);
+        if (!fi.Exists || fi.Length <= 0 || fi.Length > 512 * 1024)
+            return false;
+
+        string text = File.ReadAllText(path);
+        foreach (string token in InteractiveTokens)
+        {
+            if (text.Contains(token, StringComparison.OrdinalIgnoreCase))
+                return true;
+        }
+        return false;
     }
 
     public static void LoadCustomPropertiesSchema(string directoryPath, WallpaperItem item)
@@ -11754,8 +11868,8 @@ public static class ManifestLoader
         {
             if (string.Equals(prop.Name, "schemecolor", StringComparison.OrdinalIgnoreCase)) continue;
             if (prop.Value.ValueKind != JsonValueKind.Object) continue;
-            JsonElement obj = prop.Value;
 
+            JsonElement obj = prop.Value;
             string typeStr = obj.TryGetProperty("type", out var tEl) && tEl.ValueKind == JsonValueKind.String
                 ? tEl.GetString() ?? "slider" : "slider";
 
@@ -11773,7 +11887,6 @@ public static class ManifestLoader
 
             string[]? options = ExtractDropdownOptions(obj);
             string valStr = ExtractInitialValueString(obj, kind, options);
-
             string existingVal = item.Properties.TryGetValue(prop.Name, out WallpaperPropertyDef? prev) && !string.IsNullOrEmpty(prev.Value)
                 ? prev.Value : valStr;
 
@@ -12620,24 +12733,35 @@ public sealed class WallpaperItem
     public string EntryFile { get; set; } = string.Empty;
     public WallpaperKind Kind { get; set; } = WallpaperKind.StaticImage;
     public WallpaperFitMode FitMode { get; set; } = WallpaperFitMode.Cover;
+
     public int BrightnessPercent { get; set; } = 100;
     public int ContrastPercent { get; set; } = 100;
     public int SaturationPercent { get; set; } = 100;
     public int DimOverlayPercent { get; set; } = 0;
     public bool SuppressDesktopClock { get; set; } = false;
+
     public string? CustomPosterPath { get; set; } = null;
     public double AnchorLuminance { get; set; } = 0.25;
+
     public bool AllowExternalNetwork { get; set; } = false;
+    public bool IsInteractive { get; set; } = false;
     public bool EnableAcAudio { get; set; } = false;
     public float AcVolume { get; set; } = 0.5f;
     public int TargetFps { get; set; } = 30;
     public bool IsFavorite { get; set; } = false;
     public bool IsLaptopOptimized { get; set; } = false;
     public bool HasPreservedAudio { get; set; } = false;
+
     public Dictionary<string, WallpaperPropertyDef> Properties { get; set; } = new();
 
     [JsonIgnore]
     public bool SupportsVideoAudio => Kind == WallpaperKind.Video && (!IsLaptopOptimized || HasPreservedAudio);
+
+    [JsonIgnore]
+    public string WebSceneTypeLabel =>
+        IsInteractive
+            ? "Interactive Scene"
+            : (Title.Contains("Clock", StringComparison.OrdinalIgnoreCase) ? "Live Clock" : "Live Scene");
 }
 
 --------------------------------------------------------------------
@@ -12855,6 +12979,7 @@ internal static unsafe partial class WorkerNative
     public const uint WM_SIZE = 0x0005;
     public const uint WM_CLOSE = 0x0010;
     public const uint WM_ERASEBKGND = 0x0014;
+    public const uint WM_TIMER = 0x0113;
     public const uint WM_APP = 0x8000;
     public const uint WM_APP_SYNC_CTX = WM_APP + 10;
     public const uint WM_APP_PIPE_CMD = WM_APP + 11;
@@ -12874,6 +12999,7 @@ internal static unsafe partial class WorkerNative
     public const uint SWP_NOACTIVATE = 0x0010;
     public const uint SWP_NOOWNERZORDER = 0x0200;
     public const uint SWP_NOSENDCHANGING = 0x0400;
+    public const uint GA_ROOT = 2;
 
     public const uint BELOW_NORMAL_PRIORITY_CLASS = 0x00004000;
     public const int ProcessMemoryPriority = 0;
@@ -12977,6 +13103,30 @@ internal static unsafe partial class WorkerNative
 
     [LibraryImport("user32.dll", SetLastError = true)]
     public static partial int SetWindowPos(nint hWnd, nint hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
+
+    [LibraryImport("user32.dll", SetLastError = true)]
+    public static partial nuint SetTimer(nint hWnd, nuint nIDEvent, uint uElapse, nint lpTimerFunc);
+
+    [LibraryImport("user32.dll", SetLastError = true)]
+    public static partial int KillTimer(nint hWnd, nuint uIDEvent);
+
+    [LibraryImport("user32.dll", SetLastError = true)]
+    public static partial int GetCursorPos(out POINT lpPoint);
+
+    [LibraryImport("user32.dll", SetLastError = true)]
+    public static partial int ScreenToClient(nint hWnd, ref POINT lpPoint);
+
+    [LibraryImport("user32.dll")]
+    public static partial nint WindowFromPoint(POINT Point);
+
+    [LibraryImport("user32.dll")]
+    public static partial nint GetAncestor(nint hwnd, uint gaFlags);
+
+    [LibraryImport("user32.dll")]
+    public static partial nint GetParent(nint hWnd);
+
+    [LibraryImport("user32.dll", SetLastError = true)]
+    public static partial int GetClassNameW(nint hWnd, char* lpClassName, int nMaxCount);
 
     [LibraryImport("user32.dll", SetLastError = true)]
     public static partial uint GetWindowThreadProcessId(nint hWnd, out uint lpdwProcessId);
@@ -13300,6 +13450,7 @@ FILE: AuraDesk.Worker.Web\WebSandboxPolicy.cs
 --------------------------------------------------------------------
 using System.Globalization;
 using System.Text;
+using System.Text.Json;
 using Microsoft.Web.WebView2.Core;
 using AuraDesk.Shared.Ipc;
 using AuraDesk.Shared.Models;
@@ -13382,17 +13533,45 @@ internal static class WebSandboxPolicy
         return $"https://{HostPlayerDomain}/default_aurora.html?{spanQuery}";
     }
 
+    public static string BuildCursorMessageJson(int x, int y, double nx, double ny, bool active)
+    {
+        const char q = '"';
+        StringBuilder sb = new(96);
+        sb.Append('{').Append(q).Append("type").Append(q).Append(':').Append(q).Append("cursor").Append(q)
+          .Append(',').Append(q).Append('x').Append(q).Append(':').Append(x)
+          .Append(',').Append(q).Append('y').Append(q).Append(':').Append(y)
+          .Append(',').Append(q).Append("nx").Append(q).Append(':').Append(nx.ToString("F4", CultureInfo.InvariantCulture))
+          .Append(',').Append(q).Append("ny").Append(q).Append(':').Append(ny.ToString("F4", CultureInfo.InvariantCulture))
+          .Append(',').Append(q).Append("active").Append(q).Append(':').Append(active ? "true" : "false")
+          .Append('}');
+        return sb.ToString();
+    }
+
+    public static string BuildPropMessageJson(string key, string value)
+    {
+        const char q = '"';
+        StringBuilder sb = new(64 + key.Length + value.Length);
+        sb.Append('{').Append(q).Append("type").Append(q).Append(':').Append(q).Append("prop").Append(q)
+          .Append(',').Append(q).Append("key").Append(q).Append(':').Append(q).Append(EscapeJson(key)).Append(q)
+          .Append(',').Append(q).Append("value").Append(q).Append(':').Append(q).Append(EscapeJson(value)).Append(q)
+          .Append('}');
+        return sb.ToString();
+    }
+
     public static string BuildSyncStateJson(WallpaperItem? item, string? latestHudJson = null)
     {
+        const char q = '"';
         string hudJson = latestHudJson ?? BuildFallbackHudJsonFromDisk();
         StringBuilder sb = new(768);
-        sb.Append("{\"type\":\"syncState\",\"props\":{");
+        sb.Append('{').Append(q).Append("type").Append(q).Append(':').Append(q).Append("syncState").Append(q)
+          .Append(',').Append(q).Append("props").Append(q).Append(':').Append('{');
         bool first = true;
+
         void AppendPair(string k, string v)
         {
             if (!first) sb.Append(',');
             first = false;
-            sb.Append('"').Append(EscapeJson(k)).Append("\":\"").Append(EscapeJson(v)).Append('"');
+            sb.Append(q).Append(EscapeJson(k)).Append(q).Append(':').Append(q).Append(EscapeJson(v)).Append(q);
         }
 
         AppendPair("__aura_suppress_clock", (item?.SuppressDesktopClock == true) ? "true" : "false");
@@ -13433,9 +13612,23 @@ internal static class WebSandboxPolicy
         AppConfig cfg = ConfigStore.LoadOrDefault();
         bool allow = cfg.PowerMode != PowerOverrideMode.ForcePaused &&
                      (cfg.ShowBatteryClockOverlay || cfg.ShowBatteryPillOverlay || cfg.ShowNowPlayingOverlay);
-        return string.Create(
-            CultureInfo.InvariantCulture,
-            $"{{\"allow\":{(allow ? "true" : "false")},\"clock\":{(cfg.ShowBatteryClockOverlay ? "true" : "false")},\"bat\":{(cfg.ShowBatteryPillOverlay ? "true" : "false")},\"batPct\":100,\"onBat\":false,\"media\":\"\",\"anchor\":\"{cfg.HudAnchor}\",\"use12h\":{(cfg.Use12HourClock ? "true" : "false")},\"scale\":{Math.Clamp(cfg.HudScalePercent, 80, 135)},\"opacity\":{Math.Clamp(cfg.HudOpacityPercent, 50, 98)},\"lum\":0.18,\"dx\":0,\"dy\":0}}");
+
+        DesktopHudState hud = new(
+            Allow: allow,
+            Clock: cfg.ShowBatteryClockOverlay,
+            Battery: cfg.ShowBatteryPillOverlay,
+            BatteryPercent: 100,
+            OnBattery: false,
+            Media: string.Empty,
+            Anchor: cfg.HudAnchor.ToString(),
+            Use12Hour: cfg.Use12HourClock,
+            Scale: Math.Clamp(cfg.HudScalePercent, AppConfig.HudScaleMin, AppConfig.HudScaleMax),
+            Opacity: Math.Clamp(cfg.HudOpacityPercent, AppConfig.HudOpacityMin, AppConfig.HudOpacityMax),
+            Luminance: 0.18,
+            OffsetX: 0f,
+            OffsetY: 0f);
+
+        return JsonSerializer.Serialize(hud, AuraDeskPipeJsonContext.Default.DesktopHudState);
     }
 
     public static string EscapeJson(string s) =>
@@ -13460,6 +13653,7 @@ internal static class WebSandboxPolicy
             const fpsCap = parseInt(params.get('fps') || '30', 10);
             window.__auraSoftFrozen = false;
             window.__auraTargetInterval = 1000 / (fpsCap === 60 ? 60 : 30);
+            window.__auraCursor = { x: 0, y: 0, nx: 0.5, ny: 0.5, active: false };
 
             const hasSpan = params.has('ox');
             const ox = parseInt(params.get('ox') || '0', 10);
@@ -13472,6 +13666,31 @@ internal static class WebSandboxPolicy
             let hudCfg = null, hudShadow = null, hudHostEl = null, hudMinuteTimer = 0;
             let auraListener = typeof window.auraPropertyListener === 'function' ? window.auraPropertyListener : null;
             let livelyListener = typeof window.livelyPropertyListener === 'function' ? window.livelyPropertyListener : null;
+            let cursorListener = typeof window.auraCursorListener === 'function' ? window.auraCursorListener : null;
+            let wasCursorActive = false;
+
+            function dispatchDesktopCursor(msg) {
+                const x = Number(msg.x || 0), y = Number(msg.y || 0);
+                const nx = Number(msg.nx ?? 0.5), ny = Number(msg.ny ?? 0.5);
+                const active = !!msg.active;
+                window.__auraCursor = { x, y, nx, ny, active };
+                if (typeof cursorListener === 'function') {
+                    try { cursorListener(x, y, nx, ny, active); } catch {}
+                }
+                if (active) {
+                    wasCursorActive = true;
+                    const init = { clientX: x, clientY: y, screenX: x, screenY: y, bubbles: true };
+                    try {
+                        const target = document.elementFromPoint(x, y) || document.body || window;
+                        if (typeof PointerEvent === 'function')
+                            target.dispatchEvent(new PointerEvent('pointermove', Object.assign({ pointerId: 1, pointerType: 'mouse', isPrimary: true }, init)));
+                        target.dispatchEvent(new MouseEvent('mousemove', init));
+                    } catch {}
+                } else if (wasCursorActive) {
+                    wasCursorActive = false;
+                    try { window.dispatchEvent(new MouseEvent('mouseleave', { bubbles: false })); } catch {}
+                }
+            }
 
             function ensureHudMounted() {
                 const root = document.documentElement;
@@ -13516,6 +13735,7 @@ internal static class WebSandboxPolicy
                 if (!ensureHudMounted() || !hudShadow) return;
                 const card = hudShadow.getElementById('c');
                 if (!card) return;
+
                 const showClock = !!(hudCfg && hudCfg.allow && hudCfg.clock && !visualState.suppressClock);
                 const showBat = !!(hudCfg && hudCfg.allow && hudCfg.bat && (!visualState.suppressClock || hudCfg.clock === false));
                 const mediaTxt = (hudCfg && hudCfg.allow && hudCfg.media) ? String(hudCfg.media).trim() : '';
@@ -13596,7 +13816,6 @@ internal static class WebSandboxPolicy
                 }
                 if (anchor.startsWith('Top')) card.style.top = `${padTop}px`;
                 else card.style.bottom = `${padBot}px`;
-
                 card.style.transform = `translate(${tx}, ${dy.toFixed(1)}px) scale(${totalScale.toFixed(3)})`;
                 card.style.display = 'block';
                 hudHostEl.setAttribute('data-hud-visible', 'true');
@@ -13613,11 +13832,9 @@ internal static class WebSandboxPolicy
                     if (ch > 0) root.style.setProperty('--auradesk-canvas-h', ch + 'px');
                 }
                 root.style.setProperty('--auradesk-fit', visualState.fit);
-
                 if (document.body) {
                     const isDef = visualState.b === 100 && visualState.c === 100 && visualState.s === 100;
                     document.body.style.filter = isDef ? '' : `brightness(${visualState.b}%) contrast(${visualState.c}%) saturate(${visualState.s}%)`;
-
                     let veil = document.getElementById('__aura_dim_veil');
                     if (visualState.dim > 0) {
                         if (!veil) {
@@ -13679,6 +13896,17 @@ internal static class WebSandboxPolicy
                     get() { return livelyListener; },
                     set(fn) { livelyListener = fn; replayCustomProps(fn); }
                 });
+                Object.defineProperty(window, 'auraCursorListener', {
+                    configurable: true, enumerable: true,
+                    get() { return cursorListener; },
+                    set(fn) {
+                        cursorListener = fn;
+                        if (typeof fn === 'function' && window.__auraCursor.active) {
+                            const c = window.__auraCursor;
+                            try { fn(c.x, c.y, c.nx, c.ny, c.active); } catch {}
+                        }
+                    }
+                });
             } catch {}
 
             document.addEventListener('readystatechange', applyVisualAndAudioDom);
@@ -13712,7 +13940,9 @@ internal static class WebSandboxPolicy
                 window.chrome.webview.addEventListener('message', (ev) => {
                     const msg = ev.data;
                     if (!msg) return;
-                    if (msg.type === 'freeze') {
+                    if (msg.type === 'cursor') {
+                        dispatchDesktopCursor(msg);
+                    } else if (msg.type === 'freeze') {
                         window.__auraSoftFrozen = !!msg.frozen;
                         if (window.__auraSoftFrozen && hudMinuteTimer) { clearTimeout(hudMinuteTimer); hudMinuteTimer = 0; }
                         document.querySelectorAll('video').forEach(v => {
@@ -13792,6 +14022,7 @@ FILE: AuraDesk.Worker.Web\WebSurfaceWindow.cs
 --------------------------------------------------------------------
 using System.Collections.Concurrent;
 using System.Drawing;
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Microsoft.Web.WebView2.Core;
@@ -13806,22 +14037,39 @@ namespace AuraDesk.Worker.Web;
 internal sealed class WebSurfaceWindow : IDisposable
 {
     private const string SurfaceClassName = "AuraDesk_WebSurfaceWnd";
+    private const string ReleaseMediaJson = "{\"type\":\"releaseMedia\"}";
+    private const string FreezeTrueJson   = "{\"type\":\"freeze\",\"frozen\":true}";
+    private const string FreezeFalseJson  = "{\"type\":\"freeze\",\"frozen\":false}";
+    private const nuint CursorTimerId = 0xC101;
+    private const uint CursorPollMs = 32;
+
     private static ushort s_classAtom;
     private static readonly ConcurrentDictionary<nint, WebSurfaceWindow> s_surfaces = new();
 
     private readonly BoundedLogWriter _log;
     private readonly SemaphoreSlim _initLock = new(1, 1);
+    private readonly nint _desktopParentHwnd;
+
     private CoreWebView2Controller? _controller;
     private OcclusionTier _currentTier = OcclusionTier.Unoccluded;
     private WallpaperItem? _activeItem;
     private string? _loadedWallpaperSignature;
     private string? _lastMappedHost;
     private string? _lastHudJson;
+    private int _width;
+    private int _height;
     private int _registeredBrowserPid;
     private bool _hwndRegistered;
     private bool _allowExternalNetwork;
     private bool _navigationReady;
     private bool _lastTrySuspendSucceeded;
+    private bool _cursorTimerArmed;
+    private bool _lastCursorActive;
+#if DEBUG
+    private bool _cursorSimOverride;
+#endif
+    private int _lastScreenX = int.MinValue;
+    private int _lastScreenY = int.MinValue;
     private bool _disposed;
 
     public string DeviceName { get; }
@@ -13831,30 +14079,37 @@ internal sealed class WebSurfaceWindow : IDisposable
     public WebSurfaceWindow(string deviceName, nint parentHwnd, int x, int y, int width, int height, BoundedLogWriter log)
     {
         DeviceName = deviceName;
+        _desktopParentHwnd = parentHwnd;
+        _width = Math.Max(1, width);
+        _height = Math.Max(1, height);
         _log = log;
         EnsureClassRegistered();
-        CreateLayeredChildWindow(parentHwnd, x, y, width, height);
+        CreateLayeredChildWindow(parentHwnd, x, y, _width, _height);
     }
 
     public async Task InitializeAndConfigureAsync(CoreWebView2Environment env, PipeEnvelope cfg)
     {
         if (_disposed || Handle == 0) return;
+
         await _initLock.WaitAsync();
         try
         {
             if (_disposed || Handle == 0) return;
-            _activeItem = cfg.Wallpaper;
 
+            _activeItem = cfg.Wallpaper;
+            _width = Math.Max(1, cfg.Width);
+            _height = Math.Max(1, cfg.Height);
             nint zAfter = (nint)cfg.DefViewHwndValue;
+
             _ = WorkerNative.SetWindowPos(
-                Handle, zAfter, cfg.RelX, cfg.RelY, cfg.Width, cfg.Height,
+                Handle, zAfter, cfg.RelX, cfg.RelY, _width, _height,
                 WorkerNative.SWP_NOACTIVATE | WorkerNative.SWP_NOOWNERZORDER | WorkerNative.SWP_NOSENDCHANGING);
 
             if (_controller is null)
             {
                 _controller = await env.CreateCoreWebView2ControllerAsync(Handle);
                 _controller.DefaultBackgroundColor = Color.FromArgb(255, 11, 14, 19);
-                _controller.Bounds = new Rectangle(0, 0, cfg.Width, cfg.Height);
+                _controller.Bounds = new Rectangle(0, 0, _width, _height);
                 _controller.IsVisible = true;
 
                 CoreWebView2 wv = _controller.CoreWebView2;
@@ -13865,20 +14120,25 @@ internal sealed class WebSurfaceWindow : IDisposable
                     if (!_allowExternalNetwork && !WebSandboxPolicy.IsAllowedOfflineUri(e.Uri))
                         e.Cancel = true;
                 };
+
                 wv.WebResourceRequested += (_, e) =>
                 {
                     if (!_allowExternalNetwork && !WebSandboxPolicy.IsAllowedOfflineUri(e.Request.Uri))
                         e.Response = wv.Environment.CreateWebResourceResponse(Stream.Null, 403, "BlockedByAuraDeskSandbox", "");
                 };
+
                 wv.NavigationCompleted += async (_, _) =>
                 {
                     if (_disposed || _controller is null) return;
                     string src = wv.Source ?? string.Empty;
                     if (src.StartsWith("about:", StringComparison.OrdinalIgnoreCase)) return;
+
                     SyncActiveItemStateToPage();
                     await Task.Delay(30);
                     _navigationReady = true;
+                    UpdateCursorTimerState();
                 };
+
                 wv.ProcessFailed += (_, e) =>
                 {
                     _log.Error($"WebView2 ProcessFailed on {DeviceName}: {e.ProcessFailedKind}");
@@ -13888,18 +14148,23 @@ internal sealed class WebSurfaceWindow : IDisposable
             }
             else
             {
-                _controller.Bounds = new Rectangle(0, 0, cfg.Width, cfg.Height);
+                _controller.Bounds = new Rectangle(0, 0, _width, _height);
                 _controller.IsVisible = true;
                 _controller.CoreWebView2.Resume();
             }
 
-            string sig = $"{cfg.Wallpaper?.Id ?? "builtin"}|{cfg.Wallpaper?.FolderPath}|{cfg.Wallpaper?.EntryFile}|{cfg.Wallpaper?.TargetFps}|{cfg.SpanOffsetX},{cfg.SpanOffsetY},{cfg.SpanTotalWidth},{cfg.SpanTotalHeight}";
+            string sig = $"{cfg.Wallpaper?.Id ?? "builtin"}|{cfg.Wallpaper?.FolderPath}|{cfg.Wallpaper?.EntryFile}|{cfg.Wallpaper?.TargetFps}|{cfg.Wallpaper?.IsInteractive}|{cfg.SpanOffsetX},{cfg.SpanOffsetY},{cfg.SpanTotalWidth},{cfg.SpanTotalHeight}";
             if (!string.Equals(_loadedWallpaperSignature, sig, StringComparison.Ordinal))
             {
                 _navigationReady = false;
                 _currentTier = OcclusionTier.Unoccluded;
                 _lastTrySuspendSucceeded = false;
-                _controller.CoreWebView2.PostWebMessageAsJson("""{"type":"releaseMedia"}""");
+#if DEBUG
+                _cursorSimOverride = false;
+#endif
+                UpdateCursorTimerState();
+
+                _controller.CoreWebView2.PostWebMessageAsJson(ReleaseMediaJson);
 
                 if (_lastMappedHost is not null)
                 {
@@ -13923,12 +14188,13 @@ internal sealed class WebSurfaceWindow : IDisposable
             else
             {
                 SyncActiveItemStateToPage();
+                UpdateCursorTimerState();
             }
 
             _ = WorkerNative.SetLayeredWindowAttributes(Handle, 0, 255, WorkerNative.LWA_ALPHA);
             _ = WorkerNative.ShowWindow(Handle, WorkerNative.SW_SHOWNOACTIVATE);
             _ = WorkerNative.SetWindowPos(
-                Handle, zAfter, cfg.RelX, cfg.RelY, cfg.Width, cfg.Height,
+                Handle, zAfter, cfg.RelX, cfg.RelY, _width, _height,
                 WorkerNative.SWP_NOACTIVATE | WorkerNative.SWP_NOOWNERZORDER | WorkerNative.SWP_NOSENDCHANGING);
 
             int curBrowserPid = (int)_controller.CoreWebView2.BrowserProcessId;
@@ -13965,11 +14231,18 @@ internal sealed class WebSurfaceWindow : IDisposable
     public async Task ApplyOcclusionTierAsync(OcclusionTier tier)
     {
         if (_disposed || _controller is null) return;
+
         if (tier == OcclusionTier.DeepSuspend && !_navigationReady)
             tier = OcclusionTier.SoftFreeze;
 
-        if (_currentTier == tier) return;
+        if (_currentTier == tier)
+        {
+            UpdateCursorTimerState();
+            return;
+        }
+
         _currentTier = tier;
+        UpdateCursorTimerState();
         CoreWebView2 wv = _controller.CoreWebView2;
 
         switch (tier)
@@ -13979,18 +14252,18 @@ internal sealed class WebSurfaceWindow : IDisposable
                 wv.Resume();
                 wv.MemoryUsageTargetLevel = CoreWebView2MemoryUsageTargetLevel.Normal;
                 _controller.IsVisible = true;
-                wv.PostWebMessageAsJson("""{"type":"freeze","frozen":false}""");
+                wv.PostWebMessageAsJson(FreezeFalseJson);
                 break;
 
             case OcclusionTier.SoftFreeze:
                 _lastTrySuspendSucceeded = false;
                 wv.Resume();
                 _controller.IsVisible = true;
-                wv.PostWebMessageAsJson("""{"type":"freeze","frozen":true}""");
+                wv.PostWebMessageAsJson(FreezeTrueJson);
                 break;
 
             case OcclusionTier.DeepSuspend:
-                wv.PostWebMessageAsJson("""{"type":"freeze","frozen":true}""");
+                wv.PostWebMessageAsJson(FreezeTrueJson);
                 wv.MemoryUsageTargetLevel = CoreWebView2MemoryUsageTargetLevel.Low;
                 wv.IsMuted = true;
                 // Per WebView2 contract, IsVisible must be false before TrySuspendAsync can suspend Chromium.
@@ -14015,12 +14288,103 @@ internal sealed class WebSurfaceWindow : IDisposable
         {
             bool playSound = _activeItem is { EnableAcAudio: true } && _activeItem.SupportsVideoAudio;
             wv.IsMuted = !playSound;
+            UpdateCursorTimerState();
         }
+    }
+
+    private void UpdateCursorTimerState()
+    {
+        bool shouldTrack = !_disposed
+                           && Handle != 0
+                           && _controller is not null
+                           && _navigationReady
+                           && _currentTier == OcclusionTier.Unoccluded
+                           && _activeItem is { Kind: WallpaperKind.Web, IsInteractive: true };
+
+        if (shouldTrack && !_cursorTimerArmed)
+        {
+            _lastScreenX = int.MinValue;
+            _lastScreenY = int.MinValue;
+            _ = WorkerNative.SetTimer(Handle, CursorTimerId, CursorPollMs, 0);
+            _cursorTimerArmed = true;
+        }
+        else if (!shouldTrack && _cursorTimerArmed)
+        {
+            _ = WorkerNative.KillTimer(Handle, CursorTimerId);
+            _cursorTimerArmed = false;
+            if (_lastCursorActive && _controller is not null && !_disposed)
+            {
+                _lastCursorActive = false;
+                try
+                {
+                    _controller.CoreWebView2.PostWebMessageAsJson(WebSandboxPolicy.BuildCursorMessageJson(0, 0, 0.5, 0.5, false));
+                }
+                catch { }
+            }
+        }
+    }
+
+    private unsafe void PollDesktopCursor()
+    {
+#if DEBUG
+        if (_cursorSimOverride) return;
+#endif
+        if (_disposed || _controller is null || !_navigationReady || _currentTier != OcclusionTier.Unoccluded)
+            return;
+
+        if (WorkerNative.GetCursorPos(out WorkerNative.POINT screenPt) == 0)
+            return;
+
+        WorkerNative.POINT clientPt = screenPt;
+        bool insideBounds = WorkerNative.ScreenToClient(Handle, ref clientPt) != 0
+                            && clientPt.X >= 0 && clientPt.X < _width
+                            && clientPt.Y >= 0 && clientPt.Y < _height;
+
+        bool onDesktop = insideBounds && IsPointOverDesktopShell(screenPt);
+        if (!onDesktop && !_lastCursorActive)
+            return;
+
+        if (onDesktop == _lastCursorActive && screenPt.X == _lastScreenX && screenPt.Y == _lastScreenY)
+            return;
+
+        _lastScreenX = screenPt.X;
+        _lastScreenY = screenPt.Y;
+        _lastCursorActive = onDesktop;
+
+        double nx = Math.Clamp((double)clientPt.X / Math.Max(1, _width), 0.0, 1.0);
+        double ny = Math.Clamp((double)clientPt.Y / Math.Max(1, _height), 0.0, 1.0);
+
+        try
+        {
+            _controller.CoreWebView2.PostWebMessageAsJson(
+                WebSandboxPolicy.BuildCursorMessageJson(clientPt.X, clientPt.Y, nx, ny, onDesktop));
+        }
+        catch { }
+    }
+
+    private unsafe bool IsPointOverDesktopShell(WorkerNative.POINT screenPt)
+    {
+        nint hit = WorkerNative.WindowFromPoint(screenPt);
+        if (hit == 0) return false;
+        if (hit == Handle || hit == _desktopParentHwnd) return true;
+
+        nint root = WorkerNative.GetAncestor(hit, WorkerNative.GA_ROOT);
+        if (root == 0) root = hit;
+        if (root == Handle || root == _desktopParentHwnd) return true;
+
+        char* clsBuf = stackalloc char[32];
+        int len = WorkerNative.GetClassNameW(root, clsBuf, 32);
+        if (len <= 0) return false;
+
+        ReadOnlySpan<char> cls = new(clsBuf, len);
+        return cls.Equals("Progman", StringComparison.Ordinal) ||
+               cls.Equals("WorkerW", StringComparison.Ordinal);
     }
 
     public void PostPropertyDelta(string key, string value)
     {
         if (_disposed) return;
+
         if (string.Equals(key, "__aura_hud", StringComparison.Ordinal))
             _lastHudJson = value;
         else if (string.Equals(key, "__aura_suppress_clock", StringComparison.Ordinal) && _activeItem is not null)
@@ -14033,6 +14397,29 @@ internal sealed class WebSurfaceWindow : IDisposable
         if (_controller is null) return;
         CoreWebView2 wv = _controller.CoreWebView2;
 
+#if DEBUG
+        if (string.Equals(key, "__aura_cursor_sim", StringComparison.Ordinal))
+        {
+            if (string.Equals(value, "off", StringComparison.OrdinalIgnoreCase))
+            {
+                _cursorSimOverride = false;
+                return;
+            }
+            string[] parts = value.Split(',', StringSplitOptions.TrimEntries);
+            if (parts.Length >= 3 &&
+                double.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out double snx) &&
+                double.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out double sny))
+            {
+                _cursorSimOverride = true;
+                bool act = string.Equals(parts[2], "true", StringComparison.OrdinalIgnoreCase) || parts[2] == "1";
+                int px = (int)Math.Round(snx * _width);
+                int py = (int)Math.Round(sny * _height);
+                wv.PostWebMessageAsJson(WebSandboxPolicy.BuildCursorMessageJson(px, py, snx, sny, act));
+            }
+            return;
+        }
+#endif
+
         if (string.Equals(key, "__aura_audio_enabled", StringComparison.Ordinal))
         {
             bool audioAllowed = _activeItem is null || _activeItem.SupportsVideoAudio;
@@ -14043,7 +14430,7 @@ internal sealed class WebSurfaceWindow : IDisposable
         }
         else if (string.Equals(key, "__aura_audio_volume", StringComparison.Ordinal) && _activeItem is not null)
         {
-            if (float.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float vol))
+            if (float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out float vol))
                 _activeItem.AcVolume = Math.Clamp(vol, 0f, 1f);
         }
         else if (_activeItem is not null && !key.StartsWith("__aura_", StringComparison.Ordinal) && _activeItem.Properties.TryGetValue(key, out var def))
@@ -14051,9 +14438,7 @@ internal sealed class WebSurfaceWindow : IDisposable
             def.Value = value;
         }
 
-        string ek = WebSandboxPolicy.EscapeJson(key);
-        string ev = WebSandboxPolicy.EscapeJson(value);
-        wv.PostWebMessageAsJson($"{{\"type\":\"prop\",\"key\":\"{ek}\",\"value\":\"{ev}\"}}");
+        wv.PostWebMessageAsJson(WebSandboxPolicy.BuildPropMessageJson(key, value));
     }
 
 #if DEBUG
@@ -14061,29 +14446,30 @@ internal sealed class WebSurfaceWindow : IDisposable
     {
         if (_disposed) return $"{DeviceName}|DISPOSED";
         if (_controller is null || !_navigationReady) return $"{DeviceName}|INITIALIZING";
+
         CoreWebView2 wv = _controller.CoreWebView2;
         if (_currentTier == OcclusionTier.DeepSuspend)
-            return $"{DeviceName}|Wp={CurrentWallpaperId}|WvMuted={wv.IsMuted}|Tier=DeepSuspend|TrySuspend={_lastTrySuspendSucceeded}|Dom=frozen=true|suspended=true";
+            return $"{DeviceName}|Wp={CurrentWallpaperId}|WvMuted={wv.IsMuted}|CurTimer={_cursorTimerArmed}|Tier=DeepSuspend|TrySuspend={_lastTrySuspendSucceeded}|Dom=frozen=true|suspended=true";
 
-        const string probeJs = """
-            (() => {
-                const root = document.documentElement;
-                const body = document.body;
-                const veil = document.getElementById('__aura_dim_veil');
-                const hud = document.getElementById('__aura_hud_host');
-                const hudVis = hud ? (hud.getAttribute('data-hud-visible') || 'false') : 'false';
-                const vid = document.querySelector('video');
-                const img = document.querySelector('img.__aura_media');
-                const mediaEl = vid || img;
-                const fit = mediaEl ? (mediaEl.style.objectFit || getComputedStyle(mediaEl).objectFit || '') : (root.style.getPropertyValue('--auradesk-fit') || '');
-                const vInfo = vid ? (`muted=${vid.muted};vol=${vid.volume.toFixed(2)};vw=${vid.videoWidth};vh=${vid.videoHeight};rs=${vid.readyState}`) : 'no-video';
-                const flt = (body && body.style.filter) ? body.style.filter : root.style.filter;
-                const pInfo = window.__regProbe ? JSON.stringify(window.__regProbe) : '';
-                return `fps=${window.__auraTargetInterval.toFixed(1)}|frozen=${!!window.__auraSoftFrozen}|hudVis=${hudVis}|filter=${flt}|dim=${veil ? veil.style.opacity : '0'}|fit=${fit}|${vInfo}|probe=${pInfo}`;
-            })()
-            """;
+        const string probeJs =
+            "(() => { " +
+            "const root = document.documentElement; " +
+            "const body = document.body; " +
+            "const veil = document.getElementById('__aura_dim_veil'); " +
+            "const hud = document.getElementById('__aura_hud_host'); " +
+            "const hudVis = hud ? (hud.getAttribute('data-hud-visible') || 'false') : 'false'; " +
+            "const vid = document.querySelector('video'); " +
+            "const img = document.querySelector('img.__aura_media'); " +
+            "const mediaEl = vid || img; " +
+            "const fit = mediaEl ? (mediaEl.style.objectFit || getComputedStyle(mediaEl).objectFit || '') : (root.style.getPropertyValue('--auradesk-fit') || ''); " +
+            "const vInfo = vid ? ('muted=' + vid.muted + ';vol=' + vid.volume.toFixed(2) + ';vw=' + vid.videoWidth + ';vh=' + vid.videoHeight + ';rs=' + vid.readyState) : 'no-video'; " +
+            "const flt = (body && body.style.filter) ? body.style.filter : root.style.filter; " +
+            "const pInfo = window.__regProbe ? JSON.stringify(window.__regProbe) : ''; " +
+            "return 'fps=' + window.__auraTargetInterval.toFixed(1) + '|frozen=' + (!!window.__auraSoftFrozen) + '|hudVis=' + hudVis + '|filter=' + flt + '|dim=' + (veil ? veil.style.opacity : '0') + '|fit=' + fit + '|' + vInfo + '|probe=' + pInfo; " +
+            "})()";
+
         string raw = await wv.ExecuteScriptAsync(probeJs);
-        return $"{DeviceName}|Wp={CurrentWallpaperId}|WvMuted={wv.IsMuted}|Tier={_currentTier}|Dom={raw}";
+        return $"{DeviceName}|Wp={CurrentWallpaperId}|WvMuted={wv.IsMuted}|CurTimer={_cursorTimerArmed}|Tier={_currentTier}|Dom={raw}";
     }
 #endif
 
@@ -14131,10 +14517,20 @@ internal sealed class WebSurfaceWindow : IDisposable
     private static nint SurfaceWndProc(nint hwnd, uint msg, nuint wParam, nint lParam)
     {
         if (msg == WorkerNative.WM_ERASEBKGND) return 1;
+        if (msg == WorkerNative.WM_TIMER && wParam == CursorTimerId && s_surfaces.TryGetValue(hwnd, out WebSurfaceWindow? timerSelf))
+        {
+            timerSelf.PollDesktopCursor();
+            return 0;
+        }
         if (msg == WorkerNative.WM_SIZE && s_surfaces.TryGetValue(hwnd, out WebSurfaceWindow? self) && self._controller is not null)
         {
             int w = (short)(lParam & 0xFFFF), h = (short)((lParam >> 16) & 0xFFFF);
-            if (w > 0 && h > 0) self._controller.Bounds = new Rectangle(0, 0, w, h);
+            if (w > 0 && h > 0)
+            {
+                self._width = w;
+                self._height = h;
+                self._controller.Bounds = new Rectangle(0, 0, w, h);
+            }
             return 0;
         }
         return WorkerNative.DefWindowProcW(hwnd, msg, wParam, lParam);
@@ -14144,6 +14540,11 @@ internal sealed class WebSurfaceWindow : IDisposable
     {
         if (_disposed) return;
         _disposed = true;
+        if (_cursorTimerArmed && Handle != 0)
+        {
+            _ = WorkerNative.KillTimer(Handle, CursorTimerId);
+            _cursorTimerArmed = false;
+        }
         try { _controller?.Close(); } catch { }
         _controller = null;
         _initLock.Dispose();
@@ -14257,7 +14658,7 @@ FILE: global.json
 --------------------------------------------------------------------
 FILE: README.md
 --------------------------------------------------------------------
-# AuraDesk (v3.1.2)
+# AuraDesk (v3.1.3)
 
 **A laptop-first, Field Chromatic live wallpaper and ambient desktop instrument for Windows 10 & Windows 11.**
 
@@ -14269,7 +14670,7 @@ Built on **C# 14 / .NET 10 LTS** with a pure-Win32 background daemon (`AuraDesk.
 
 Every metric below is measured and enforced automatically by `tools/Invoke-HermeticRegressionSuite.ps1`:
 
-| Metric | Enforced SLA | Verified `v3.1.2` Baseline |
+| Metric | Enforced SLA | Verified `v3.1.3` Baseline |
 |---|---|---|
 | **Closed Studio UI (`AuraDesk.Manager.exe`)** | `0 MB` RAM | **`0 MB` RAM** (exits completely on close) |
 | **Always-On Daemon (`AuraDesk.Core.exe`) Post-4K** | `< 25.0 MB` | **`~6.1 MB`** Private Working Set (`ZeroWinRtDll=True`) |
@@ -14300,7 +14701,7 @@ dotnet build AuraDesk.slnx -warnaserror
 pwsh -NoProfile -File .\tools\Invoke-HermeticRegressionSuite.ps1
 
 # 3. Package win-x64 ReadyToRun Setup.exe & Portable.zip via Velopack
-pwsh -NoProfile -File .\build-release.ps1 -Version "3.1.2"
+pwsh -NoProfile -File .\build-release.ps1 -Version "3.1.3"
 ```
 
 --------------------------------------------------------------------
@@ -14720,7 +15121,7 @@ try {
     $env:AURADESK_PROFILE_DIR = $hermeticDir
     $logsDir = Join-Path $hermeticDir 'Logs'
 
-    Write-Host '[Gate 2/4] Running Studio, Compact Display Fit, Starter Posters, Real H.264 Synthesis, HSL Color, Dropdown & Import Safety...' -ForegroundColor Cyan
+    Write-Host '[Gate 2/4] Running Studio, Compact Display Fit, Starter Labels/Posters, Real H.264 Synthesis, HSL Color & Import Safety...' -ForegroundColor Cyan
     $mgrProc = Start-Process -FilePath $mgrExe -ArgumentList '--run-regression-suite' -PassThru
     if (-not $mgrProc.WaitForExit(25000)) {
         Stop-Process -Id $mgrProc.Id -Force -ErrorAction SilentlyContinue
@@ -14737,15 +15138,15 @@ try {
     Get-Process AuraDesk.Core, AuraDesk.Worker.Web, AuraDesk.Manager -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
     Start-Sleep -Milliseconds 250
 
-    Write-Host '[Gate 3/4] Verifying Live WebView2 Replay, Live Pipe Deltas, Clock Suppression, Job/Browser Reap & Real H.264 Decode...' -ForegroundColor Cyan
+    Write-Host '[Gate 3/4] Verifying Live WebView2 Replay, Cursor Bridge, Pipe Deltas, Clock Suppression, Job Reap & Real H.264 Decode...' -ForegroundColor Cyan
     $libDir = Join-Path $hermeticDir 'Library'
     New-Item -ItemType Directory -Path $libDir -Force | Out-Null
 
     $shaderDir = Join-Path $libDir 'pkg_probe01'
     New-Item -ItemType Directory -Path $shaderDir -Force | Out-Null
-    [IO.File]::WriteAllText((Join-Path $shaderDir 'auradesk.json'), '{"title":"Probe Shader","entryFile":"index.html","targetFps":30}')
+    [IO.File]::WriteAllText((Join-Path $shaderDir 'auradesk.json'), '{"title":"Probe Shader","entryFile":"index.html","targetFps":30,"isInteractive":true}')
     [IO.File]::WriteAllText((Join-Path $shaderDir 'Properties.json'), '{"accentColor":{"type":"color","text":"Accent","value":"#FF5A36"},"gridMode":{"type":"dropdown","text":"Mode","value":0,"items":["Minimal","Ultra"]}}')
-    [IO.File]::WriteAllText((Join-Path $shaderDir 'index.html'), '<!DOCTYPE html><html><body style="margin:0;background:#0b0e13"><script>window.__regProbe={};window.auraPropertyListener=(k,v)=>{window.__regProbe[k]=v;};</script></body></html>')
+    [IO.File]::WriteAllText((Join-Path $shaderDir 'index.html'), '<!DOCTYPE html><html><body style="margin:0;background:#0b0e13"><script>window.__regProbe={};window.auraPropertyListener=(k,v)=>{window.__regProbe[k]=v;};window.auraCursorListener=(x,y,nx,ny,act)=>{window.__regProbe.cur=nx.toFixed(2)+":"+ny.toFixed(2)+":"+act;};window.addEventListener("mousemove",e=>{window.__regProbe.mm=e.clientX+":"+e.clientY;});window.addEventListener("mouseleave",()=>{window.__regProbe.ml="true";});</script></body></html>')
 
     $vidDir = Join-Path $libDir 'wp_vid01'
     New-Item -ItemType Directory -Path $vidDir -Force | Out-Null
@@ -14768,6 +15169,7 @@ try {
                 folderPath = $shaderDir
                 entryFile = 'index.html'
                 kind = 'Web'
+                isInteractive = $true
                 targetFps = 30
                 brightnessPercent = 120
                 contrastPercent = 100
@@ -14784,6 +15186,7 @@ try {
                 folderPath = $vidDir
                 entryFile = 'media.mp4'
                 kind = 'Video'
+                isInteractive = $false
                 fitMode = 'Contain'
                 enableAcAudio = $true
                 acVolume = 0.75
@@ -14816,8 +15219,8 @@ try {
 
     $domInitial = Wait-ReadyDomState 'probe01'
     Write-Host "  -> Initial Load DOM: $domInitial" -ForegroundColor Green
-    if ($domInitial -notmatch '#3898FF' -or $domInitial -notmatch 'Ultra' -or $domInitial -notmatch 'hudVis=true' -or $domInitial -notmatch 'brightness\((120%|1\.2)\)' -or $domInitial -notmatch 'dim=0\.4') {
-        throw "Saved custom properties, HUD clock, or visual filters failed on initial load! DOM=$domInitial"
+    if ($domInitial -notmatch '#3898FF' -or $domInitial -notmatch 'Ultra' -or $domInitial -notmatch 'hudVis=true' -or $domInitial -notmatch 'CurTimer=True' -or $domInitial -notmatch 'brightness\((120%|1\.2)\)' -or $domInitial -notmatch 'dim=0\.4') {
+        throw "Saved custom properties, CurTimer=True, HUD clock, or visual filters failed on initial load! DOM=$domInitial"
     }
 
     # Blind Spot #3A: Run --sim verify-job WHILE Worker.Web & msedgewebview2 are actively running
@@ -14828,15 +15231,18 @@ try {
     }
     $trackedBrowserPid = [int]([regex]::Match($liveJobCheck, 'BrowserPID=(\d+)').Groups[1].Value)
 
-    # Blind Spot #6: Positive live UpdatePropertyDelta DOM mutation + Clock Suppression (hudVis=false) + Foreign ID Isolation
+    # Blind Spot #6 + Cursor Bridge: Live UpdatePropertyDelta + Desktop Cursor Dispatch & Release + Clock Suppression + Foreign Isolation
     & $coreExe --sim prop probe01 accentColor '#2AD88E' | Out-Null
     & $coreExe --sim prop probe01 __aura_suppress_clock true | Out-Null
+    & $coreExe --sim prop probe01 __aura_cursor_sim '0.25,0.75,true' | Out-Null
     & $coreExe --sim prop vid01 accentColor '#FF0000' | Out-Null
-    Start-Sleep -Milliseconds 250
+    Start-Sleep -Milliseconds 160
+    & $coreExe --sim prop probe01 __aura_cursor_sim '0.25,0.75,false' | Out-Null
+    Start-Sleep -Milliseconds 160
     $domLiveMutated = (& $coreExe --sim dump-web-state | Out-String).Trim()
-    Write-Host "  -> Live Pipe Delta + Clock Suppression + Foreign Isolation DOM: $domLiveMutated" -ForegroundColor Green
-    if ($domLiveMutated -notmatch '#2AD88E' -or $domLiveMutated -match '#FF0000' -or $domLiveMutated -notmatch 'hudVis=false') {
-        throw "Live UpdatePropertyDelta, foreign isolation, or clock suppression failed! DOM=$domLiveMutated"
+    Write-Host "  -> Live Pipe Delta + Cursor Bridge + Clock Suppression DOM: $domLiveMutated" -ForegroundColor Green
+    if ($domLiveMutated -notmatch '#2AD88E' -or $domLiveMutated -match '#FF0000' -or $domLiveMutated -notmatch 'hudVis=false' -or $domLiveMutated -notmatch '0\.25:0\.75:false' -or $domLiveMutated -notmatch 'ml\\":\\"true') {
+        throw "Live UpdatePropertyDelta, cursor dispatch/release, foreign isolation, or clock suppression failed! DOM=$domLiveMutated"
     }
     & $coreExe --sim prop probe01 __aura_suppress_clock false | Out-Null
 
@@ -14878,7 +15284,7 @@ try {
     Write-Host "  -> Battery Worker+Browser Reap: JobReap=$daemonReapMs ms (< 500 ms SLA) | E2E=$($e2eSw.ElapsedMilliseconds) ms | 0 msedgewebview2 orphans | $postReapJob" -ForegroundColor Green
     if ($daemonReapMs -le 0.0 -or $daemonReapMs -ge 500.0) { throw "Daemon Job Object reap breached 500 ms SLA: $daemonReapMs ms" }
 
-    # Blind Spot #5: Real H.264 MP4 frame decode (vw=320;vh=180;rs>=2) + Preserved Audio + Contain Fit
+    # Blind Spot #5: Real H.264 MP4 frame decode + Preserved Audio + Contain Fit + CurTimer=False on non-interactive video
     $cfgReload.defaultWallpaperId = 'vid01'
     ($cfgReload | ConvertTo-Json -Depth 15) | Set-Content -Path $cfgPath -Encoding UTF8
     $ewh2 = [System.Threading.EventWaitHandle]::OpenExisting('Local\AuraDesk_ReloadConfig')
@@ -14891,9 +15297,9 @@ try {
         if ($domVid -match 'vw=320;vh=180;rs=[234]') { break }
         Start-Sleep -Milliseconds 220
     }
-    Write-Host "  -> Real H.264 Decode + Audio + Contain Fit DOM: $domVid" -ForegroundColor Green
-    if ($domVid -notmatch 'WvMuted=False' -or $domVid -notmatch 'muted=false;vol=0\.75;vw=320;vh=180;rs=[234]' -or $domVid -notmatch 'fit=contain' -or $domVid -notmatch 'hudVis=true') {
-        throw "Real H.264 video decode, audio/volume, FitMode, or HUD clock failed! DOM=$domVid"
+    Write-Host "  -> Real H.264 Decode + Audio + CurTimer=False DOM: $domVid" -ForegroundColor Green
+    if ($domVid -notmatch 'WvMuted=False' -or $domVid -notmatch 'CurTimer=False' -or $domVid -notmatch 'muted=false;vol=0\.75;vw=320;vh=180;rs=[234]' -or $domVid -notmatch 'fit=contain' -or $domVid -notmatch 'hudVis=true') {
+        throw "Real H.264 video decode, CurTimer=False guard, audio/volume, FitMode, or HUD clock failed! DOM=$domVid"
     }
 
     Write-Host '[Gate 4/4] Verifying Z-Order, Real 64/64 Occlusion, SoftFreeze + DeepSuspend -> Wake Cycle, Numeric 4K RAM (<25MB) & Focus Wake (<16ms)...' -ForegroundColor Cyan
@@ -15018,15 +15424,15 @@ public static class AuraWin32NativeCover {
     & $coreExe --sim occluded-soft | Out-Null
     Start-Sleep -Milliseconds 450
     $domSoft = (& $coreExe --sim dump-web-state | Out-String).Trim()
-    if ($domSoft -notmatch 'Tier=SoftFreeze' -or $domSoft -notmatch 'frozen=true') {
-        throw "SoftFreeze failed to freeze WebView2 DOM: $domSoft"
+    if ($domSoft -notmatch 'Tier=SoftFreeze' -or $domSoft -notmatch 'CurTimer=False' -or $domSoft -notmatch 'frozen=true') {
+        throw "SoftFreeze failed to freeze WebView2 DOM or disarm CurTimer: $domSoft"
     }
 
     & $coreExe --sim occluded-deep | Out-Null
     Start-Sleep -Milliseconds 650
     $domDeep = (& $coreExe --sim dump-web-state | Out-String).Trim()
     Write-Host "  -> DeepSuspend State: $domDeep" -ForegroundColor Green
-    if ($domDeep -notmatch 'Tier=DeepSuspend' -or $domDeep -notmatch 'suspended=true') {
+    if ($domDeep -notmatch 'Tier=DeepSuspend' -or $domDeep -notmatch 'CurTimer=False' -or $domDeep -notmatch 'suspended=true') {
         throw "DeepSuspend failed to enter suspended state: $domDeep"
     }
 

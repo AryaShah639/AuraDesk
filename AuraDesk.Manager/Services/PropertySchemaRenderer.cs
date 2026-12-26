@@ -113,10 +113,17 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
 
         string ext = Path.GetExtension(item.EntryFile).ToLowerInvariant();
         bool isVideo = item.Kind == WallpaperKind.Video || ext is ".mp4" or ".webm" or ".mkv" or ".mov";
+        string kindLabel = item.Kind switch
+        {
+            WallpaperKind.StaticImage => "Still Image (0% GPU)",
+            WallpaperKind.Gif => "Animated GIF",
+            _ when isVideo => "Video Wallpaper",
+            _ => item.WebSceneTypeLabel
+        };
 
         previewStack.Children.Add(new TextBlock
         {
-            Text = item.Kind == WallpaperKind.StaticImage ? "Still Image (0% GPU)" : (isVideo ? "Video Wallpaper" : "Interactive Scene"),
+            Text = kindLabel,
             FontSize = 12, Foreground = item.Kind == WallpaperKind.StaticImage ? jade : inkSec,
             Margin = new Thickness(0, 2, 0, 8)
         });

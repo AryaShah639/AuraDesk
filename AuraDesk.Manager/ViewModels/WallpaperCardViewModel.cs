@@ -153,7 +153,7 @@ public sealed class WallpaperCardViewModel : INotifyPropertyChanged
         Model.Kind == WallpaperKind.StaticImage
             ? "Still Image  \u2022  0% GPU"
             : (IsShader
-                ? (Model.Properties.Count > 0 ? $"Interactive Scene  \u2022  {Model.Properties.Count} Controls" : "Interactive Scene")
+                ? (Model.Properties.Count > 0 ? $"{Model.WebSceneTypeLabel}  \u2022  {Model.Properties.Count} Controls" : Model.WebSceneTypeLabel)
                 : (NeedsOptimization
                     ? $"Video  \u2022  {Model.TargetFps} FPS"
                     : (Model.HasPreservedAudio
