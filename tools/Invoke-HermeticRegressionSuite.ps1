@@ -75,6 +75,7 @@ try {
         $lastStage = if (Test-Path (Join-Path $logsDir 'studio_regression.txt')) { Get-Content (Join-Path $logsDir 'studio_regression.txt') -Raw } else { 'NO_REPORT' }
         throw "Manager regression runner timed out at: $lastStage"
     }
+
     $studioReportFile = Join-Path $logsDir 'studio_regression.txt'
     if (-not (Test-Path $studioReportFile)) { throw "studio_regression.txt was not written! ExitCode=$($mgrProc.ExitCode)" }
     $studioReport = (Get-Content $studioReportFile -Raw).Trim()
@@ -151,7 +152,7 @@ try {
     $coreProc = Start-Process -FilePath $coreExe -PassThru -WindowStyle Hidden
     Wait-CorePipeReady $coreProc
 
-    # Blind Spot #1: Audit real GridOcclusionMonitor BEFORE applying --sim unoccluded!
+    # Blind Spot #1: Audit real GridOcclusionMonitor BEFORE applying --sim unoccluded
     $coldRealOcc = (& $coreExe --sim eval-real-occlusion | Out-String).Trim()
     Write-Host "  -> Cold-Start Real Shell Boundary Audit: $coldRealOcc" -ForegroundColor Green
     if ($coldRealOcc -notmatch 'PASS\|' -or $coldRealOcc -notmatch 'ShellZStopHit=True' -or $coldRealOcc -notmatch 'ShellSelfTiles=0') {
@@ -167,13 +168,12 @@ try {
         throw "Saved custom properties, HUD clock, or visual filters failed on initial load! DOM=$domInitial"
     }
 
-    # Blind Spot #3A: Run --sim verify-job WHILE Worker.Web & msedgewebview2 are actively running!
+    # Blind Spot #3A: Run --sim verify-job WHILE Worker.Web & msedgewebview2 are actively running
     $liveJobCheck = (& $coreExe --sim verify-job | Out-String).Trim()
     Write-Host "  -> Live Atomic Job Guard: $liveJobCheck" -ForegroundColor Green
     if ($liveJobCheck -notmatch 'WorkerPID=([1-9]\d*)\(InJob=True\)' -or $liveJobCheck -notmatch 'BrowserPID=([1-9]\d*)\(InJob=True\)') {
         throw "Worker or Browser process missing from atomic Job Object! $liveJobCheck"
     }
-    $trackedWorkerPid  = [int]([regex]::Match($liveJobCheck, 'WorkerPID=(\d+)').Groups[1].Value)
     $trackedBrowserPid = [int]([regex]::Match($liveJobCheck, 'BrowserPID=(\d+)').Groups[1].Value)
 
     # Blind Spot #6: Positive live UpdatePropertyDelta DOM mutation + Clock Suppression (hudVis=false) + Foreign ID Isolation
@@ -191,6 +191,7 @@ try {
     $cfgReload = Get-Content $cfgPath -Raw | ConvertFrom-Json -Depth 15
     $cfgReload.wallpapers[0].targetFps = 60
     ($cfgReload | ConvertTo-Json -Depth 15) | Set-Content -Path $cfgPath -Encoding UTF8
+
     $ewh = [System.Threading.EventWaitHandle]::OpenExisting('Local\AuraDesk_ReloadConfig')
     [void]$ewh.Set(); $ewh.Dispose()
 
@@ -205,7 +206,7 @@ try {
         throw "Custom properties or HUD clock reset after 30->60 FPS reload! DOM=$dom60"
     }
 
-    # Blind Spot #3B: Battery transition -> Job Object reap < 500 ms SLA + zero Worker.Web AND zero msedgewebview2 orphans!
+    # Blind Spot #3B: Battery transition -> Job Object reap < 500 ms SLA + zero Worker.Web AND zero msedgewebview2 orphans
     & $coreExe --sim battery | Out-Null
     $e2eSw = [Diagnostics.Stopwatch]::StartNew()
     for ($r = 0; $r -lt 250; $r++) {
@@ -215,8 +216,10 @@ try {
         Start-Sleep -Milliseconds 10
     }
     $e2eSw.Stop()
+
     if (Get-Process AuraDesk.Worker.Web -ErrorAction SilentlyContinue) { throw 'Worker.Web survived battery reap!' }
     if (Get-Process -Id $trackedBrowserPid -ErrorAction SilentlyContinue) { throw "Orphaned msedgewebview2 BrowserPID=$trackedBrowserPid survived battery reap!" }
+
     $postReapJob = (& $coreExe --sim verify-job | Out-String).Trim()
     if ($postReapJob -notmatch 'LastReapMs=([0-9\.]+)') { throw "verify-job missing LastReapMs: $postReapJob" }
     $daemonReapMs = [double]([regex]::Match($postReapJob, 'LastReapMs=([0-9\.]+)').Groups[1].Value)
@@ -242,6 +245,7 @@ try {
     }
 
     Write-Host '[Gate 4/4] Verifying Z-Order, Real 64/64 Occlusion, SoftFreeze + DeepSuspend -> Wake Cycle, Numeric 4K RAM (<25MB) & Focus Wake (<16ms)...' -ForegroundColor Cyan
+
     $hierCheck = (& $coreExe --sim inspect-desktop | Out-String).Trim()
     $webPos = $hierCheck.IndexOf('AuraDesk_WebSurfaceWnd')
     $hstPos = $hierCheck.IndexOf('AuraDesk_DesktopHostWnd')
@@ -249,48 +253,116 @@ try {
         throw "Z-Order check failed (WebSurface must sit above DesktopHost): $hierCheck"
     }
 
-    Add-Type -AssemblyName System.Windows.Forms
-    Add-Type -AssemblyName System.Drawing
-    if (-not ('AuraWin32Cover' -as [type])) {
+    if (-not ('AuraWin32NativeCover' -as [type])) {
         Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
-public static class AuraWin32Cover {
-    [DllImport("user32.dll")] public static extern int GetWindowLongW(IntPtr hWnd, int nIndex);
-    [DllImport("user32.dll")] public static extern int SetWindowLongW(IntPtr hWnd, int nIndex, int dwNewLong);
-    [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
-    public static void ShowTopMostNoActivate(IntPtr hwnd, int x, int y, int w, int h) {
-        int ex = GetWindowLongW(hwnd, -20);
-        SetWindowLongW(hwnd, -20, ex | 0x08000080);
-        SetWindowPos(hwnd, new IntPtr(-1), x, y, w, h, 0x0010u | 0x0040u);
+
+public static class AuraWin32NativeCover {
+    [StructLayout(LayoutKind.Sequential)]
+    public struct MSG {
+        public IntPtr hwnd;
+        public uint message;
+        public UIntPtr wParam;
+        public IntPtr lParam;
+        public uint time;
+        public int ptX;
+        public int ptY;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct RECT {
+        public int Left, Top, Right, Bottom;
+    }
+
+    [DllImport("user32.dll")] private static extern IntPtr SetThreadDpiAwarenessContext(IntPtr dpiContext);
+    [DllImport("user32.dll")] private static extern int GetSystemMetrics(int nIndex);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr CreateWindowExW(
+        uint dwExStyle, string lpClassName, string lpWindowName, uint dwStyle,
+        int x, int y, int nWidth, int nHeight,
+        IntPtr hWndParent, IntPtr hMenu, IntPtr hInstance, IntPtr lpParam);
+    [DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+    [DllImport("user32.dll")] private static extern bool UpdateWindow(IntPtr hWnd);
+    [DllImport("user32.dll")] private static extern bool SetWindowPos(
+        IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
+    [DllImport("user32.dll")] private static extern bool DestroyWindow(IntPtr hWnd);
+    [DllImport("user32.dll")] private static extern bool PeekMessageW(
+        out MSG lpMsg, IntPtr hWnd, uint wMsgFilterMin, uint wMsgFilterMax, uint wRemoveMsg);
+    [DllImport("user32.dll")] private static extern bool TranslateMessage(ref MSG lpMsg);
+    [DllImport("user32.dll")] private static extern IntPtr DispatchMessageW(ref MSG lpMsg);
+    [DllImport("user32.dll")] private static extern int IsWindowVisible(IntPtr hWnd);
+    [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
+    [DllImport("dwmapi.dll")] private static extern int DwmGetWindowAttribute(
+        IntPtr hwnd, uint dwAttribute, out int pvAttribute, uint cbAttribute);
+
+    public static IntPtr CreateFullVirtualScreenCover() {
+        try { SetThreadDpiAwarenessContext(new IntPtr(-4)); } catch { }
+        int vx = GetSystemMetrics(76);
+        int vy = GetSystemMetrics(77);
+        int vw = GetSystemMetrics(78);
+        int vh = GetSystemMetrics(79);
+        if (vw <= 0) vw = GetSystemMetrics(0);
+        if (vh <= 0) vh = GetSystemMetrics(1);
+
+        uint exStyle = 0x08000088u; // WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE
+        uint style   = 0x80000004u; // WS_POPUP | SS_BLACKRECT
+        IntPtr hwnd = CreateWindowExW(exStyle, "STATIC", "AuraDeskGate4Cover", style, vx, vy, vw, vh, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
+        if (hwnd != IntPtr.Zero) {
+            ShowWindow(hwnd, 4); // SW_SHOWNOACTIVATE
+            SetWindowPos(hwnd, new IntPtr(-1), vx, vy, vw, vh, 0x0010u | 0x0040u);
+            UpdateWindow(hwnd);
+            PumpMessages();
+        }
+        return hwnd;
+    }
+
+    public static void PumpMessages() {
+        MSG msg;
+        while (PeekMessageW(out msg, IntPtr.Zero, 0, 0, 1)) {
+            TranslateMessage(ref msg);
+            DispatchMessageW(ref msg);
+        }
+    }
+
+    public static string DescribeState(IntPtr hwnd) {
+        if (hwnd == IntPtr.Zero) return "HWND=0";
+        int vis = IsWindowVisible(hwnd);
+        int cloaked = 0;
+        DwmGetWindowAttribute(hwnd, 14u, out cloaked, 4u);
+        RECT r;
+        GetWindowRect(hwnd, out r);
+        return string.Format("HWND=0x{0:X};Vis={1};Cloaked={2};Rect={3},{4},{5}x{6}",
+            hwnd.ToInt64(), vis, cloaked, r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top);
+    }
+
+    public static void DestroyCover(IntPtr hwnd) {
+        if (hwnd != IntPtr.Zero) {
+            DestroyWindow(hwnd);
+            PumpMessages();
+        }
     }
 }
 '@
     }
 
-    $workBounds = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
-    $coverForm = [System.Windows.Forms.Form]::new()
-    $coverForm.FormBorderStyle = [System.Windows.Forms.FormBorderStyle]::None
-    $coverForm.ShowInTaskbar = $false
-    $coverForm.StartPosition = [System.Windows.Forms.FormStartPosition]::Manual
-    $coverForm.Bounds = $workBounds
-    $coverForm.BackColor = [System.Drawing.Color]::FromArgb(14, 18, 24)
+    $coverHwnd = [AuraWin32NativeCover]::CreateFullVirtualScreenCover()
     try {
-        $coverHwnd = $coverForm.Handle
-        [AuraWin32Cover]::ShowTopMostNoActivate($coverHwnd, $workBounds.X, $workBounds.Y, $workBounds.Width, $workBounds.Height)
-        [System.Windows.Forms.Application]::DoEvents()
-        Start-Sleep -Milliseconds 140
+        for ($p = 0; $p -lt 4; $p++) {
+            [AuraWin32NativeCover]::PumpMessages()
+            Start-Sleep -Milliseconds 40
+        }
+        $coverDiag = [AuraWin32NativeCover]::DescribeState($coverHwnd)
         $fullOccCheck = (& $coreExe --sim eval-real-occlusion | Out-String).Trim()
-        Write-Host "  -> Real 64/64 Cover Window Audit: $fullOccCheck" -ForegroundColor Green
+        Write-Host "  -> Real 64/64 Cover Window Audit ($coverDiag): $fullOccCheck" -ForegroundColor Green
         if ($fullOccCheck -notmatch 'LiveTiles=64' -or $fullOccCheck -notmatch 'LiveTier=DeepSuspend') {
-            throw "Real desktop 64/64 fullscreen window failed to register DeepSuspend: $fullOccCheck"
+            throw "Real desktop 64/64 fullscreen window failed to register DeepSuspend ($coverDiag): $fullOccCheck"
         }
     } finally {
-        $coverForm.Close()
-        $coverForm.Dispose()
+        [AuraWin32NativeCover]::DestroyCover($coverHwnd)
     }
 
-    # Blind Spot #4: Test BOTH SoftFreeze AND DeepSuspend (TrySuspendAsync) -> Unoccluded instant wake cycle!
+    # Blind Spot #4: Test BOTH SoftFreeze AND DeepSuspend (TrySuspendAsync) -> Unoccluded instant wake cycle
     & $coreExe --sim occluded-soft | Out-Null
     Start-Sleep -Milliseconds 450
     $domSoft = (& $coreExe --sim dump-web-state | Out-String).Trim()
@@ -314,7 +386,7 @@ public static class AuraWin32Cover {
         throw "DeepSuspend -> Unoccluded wake failed to resume live DOM/video! DOM=$domWoke"
     }
 
-    # Blind Spot #2: Parse and enforce strict numeric SLA thresholds (< 25.0 MB post-4K RAM & < 16.0 ms Focus wake)!
+    # Blind Spot #2: Parse and enforce strict numeric SLA thresholds (< 25.0 MB post-4K RAM & < 16.0 ms Focus wake)
     $auditOut = (& $coreExe --sim honest-audit | Out-String).Trim()
     $focusOut = (& $coreExe --sim gate4-focus | Out-String).Trim()
     Write-Host "  -> $auditOut" -ForegroundColor Green
@@ -335,7 +407,6 @@ public static class AuraWin32Cover {
     if ($wakeMs -ge 16.0) {
         throw "Focus wake latency breached 16.0 ms SLA: $wakeMs ms"
     }
-
 } finally {
     try { & $coreExe --sim exit 2>$null | Out-Null } catch {}
     Start-Sleep -Milliseconds 350

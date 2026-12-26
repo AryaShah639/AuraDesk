@@ -19,16 +19,13 @@ internal static unsafe partial class WorkerNative
     public const uint WS_POPUP = 0x80000000;
     public const uint WS_CLIPSIBLINGS = 0x04000000;
     public const uint WS_CLIPCHILDREN = 0x02000000;
-
     public const uint WS_EX_NOPARENTNOTIFY = 0x00000004;
     public const uint WS_EX_TOOLWINDOW = 0x00000080;
     public const uint WS_EX_LAYERED = 0x00080000;
     public const uint WS_EX_NOACTIVATE = 0x08000000;
-
     public const uint LWA_ALPHA = 0x00000002;
-    public const int SW_HIDE = 0;
-    public const int SW_SHOWNOACTIVATE = 4;
 
+    public const int SW_SHOWNOACTIVATE = 4;
     public const uint SWP_NOZORDER = 0x0004;
     public const uint SWP_NOACTIVATE = 0x0010;
     public const uint SWP_NOOWNERZORDER = 0x0200;

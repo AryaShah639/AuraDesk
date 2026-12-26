@@ -23,7 +23,9 @@ public partial class OverlaysPage : UserControl
         Loaded += OnPageLoaded;
     }
 
-    private async void OnPageLoaded(object sender, RoutedEventArgs e)
+    public void RefreshFromConfig() => _ = RefreshFromConfigAsync();
+
+    public async Task RefreshFromConfigAsync()
     {
         _loading = true;
         _service.ReloadFromDisk();
@@ -32,8 +34,8 @@ public partial class OverlaysPage : UserControl
         NowPlayingSwitch.IsChecked  = _service.Config.ShowNowPlayingOverlay;
         OledOrbitSwitch.IsChecked   = _service.Config.EnableOledOrbitShift;
         FocusHubSwitch.IsChecked    = _service.Config.EnableStandbyFocusHub;
-        ScaleSlider.Value           = Math.Clamp(_service.Config.HudScalePercent, 80, 130);
-        OpacitySlider.Value         = Math.Clamp(_service.Config.HudOpacityPercent, 55, 96);
+        ScaleSlider.Value           = Math.Clamp(_service.Config.HudScalePercent, AppConfig.HudScaleMin, AppConfig.HudScaleMax);
+        OpacitySlider.Value         = Math.Clamp(_service.Config.HudOpacityPercent, AppConfig.HudOpacityMin, AppConfig.HudOpacityMax);
         _loading = false;
 
         WallpaperItem? active = _service.Config.Wallpapers.FirstOrDefault(w => w.Id == _service.Config.DefaultWallpaperId)
@@ -43,6 +45,9 @@ public partial class OverlaysPage : UserControl
 
         RefreshLivePreview();
     }
+
+    private async void OnPageLoaded(object sender, RoutedEventArgs e) =>
+        await RefreshFromConfigAsync();
 
     private void OnPreviewMonitorPointerDown(object sender, MouseButtonEventArgs e)
     {
@@ -69,8 +74,8 @@ public partial class OverlaysPage : UserControl
     {
         double nx = pt.X / Math.Max(1.0, StillPreviewSurface.ActualWidth);
         double ny = pt.Y / Math.Max(1.0, StillPreviewSurface.ActualHeight);
-
         bool top = ny < 0.48;
+
         DesktopHudAnchor chosen = nx switch
         {
             < 0.34 => top ? DesktopHudAnchor.TopLeft : DesktopHudAnchor.BottomLeft,
@@ -101,8 +106,8 @@ public partial class OverlaysPage : UserControl
     private void OnAppearanceSliderChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
         if (_loading || !IsLoaded || ScaleSlider is null || OpacitySlider is null) return;
-        _service.Config.HudScalePercent   = (int)Math.Round(ScaleSlider.Value);
-        _service.Config.HudOpacityPercent = (int)Math.Round(OpacitySlider.Value);
+        _service.Config.HudScalePercent   = Math.Clamp((int)Math.Round(ScaleSlider.Value), AppConfig.HudScaleMin, AppConfig.HudScaleMax);
+        _service.Config.HudOpacityPercent = Math.Clamp((int)Math.Round(OpacitySlider.Value), AppConfig.HudOpacityMin, AppConfig.HudOpacityMax);
         RefreshLivePreview();
     }
 
@@ -137,6 +142,7 @@ public partial class OverlaysPage : UserControl
     private void RefreshLivePreview()
     {
         if (!IsLoaded) return;
+
         Brush jade    = (Brush)FindResource("PhosphorJadeBrush");
         Brush cobalt  = (Brush)FindResource("CobaltPulseBrush");
         Brush vermil  = (Brush)FindResource("SignalVermilionBrush");
@@ -151,14 +157,17 @@ public partial class OverlaysPage : UserControl
         Fmt24Btn.Background = !_service.Config.Use12HourClock ? cobalt : restCap;
         Fmt12Btn.Background = _service.Config.Use12HourClock ? cobalt : restCap;
 
-        ScaleValueText.Text   = $"{_service.Config.HudScalePercent}%";
-        OpacityValueText.Text = $"{_service.Config.HudOpacityPercent}%";
+        int clampedScale   = Math.Clamp(_service.Config.HudScalePercent, AppConfig.HudScaleMin, AppConfig.HudScaleMax);
+        int clampedOpacity = Math.Clamp(_service.Config.HudOpacityPercent, AppConfig.HudOpacityMin, AppConfig.HudOpacityMax);
 
-        double previewScale = _service.Config.HudScalePercent / 100.0;
+        ScaleValueText.Text   = $"{clampedScale}%";
+        OpacityValueText.Text = $"{clampedOpacity}%";
+
+        double previewScale = clampedScale / 100.0;
         SimBadgeScale.ScaleX = previewScale;
         SimBadgeScale.ScaleY = previewScale;
 
-        byte alpha = (byte)Math.Clamp((int)Math.Round(255.0 * _service.Config.HudOpacityPercent / 100.0), 120, 248);
+        byte alpha = (byte)Math.Clamp((int)Math.Round(255.0 * clampedOpacity / 100.0), 120, 248);
         SimFieldBadge.Background = new SolidColorBrush(Color.FromArgb(alpha, 11, 14, 19));
 
         (SimFieldBadge.HorizontalAlignment, SimFieldBadge.VerticalAlignment, string anchorName) = _service.Config.HudAnchor switch
@@ -175,12 +184,11 @@ public partial class OverlaysPage : UserControl
         bool showClock = ClockSwitch.IsChecked == true;
         bool showBat   = BatteryPillSwitch.IsChecked == true;
         bool showMedia = NowPlayingSwitch.IsChecked == true;
-
         SimFieldBadge.Visibility = (showClock || showBat || showMedia) ? Visibility.Visible : Visibility.Collapsed;
+
         string timeFmt = _service.Config.Use12HourClock
             ? now.ToString("h:mm tt", CultureInfo.InvariantCulture)
             : now.ToString("HH:mm", CultureInfo.InvariantCulture);
-
         SimClockText.Text = timeFmt;
         SimClockText.Visibility = showClock ? Visibility.Visible : Visibility.Collapsed;
         SimFocusTimeText.Text = _service.Config.Use12HourClock

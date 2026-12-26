@@ -7,6 +7,7 @@ using AuraDesk.Core.System;
 using AuraDesk.Shared.Diagnostics;
 using AuraDesk.Shared.Ipc;
 using AuraDesk.Shared.Models;
+using AuraDesk.Shared.Paths;
 
 namespace AuraDesk.Core.Rendering;
 
@@ -40,7 +41,7 @@ internal sealed class WebWorkerController : IDisposable
         _jobManager = jobManager;
         _attacher = attacher;
         _log = log;
-        _workerExePath = ResolveWorkerExePath();
+        _workerExePath = AppPaths.ResolveWebWorkerExePath();
     }
 
     public void RecordBrowserPid(int browserPid)
@@ -118,6 +119,7 @@ internal sealed class WebWorkerController : IDisposable
         if (!IsWorkerAlive())
         {
             if (_attacher.CurrentParentHwnd == 0) return true;
+
             string args = $"--parent-hwnd 0x{_attacher.CurrentParentHwnd:X}";
             if (!_jobManager.SpawnProcessInNewSessionJob(_workerExePath, args, out _hWorkerProcess, out _workerPid))
                 return false;
@@ -186,7 +188,7 @@ internal sealed class WebWorkerController : IDisposable
         if (!IsWorkerAlive()) return;
         foreach (MonitorDescriptor mon in _attacher.Monitors)
         {
-            WallpaperItem? wp = ResolveWallpaperForMonitor(config, mon.DeviceName);
+            WallpaperItem? wp = WallpaperResolver.ResolveForMonitor(config, mon.DeviceName);
             SendToWorkerFireAndForget(new PipeEnvelope
             {
                 Command = PipeCommandKind.UpdatePropertyDelta,
@@ -207,6 +209,7 @@ internal sealed class WebWorkerController : IDisposable
     public void TerminateWorkerImmediate()
     {
         if (_hWorkerProcess == 0) return;
+
         Stopwatch sw = Stopwatch.StartNew();
         int dyingWorker = _workerPid;
         int dyingBrowser = _browserPid;
@@ -268,7 +271,7 @@ internal sealed class WebWorkerController : IDisposable
         foreach (MonitorDescriptor mon in monitors)
         {
             Win32Native.RECT rel = DesktopAttacher.ComputeRelativeBounds(mon.ScreenRect, _attacher.ParentOriginX, _attacher.ParentOriginY);
-            WallpaperItem? wp = ResolveWallpaperForMonitor(config, mon.DeviceName);
+            WallpaperItem? wp = WallpaperResolver.ResolveForMonitor(config, mon.DeviceName);
             OcclusionTier initialTier = occlusion.TryGetValue(mon.DeviceName, out var occ) && occ.Tier != OcclusionTier.Unoccluded
                 ? OcclusionTier.SoftFreeze : OcclusionTier.Unoccluded;
 
@@ -304,24 +307,13 @@ internal sealed class WebWorkerController : IDisposable
                     PropertyValue = buildHudJsonForMonitor(mon.DeviceName)
                 }, 250).ConfigureAwait(false);
             }
-            catch { }
+            catch (Exception ex)
+            {
+                if (IsWorkerAlive())
+                    _log.Warn($"Failed pushing surface configuration to {mon.DeviceName}: {ex.Message}");
+            }
             finally { _pipeOrderLock.Release(); }
         }
-    }
-
-    private static WallpaperItem? ResolveWallpaperForMonitor(AppConfig config, string deviceName)
-    {
-        string? targetId = null;
-        if (config.MonitorLayout == MultiMonitorMode.PerMonitor && config.MonitorAssignments.TryGetValue(deviceName, out string? assignedId))
-            targetId = assignedId;
-
-        targetId ??= config.DefaultWallpaperId;
-        if (!string.IsNullOrWhiteSpace(targetId))
-        {
-            foreach (WallpaperItem item in config.Wallpapers)
-                if (string.Equals(item.Id, targetId, StringComparison.OrdinalIgnoreCase)) return item;
-        }
-        return config.Wallpapers.Count > 0 ? config.Wallpapers[0] : null;
     }
 
     private void BroadcastOcclusionTier(OcclusionTier tier)
@@ -345,14 +337,6 @@ internal sealed class WebWorkerController : IDisposable
             catch { }
             finally { _pipeOrderLock.Release(); }
         });
-
-    private static string ResolveWorkerExePath()
-    {
-        string sibling = Path.Combine(AppContext.BaseDirectory, "AuraDesk.Worker.Web.exe");
-        if (File.Exists(sibling)) return sibling;
-        string cfg = AppContext.BaseDirectory.Contains("Release", StringComparison.OrdinalIgnoreCase) ? "Release" : "Debug";
-        return Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "AuraDesk.Worker.Web", "bin", cfg, "net10.0-windows", "AuraDesk.Worker.Web.exe"));
-    }
 
     private bool IsWorkerAlive() => IsWorkerAlive(out _);
 

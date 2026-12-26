@@ -65,7 +65,6 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
         Brush amber      = GetBrush("OchreAmberBrush", Color.FromRgb(245, 165, 36));
         Brush restCap    = GetBrush("KeycapRestBrush", Color.FromRgb(35, 43, 56));
         FontFamily mono  = Application.Current?.TryFindResource("InstrumentMonoFont") as FontFamily ?? new FontFamily("Cascadia Mono, Consolas");
-
         Style? secBtnStyle = Application.Current?.TryFindResource("FieldSecondaryKeycapStyle") as Style;
         Style? switchStyle = Application.Current?.TryFindResource("FieldSlideSwitchStyle") as Style;
         Style? faderStyle  = Application.Current?.TryFindResource("FieldFaderSliderStyle") as Style;
@@ -99,6 +98,7 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
             CornerRadius = new CornerRadius(8), Padding = new Thickness(10), Margin = new Thickness(0, 0, 0, 10)
         };
         StackPanel previewStack = new();
+
         previewStack.Children.Add(new Border
         {
             Height = 102, CornerRadius = new CornerRadius(5), ClipToBounds = true,
@@ -113,6 +113,7 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
 
         string ext = Path.GetExtension(item.EntryFile).ToLowerInvariant();
         bool isVideo = item.Kind == WallpaperKind.Video || ext is ".mp4" or ".webm" or ".mkv" or ".mov";
+
         previewStack.Children.Add(new TextBlock
         {
             Text = item.Kind == WallpaperKind.StaticImage ? "Still Image (0% GPU)" : (isVideo ? "Video Wallpaper" : "Interactive Scene"),
@@ -134,7 +135,6 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
                 try { _ = Process.Start(new ProcessStartInfo("explorer.exe", $"\"{cur.FolderPath}\"") { UseShellExecute = true }); } catch { }
             }
         };
-
         resetBtn.Click += (_, _) =>
         {
             WallpaperItem? updated = _libraryService.MutateWallpaper(itemId, w =>
@@ -263,14 +263,11 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
                 volHdr.Children.Add(volTitle);
                 volHdr.Children.Add(volBadge);
 
-                bool volReady = false;
                 Slider volSlider = new() { Minimum = 0, Maximum = 100, SmallChange = 5, Value = initVolPct };
                 if (faderStyle is not null) volSlider.Style = faderStyle;
-                volReady = true;
 
                 volSlider.ValueChanged += (_, ve) =>
                 {
-                    if (!volReady) return;
                     float norm = (float)Math.Clamp(ve.NewValue / 100.0, 0.0, 1.0);
                     volBadge.Text = $"{ve.NewValue:F0}%";
                     _conflator.EnqueueLatest(itemId, "__aura_audio_volume", norm.ToString("F3", CultureInfo.InvariantCulture));
@@ -335,7 +332,6 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
                 _conflator.EnqueueLatest(itemId, "__aura_fit", cssToken);
                 _ = _libraryService.MutateWallpaper(itemId, w => w.FitMode = mode);
             }
-
             fitCover.Click   += (_, _) => ApplyFit(WallpaperFitMode.Cover, "cover");
             fitContain.Click += (_, _) => ApplyFit(WallpaperFitMode.Contain, "contain");
             fitFill.Click    += (_, _) => ApplyFit(WallpaperFitMode.Fill, "fill");
@@ -395,14 +391,11 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
                     header.Children.Add(lbl);
                     header.Children.Add(valBadge);
 
-                    bool sliderReady = false;
                     Slider slider = new() { Minimum = minV, Maximum = maxV, SmallChange = stepV, Value = initVal };
                     if (faderStyle is not null) slider.Style = faderStyle;
-                    sliderReady = true;
 
                     slider.ValueChanged += (_, e) =>
                     {
-                        if (!sliderReady) return;
                         string formatted = e.NewValue.ToString("F2", CultureInfo.InvariantCulture);
                         valBadge.Text = e.NewValue.ToString(fractional ? "F2" : "F0", CultureInfo.InvariantCulture);
                         _conflator.EnqueueLatest(itemId, propKey, formatted);
@@ -443,13 +436,13 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
                     header.Children.Add(liveSwatch);
                     sp.Children.Add(header);
 
-                    bool syncingColorUi = true;
+                    bool syncingColorUi = false;
                     TextBox hexBox = new() { Text = normalizedHex, Margin = new Thickness(0, 8, 0, 0) };
                     if (inputStyle is not null) hexBox.Style = inputStyle;
+
                     Slider hueFader = new() { Minimum = 0, Maximum = 360, Value = curH };
                     Slider lumFader = new() { Minimum = 12, Maximum = 95, Value = Math.Clamp(curL * 100.0, 12.0, 95.0), Margin = new Thickness(0, 6, 0, 0) };
                     if (faderStyle is not null) { hueFader.Style = faderStyle; lumFader.Style = faderStyle; }
-                    syncingColorUi = false;
 
                     void PersistHex(string hex)
                     {
@@ -501,11 +494,13 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
                         curH = hueFader.Value;
                         curL = lumFader.Value / 100.0;
                         if (hueMoved && curS < 0.25) curS = 0.86;
+
                         Color rgb = HslToRgb(curH, curS, curL);
                         string hex = $"#{rgb.R:X2}{rgb.G:X2}{rgb.B:X2}";
                         syncingColorUi = true;
                         hexBox.Text = hex;
                         syncingColorUi = false;
+
                         liveSwatch.Background = new SolidColorBrush(rgb);
                         _conflator.EnqueueLatest(itemId, propKey, hex);
                     }
@@ -537,19 +532,16 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
                     StackPanel sp = new();
                     sp.Children.Add(new TextBlock { Text = prop.Label, FontSize = 12.5, FontWeight = FontWeights.Medium, Foreground = inkPri, Margin = new Thickness(0, 0, 0, 6) });
 
-                    bool comboReady = false;
                     ComboBox combo = new();
                     if (comboStyle is not null) combo.Style = comboStyle;
                     foreach (string opt in prop.Options)
                         combo.Items.Add(opt);
-
                     int selIdx = Array.FindIndex(prop.Options, o => string.Equals(o, prop.Value, StringComparison.OrdinalIgnoreCase));
                     combo.SelectedIndex = selIdx >= 0 ? selIdx : 0;
-                    comboReady = true;
 
                     combo.SelectionChanged += (_, _) =>
                     {
-                        if (!comboReady || combo.SelectedItem is not string chosen) return;
+                        if (combo.SelectedItem is not string chosen) return;
                         _conflator.EnqueueLatest(itemId, propKey, chosen);
                         _ = _libraryService.MutateWallpaper(itemId, w =>
                         {
@@ -634,18 +626,15 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
         hdr.Children.Add(lbl);
         hdr.Children.Add(badge);
 
-        bool ready = false;
         Slider fader = new()
         {
             Minimum = min, Maximum = max, SmallChange = 5, Value = clamped,
             Margin = new Thickness(0, 0, 0, isLast ? 0 : 8)
         };
         if (faderStyle is not null) fader.Style = faderStyle;
-        ready = true;
 
         fader.ValueChanged += (_, e) =>
         {
-            if (!ready) return;
             int v = (int)Math.Round(e.NewValue);
             badge.Text = $"{v}%";
             _conflator.EnqueueLatest(itemId, auraPropKey, v.ToString(CultureInfo.InvariantCulture));
@@ -697,8 +686,8 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
         double min = Math.Min(r, Math.Min(g, b));
         double d = max - min;
         double l = (max + min) * 0.5;
-        if (d < 1e-6) return (0.0, 0.0, l);
 
+        if (d < 1e-6) return (0.0, 0.0, l);
         double s = d / (1.0 - Math.Abs(2.0 * l - 1.0));
         double h = max == r
             ? 60.0 * (((g - b) / d) % 6.0)
@@ -712,6 +701,7 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
         h = ((h % 360.0) + 360.0) % 360.0;
         s = Math.Clamp(s, 0.0, 1.0);
         l = Math.Clamp(l, 0.0, 1.0);
+
         double c = (1.0 - Math.Abs(2.0 * l - 1.0)) * s;
         double x = c * (1.0 - Math.Abs((h / 60.0) % 2.0 - 1.0));
         double m = l - c / 2.0;

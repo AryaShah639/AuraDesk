@@ -29,6 +29,7 @@ public partial class AuraDeskJsonContext : JsonSerializerContext
     UseStringEnumConverter = true,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(PipeEnvelope))]
+[JsonSerializable(typeof(DesktopHudState))]
 [JsonSerializable(typeof(WallpaperItem))]
 [JsonSerializable(typeof(WallpaperFitMode))]
 [JsonSerializable(typeof(WallpaperPropertyDef))]

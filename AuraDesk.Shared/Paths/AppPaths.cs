@@ -5,7 +5,6 @@ public static class AppPaths
     public const string ProfileEnvVar = "AURADESK_PROFILE_DIR";
 
     public static string RootDir { get; } = ResolveRootDirectory();
-
     public static bool IsHermeticTestProfile { get; } =
         !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(ProfileEnvVar));
 
@@ -36,6 +35,27 @@ public static class AppPaths
         Directory.CreateDirectory(WebHostCacheDir);
         Directory.CreateDirectory(LogsDir);
         Directory.CreateDirectory(WebViewLiveWorkerDir);
+    }
+
+    public static string ResolveCoreDaemonExePath() =>
+        ResolveExecutablePath("AuraDesk.Core.exe", "AuraDesk.Core", "net10.0-windows");
+
+    public static string ResolveWebWorkerExePath() =>
+        ResolveExecutablePath("AuraDesk.Worker.Web.exe", "AuraDesk.Worker.Web", "net10.0-windows");
+
+    private static string ResolveExecutablePath(string exeFileName, string projectDirName, string tfm)
+    {
+        string sibling = Path.Combine(AppContext.BaseDirectory, exeFileName);
+        if (File.Exists(sibling))
+            return sibling;
+
+        string cfg = AppContext.BaseDirectory.Contains("Release", StringComparison.OrdinalIgnoreCase)
+            ? "Release"
+            : "Debug";
+
+        return Path.GetFullPath(Path.Combine(
+            AppContext.BaseDirectory, "..", "..", "..", "..",
+            projectDirName, "bin", cfg, tfm, exeFileName));
     }
 
     public static string SanitizeHostToken(string rawId)

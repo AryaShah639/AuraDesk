@@ -22,7 +22,6 @@ internal static unsafe partial class Win32Native
     public const uint WM_RBUTTONUP = 0x0205;
     public const uint WM_CONTEXTMENU = 0x007B;
     public const uint WM_SPAWN_WORKERW = 0x052C;
-
     public const uint WM_APP = 0x8000;
     public const uint WM_APP_TRAY = WM_APP + 1;
     public const uint WM_APP_RELOAD_CFG = WM_APP + 2;
@@ -49,7 +48,6 @@ internal static unsafe partial class Win32Native
     public const uint WINEVENT_OUTOFCONTEXT = 0x0000;
     public const uint WINEVENT_SKIPOWNPROCESS = 0x0002;
     public const int OBJID_WINDOW = 0;
-
     public const int GWL_EXSTYLE = -20;
     public const uint DWMWA_EXTENDED_FRAME_BOUNDS = 9;
     public const uint DWMWA_CLOAKED = 14;
@@ -65,15 +63,12 @@ internal static unsafe partial class Win32Native
     // Window styles
     public const uint WS_CHILD = 0x40000000;
     public const uint WS_POPUP = 0x80000000;
-    public const uint WS_VISIBLE = 0x10000000;
     public const uint WS_CLIPSIBLINGS = 0x04000000;
-
     public const uint WS_EX_NOPARENTNOTIFY = 0x00000004;
     public const uint WS_EX_TRANSPARENT = 0x00000020;
     public const uint WS_EX_TOOLWINDOW = 0x00000080;
     public const uint WS_EX_LAYERED = 0x00080000;
     public const uint WS_EX_NOACTIVATE = 0x08000000;
-
     public const uint LWA_COLORKEY = 0x00000001;
     public const uint LWA_ALPHA = 0x00000002;
     public const int SW_SHOWNOACTIVATE = 4;
@@ -109,7 +104,6 @@ internal static unsafe partial class Win32Native
     public const uint MOD_ALT = 0x0001;
     public const uint MOD_WIN = 0x0008;
     public const uint MOD_NOREPEAT = 0x4000;
-
     public const uint MF_STRING = 0x0000;
     public const uint MF_GRAYED = 0x0001;
     public const uint MF_CHECKED = 0x0008;
@@ -117,7 +111,6 @@ internal static unsafe partial class Win32Native
     public const uint TPM_RIGHTBUTTON = 0x0002;
     public const uint TPM_NONOTIFY = 0x0080;
     public const uint TPM_RETURNCMD = 0x0100;
-
     public const uint NIM_ADD = 0x00000000;
     public const uint NIM_MODIFY = 0x00000001;
     public const uint NIM_DELETE = 0x00000002;
@@ -353,12 +346,6 @@ internal static unsafe partial class Win32Native
     [LibraryImport("gdi32.dll", SetLastError = true)]
     public static partial int DeleteDC(nint hdc);
 
-    [LibraryImport("gdi32.dll", SetLastError = true)]
-    public static partial nint CreateSolidBrush(uint color);
-
-    [LibraryImport("gdi32.dll", SetLastError = true)]
-    public static partial int DeleteObject(nint ho);
-
     [LibraryImport("user32.dll", SetLastError = true)]
     public static partial nint SetWinEventHook(
         uint eventMin, uint eventMax, nint hmodWinEventProc,
@@ -452,9 +439,6 @@ internal static unsafe partial class Win32Native
 
     [LibraryImport("user32.dll", SetLastError = true)]
     public static partial int EndPaint(nint hWnd, ref PAINTSTRUCT lpPaint);
-
-    [LibraryImport("user32.dll", SetLastError = true)]
-    public static partial int FillRect(nint hDC, ref RECT lprc, nint hbr);
 
     [LibraryImport("user32.dll", SetLastError = true)]
     public static partial int RedrawWindow(nint hWnd, RECT* lprcUpdate, nint hrgnUpdate, uint flags);

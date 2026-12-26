@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace AuraDesk.Shared.Models;
 
 public enum PipeCommandKind : byte
@@ -7,7 +9,6 @@ public enum PipeCommandKind : byte
     UpdatePropertyDelta = 2,
     SetOcclusionTier = 3,
     RegisterWorkerHwnd = 4,
-    ShutdownWorker = 5,
     SimulationOverride = 6,
     ExitDaemon = 7
 }
@@ -40,5 +41,19 @@ public sealed class PipeEnvelope
     public int BrowserProcessId { get; set; }
     public OcclusionTier Tier { get; set; }
     public string? SimFlag { get; set; }
-    public bool SimEnabled { get; set; }
 }
+
+public sealed record DesktopHudState(
+    [property: JsonPropertyName("allow")] bool Allow,
+    [property: JsonPropertyName("clock")] bool Clock,
+    [property: JsonPropertyName("bat")] bool Battery,
+    [property: JsonPropertyName("batPct")] int BatteryPercent,
+    [property: JsonPropertyName("onBat")] bool OnBattery,
+    [property: JsonPropertyName("media")] string Media,
+    [property: JsonPropertyName("anchor")] string Anchor,
+    [property: JsonPropertyName("use12h")] bool Use12Hour,
+    [property: JsonPropertyName("scale")] int Scale,
+    [property: JsonPropertyName("opacity")] int Opacity,
+    [property: JsonPropertyName("lum")] double Luminance,
+    [property: JsonPropertyName("dx")] float OffsetX,
+    [property: JsonPropertyName("dy")] float OffsetY);

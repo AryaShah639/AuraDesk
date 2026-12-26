@@ -4,9 +4,6 @@ namespace AuraDesk.Core.Rendering;
 
 internal static unsafe class ContrastAnalyzer
 {
-    public static double SampleBottomLeftLuminance(byte* bgraBase, int width, int height, int rowBytes) =>
-        SampleAnchorRegion(bgraBase, width, height, rowBytes, DesktopHudAnchor.BottomLeft);
-
     public static double[] SampleAllAnchors(byte* bgraBase, int width, int height, int rowBytes)
     {
         double[] result = new double[6];
@@ -47,9 +44,11 @@ internal static unsafe class ContrastAnalyzer
                 byte b = row[x * 4 + 0];
                 byte g = row[x * 4 + 1];
                 byte r = row[x * 4 + 2];
+
                 double rl = SrgbToLinear(r / 255.0);
                 double gl = SrgbToLinear(g / 255.0);
                 double bl = SrgbToLinear(b / 255.0);
+
                 sum += 0.2126 * rl + 0.7152 * gl + 0.0722 * bl;
                 samples++;
             }

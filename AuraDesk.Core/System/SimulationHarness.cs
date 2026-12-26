@@ -1,6 +1,7 @@
 #if DEBUG
 using System.Diagnostics;
 using System.Globalization;
+using System.Text;
 using AuraDesk.Core.Interop;
 using AuraDesk.Core.Monitors;
 using AuraDesk.Core.Rendering;
@@ -41,10 +42,63 @@ internal static class SimulationCliRunner
 {
     public const double CoreRamBudgetMb = 25.0;
 
+    public static void DeleteIfPresentWithRetry(string path)
+    {
+        if (!File.Exists(path)) return;
+        for (int attempt = 0; attempt < 10; attempt++)
+        {
+            try { File.Delete(path); return; }
+            catch (IOException) when (attempt < 9) { Thread.Sleep(15); }
+            catch (UnauthorizedAccessException) when (attempt < 9) { Thread.Sleep(15); }
+        }
+    }
+
+    public static void WriteSimResultAtomic(string path, string content)
+    {
+        string tmp = $"{path}.{Guid.NewGuid():N}.tmp";
+        File.WriteAllText(tmp, content, Encoding.UTF8);
+        for (int attempt = 0; attempt < 12; attempt++)
+        {
+            try
+            {
+                File.Move(tmp, path, overwrite: true);
+                return;
+            }
+            catch (IOException) when (attempt < 11)
+            {
+                Thread.Sleep(15);
+            }
+            catch (UnauthorizedAccessException) when (attempt < 11)
+            {
+                Thread.Sleep(15);
+            }
+        }
+    }
+
+    private static bool TryReadSharedText(string path, out string content)
+    {
+        content = string.Empty;
+        try
+        {
+            using FileStream fs = new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            using StreamReader sr = new(fs, Encoding.UTF8);
+            content = sr.ReadToEnd();
+            return content.Length > 0;
+        }
+        catch (IOException)
+        {
+            return false;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
     public static void RunHonestDebtAudit(BatteryScenePainter painter)
     {
         string outFile = Path.Combine(AppPaths.LogsDir, "honest_audit.txt");
-        if (File.Exists(outFile)) File.Delete(outFile);
+        DeleteIfPresentWithRetry(outFile);
 
         var (smtcMgrOk, track) = SmTcComInterop.ProbeNowSynchronously();
         bool winRtLoaded = AppDomain.CurrentDomain.GetAssemblies()
@@ -67,19 +121,18 @@ internal static class SimulationCliRunner
 
         GC.Collect(2, GCCollectionMode.Aggressive, blocking: true, compacting: true);
         long honestAfterBytes = ProcessHardening.GetPrivateWorkingSetBytes();
+
         double beforeMb = beforeBytes / (1024.0 * 1024.0);
         double honestAfterMb = honestAfterBytes / (1024.0 * 1024.0);
-
         bool slaOk = AppPaths.IsHermeticTestProfile && !winRtLoaded && honestAfterMb < CoreRamBudgetMb;
         string verdict = slaOk ? "PASS" : "FAIL";
         string trackInfo = string.IsNullOrWhiteSpace(track) ? "NonePlaying" : track;
-        string tmpFile = outFile + ".tmp";
-        File.WriteAllText(
-            tmpFile,
+
+        WriteSimResultAtomic(
+            outFile,
             string.Create(
                 CultureInfo.InvariantCulture,
                 $"{verdict}|Hermetic={AppPaths.IsHermeticTestProfile}|ZeroWinRtDll={!winRtLoaded}|SmtcComManager={smtcMgrOk}|Track={trackInfo}|BeforeMB={beforeMb:F2}|HonestPost4kMB={honestAfterMb:F2}"));
-        File.Move(tmpFile, outFile, overwrite: true);
     }
 
     public static int Execute(string[] args)
@@ -95,7 +148,6 @@ internal static class SimulationCliRunner
                 Console.WriteLine("[SIM] Daemon telemetry not available.");
                 return 1;
             }
-
             sw.Stop();
             double ramMb = snap.CoreWorkingSetBytes / (1024.0 * 1024.0);
             Console.WriteLine($"[SIM] PID={snap.CoreProcessId} | WebPID={snap.WebWorkerProcessId} | State={snap.State} | CoreWS={ramMb:F2} MB | Bat={snap.IsOnBattery} | Read={sw.Elapsed.TotalMilliseconds:F2}ms");
@@ -135,30 +187,30 @@ internal static class SimulationCliRunner
             _                     => null
         };
 
-        if (resultFile is not null && File.Exists(resultFile))
-            File.Delete(resultFile);
+        if (resultFile is not null)
+            DeleteIfPresentWithRetry(resultFile);
 
         PipeEnvelope env = cmd == "exit"
             ? new PipeEnvelope { Command = PipeCommandKind.ExitDaemon }
-            : new PipeEnvelope { Command = PipeCommandKind.SimulationOverride, SimFlag = cmd, SimEnabled = true };
+            : new PipeEnvelope { Command = PipeCommandKind.SimulationOverride, SimFlag = cmd };
 
         try
         {
             Stopwatch sw = Stopwatch.StartNew();
             ControlPipeChannel.SendOnceAsync(ControlPipeNames.ManagerToCore, env, connectTimeoutMs: 2500).GetAwaiter().GetResult();
+
             if (resultFile is not null)
             {
                 for (int i = 0; i < 400; i++)
                 {
                     Thread.Sleep(40);
-                    if (File.Exists(resultFile))
+                    if (File.Exists(resultFile) && TryReadSharedText(resultFile, out string text))
                     {
                         sw.Stop();
-                        Console.WriteLine($"[SIM] ({sw.ElapsedMilliseconds}ms) {File.ReadAllText(resultFile).Trim()}");
+                        Console.WriteLine($"[SIM] ({sw.ElapsedMilliseconds}ms) {text.Trim()}");
                         return 0;
                     }
                 }
-
                 Console.WriteLine($"[SIM-TIMEOUT] Timed out after {sw.ElapsedMilliseconds}ms waiting for {Path.GetFileName(resultFile)}");
                 return 2;
             }

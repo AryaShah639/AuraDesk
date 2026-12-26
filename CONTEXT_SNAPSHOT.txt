@@ -1,9 +1,10 @@
 ====================================================================
 AURADESK -- COMPLETE REPOSITORY SNAPSHOT (AryaShah639/AuraDesk)
-Generated UTC: 2026-12-24 00.09.57Z
+Generated UTC: 2026-12-26 03.09.34Z
 ====================================================================
 
 === 1. GIT COMMIT LOG ===
+09291f2 release(v3.1.1): real shell Z-stop, WebView2 TrySuspendAsync, audio-preserving optimizer, 1366x768 fit & 7-point hermetic suite
 774c37f feat(v3.1.1): real shell Z-stop, WebView2 TrySuspendAsync, audio-preserving optimizer, 1366x768 fit & 7-point hermetic suite
 30986da fix(live): resolve WorkerW self-occlusion black screen, add Shadow DOM & Static Smoked-Glass Clock + Studio/Tray toggles
 8803010 test(regression): add 4-gate hermetic regression suite & fix WebView2 DocumentCreated DOM bug
@@ -30,34 +31,33 @@ a51943c Sprint 0 complete: Pure-Win32 daemon, 26H2 Branch A attacher, 8x8 occlus
 === 3. TRACKED SOURCE TREE (83 FILES) ===
   - .gitattributes (22 bytes)
   - .gitignore (8557 bytes)
-  - ARCHITECTURE_v3.0.md (2221 bytes)
+  - ARCHITECTURE.md (2309 bytes)
   - AuraDesk.Core\app.manifest (824 bytes)
-  - AuraDesk.Core\AuraDesk.Core.csproj (1077 bytes)
+  - AuraDesk.Core\AuraDesk.Core.csproj (837 bytes)
   - AuraDesk.Core\Desktop\DesktopAttacher.cs (12470 bytes)
   - AuraDesk.Core\Desktop\DesktopHostWindow.cs (5227 bytes)
   - AuraDesk.Core\Desktop\DesktopWatchdog.cs (3256 bytes)
-  - AuraDesk.Core\Interop\Win32Native.cs (20086 bytes)
+  - AuraDesk.Core\Interop\Win32Native.cs (19679 bytes)
   - AuraDesk.Core\Interop\Win32Native.FocusAndSmtc.cs (4605 bytes)
-  - AuraDesk.Core\Interop\Win32Native.JobsAndDxgi.cs (5545 bytes)
+  - AuraDesk.Core\Interop\Win32Native.JobsAndDxgi.cs (5366 bytes)
   - AuraDesk.Core\Monitors\DisplayAndSessionMonitor.cs (2277 bytes)
   - AuraDesk.Core\Monitors\GridOcclusionMonitor.cs (13294 bytes)
   - AuraDesk.Core\Monitors\IdleActivityGuard.cs (4476 bytes)
   - AuraDesk.Core\Monitors\PowerStateMonitor.cs (2448 bytes)
   - AuraDesk.Core\Monitors\SmTcComInterop.cs (7625 bytes)
   - AuraDesk.Core\NativeMethods.json (81 bytes)
-  - AuraDesk.Core\NativeMethods.txt (18 bytes)
-  - AuraDesk.Core\Program.cs (40743 bytes)
-  - AuraDesk.Core\Rendering\BatteryScenePainter.cs (28233 bytes)
-  - AuraDesk.Core\Rendering\ContrastAnalyzer.cs (2508 bytes)
+  - AuraDesk.Core\Program.cs (40983 bytes)
+  - AuraDesk.Core\Rendering\BatteryScenePainter.cs (24672 bytes)
+  - AuraDesk.Core\Rendering\ContrastAnalyzer.cs (2310 bytes)
   - AuraDesk.Core\Rendering\OledOrbitShifter.cs (660 bytes)
   - AuraDesk.Core\Rendering\StandbyFocusOverlay.cs (16561 bytes)
-  - AuraDesk.Core\Rendering\WebWorkerController.cs (14780 bytes)
+  - AuraDesk.Core\Rendering\WebWorkerController.cs (13837 bytes)
   - AuraDesk.Core\runtimeconfig.template.json (65 bytes)
   - AuraDesk.Core\System\CircuitBreaker.cs (1001 bytes)
   - AuraDesk.Core\System\GpuAdapterGuard.cs (4045 bytes)
   - AuraDesk.Core\System\JobObjectManager.cs (5234 bytes)
   - AuraDesk.Core\System\ProcessHardening.cs (2356 bytes)
-  - AuraDesk.Core\System\SimulationHarness.cs (7118 bytes)
+  - AuraDesk.Core\System\SimulationHarness.cs (8630 bytes)
   - AuraDesk.Core\Tray\HotkeyController.cs (2312 bytes)
   - AuraDesk.Core\Tray\TrayDarkThemeHelper.cs (825 bytes)
   - AuraDesk.Core\Tray\Win32TrayIcon.cs (7645 bytes)
@@ -66,11 +66,11 @@ a51943c Sprint 0 complete: Pure-Win32 daemon, 26H2 Branch A attacher, 8x8 occlus
   - AuraDesk.Manager\AssemblyInfo.cs (643 bytes)
   - AuraDesk.Manager\AuraDesk.Manager.csproj (863 bytes)
   - AuraDesk.Manager\MainWindow.xaml (20950 bytes)
-  - AuraDesk.Manager\MainWindow.xaml.cs (22415 bytes)
+  - AuraDesk.Manager\MainWindow.xaml.cs (22266 bytes)
   - AuraDesk.Manager\Services\DisplayTopologyScanner.cs (3120 bytes)
-  - AuraDesk.Manager\Services\LaptopOptimizerService.cs (25458 bytes)
+  - AuraDesk.Manager\Services\LaptopOptimizerService.cs (14073 bytes)
   - AuraDesk.Manager\Services\LibraryManagerService.cs (10685 bytes)
-  - AuraDesk.Manager\Services\PropertySchemaRenderer.cs (36566 bytes)
+  - AuraDesk.Manager\Services\PropertySchemaRenderer.cs (36093 bytes)
   - AuraDesk.Manager\Services\RegressionSuiteRunner.cs (15733 bytes)
   - AuraDesk.Manager\Services\StarterSceneSeeder.cs (23630 bytes)
   - AuraDesk.Manager\Services\ThumbnailService.cs (4328 bytes)
@@ -79,8 +79,8 @@ a51943c Sprint 0 complete: Pure-Win32 daemon, 26H2 Branch A attacher, 8x8 occlus
   - AuraDesk.Manager\ViewModels\WallpaperCardViewModel.cs (7040 bytes)
   - AuraDesk.Manager\Views\LibraryPage.xaml (20037 bytes)
   - AuraDesk.Manager\Views\LibraryPage.xaml.cs (20695 bytes)
-  - AuraDesk.Manager\Views\OverlaysPage.xaml (16682 bytes)
-  - AuraDesk.Manager\Views\OverlaysPage.xaml.cs (9590 bytes)
+  - AuraDesk.Manager\Views\OverlaysPage.xaml (16672 bytes)
+  - AuraDesk.Manager\Views\OverlaysPage.xaml.cs (10122 bytes)
   - AuraDesk.Manager\Views\PowerRulesPage.xaml (12687 bytes)
   - AuraDesk.Manager\Views\PowerRulesPage.xaml.cs (5540 bytes)
   - AuraDesk.Shared\AssemblyInfo.cs (75 bytes)
@@ -88,28 +88,29 @@ a51943c Sprint 0 complete: Pure-Win32 daemon, 26H2 Branch A attacher, 8x8 occlus
   - AuraDesk.Shared\Diagnostics\BoundedLogWriter.cs (1582 bytes)
   - AuraDesk.Shared\Import\ManifestLoader.cs (13918 bytes)
   - AuraDesk.Shared\Ipc\ConfigStore.cs (2274 bytes)
-  - AuraDesk.Shared\Ipc\ControlPipeChannel.cs (6914 bytes)
+  - AuraDesk.Shared\Ipc\ControlPipeChannel.cs (6917 bytes)
   - AuraDesk.Shared\Ipc\ReloadSignal.cs (1022 bytes)
   - AuraDesk.Shared\Ipc\TelemetryMmfStore.cs (3544 bytes)
-  - AuraDesk.Shared\Models\AppConfig.cs (1576 bytes)
-  - AuraDesk.Shared\Models\AuraDeskJsonContext.cs (1442 bytes)
-  - AuraDesk.Shared\Models\ControlMessages.cs (1266 bytes)
+  - AuraDesk.Shared\Models\AppConfig.cs (1740 bytes)
+  - AuraDesk.Shared\Models\AuraDeskJsonContext.cs (1486 bytes)
+  - AuraDesk.Shared\Models\ControlMessages.cs (2013 bytes)
   - AuraDesk.Shared\Models\RuntimeStatusSnapshot.cs (884 bytes)
   - AuraDesk.Shared\Models\WallpaperItem.cs (2857 bytes)
-  - AuraDesk.Shared\Paths\AppPaths.cs (2985 bytes)
+  - AuraDesk.Shared\Models\WallpaperResolver.cs (1154 bytes)
+  - AuraDesk.Shared\Paths\AppPaths.cs (3858 bytes)
   - AuraDesk.slnx (275 bytes)
   - AuraDesk.Worker.Web\app.manifest (824 bytes)
-  - AuraDesk.Worker.Web\AuraDesk.Worker.Web.csproj (1272 bytes)
-  - AuraDesk.Worker.Web\Interop\WorkerNative.cs (6189 bytes)
-  - AuraDesk.Worker.Web\Program.cs (11912 bytes)
+  - AuraDesk.Worker.Web\AuraDesk.Worker.Web.csproj (1030 bytes)
+  - AuraDesk.Worker.Web\Interop\WorkerNative.cs (6154 bytes)
+  - AuraDesk.Worker.Web\Program.cs (11748 bytes)
   - AuraDesk.Worker.Web\WebSandboxPolicy.cs (27641 bytes)
   - AuraDesk.Worker.Web\WebSurfaceWindow.cs (16220 bytes)
   - AuraDesk.Worker.Web\Win32StaSynchronizationContext.cs (1500 bytes)
   - build-release.ps1 (1909 bytes)
   - global.json (87 bytes)
-  - README.md (2436 bytes)
-  - tools\Invoke-AuraStep.ps1 (14874 bytes)
-  - tools\Invoke-HermeticRegressionSuite.ps1 (20063 bytes)
+  - README.md (2804 bytes)
+  - tools\Invoke-AuraStep.ps1 (14952 bytes)
+  - tools\Invoke-HermeticRegressionSuite.ps1 (22717 bytes)
   - tools\Update-ContextSnapshot.ps1 (3150 bytes)
 
 === 4. FULL UNABRIDGED SOURCE FILES ===
@@ -610,44 +611,56 @@ obj/
 AuraDesk_Full_Codebase_*.txt
 
 --------------------------------------------------------------------
-FILE: ARCHITECTURE_v3.0.md
+FILE: ARCHITECTURE.md
 --------------------------------------------------------------------
-# AuraDesk: Master Execution & Architecture Blueprint (v3.1.0)
+# AuraDesk Architecture Reference (v3.1.2)
 
-* **Document Status:** Definitive Production Reference — Verified & Packaged (`v3.1.0`, Supersedes `v3.0.0`)
-* **Target Runtime:** C# 14 on `.NET 10.0 LTS` (`net10.0` / `net10.0-windows` / `net10.0-windows10.0.19041.0`)
-* **Target OS:** Windows 10 (`19041+`) & Windows 11 (Hardened & Verified on `24H2` / `25H2` / `26H2`, Build `26100+` / `26300`)
-* **Design System:** **Field Chromatic** Tactile Instrument UI (WCAG-AA contrast, 20 vector glyphs, 3-destination human workflow)
+* **Runtime:** C# 14 on `.NET 10.0` (`net10.0` / `net10.0-windows` / `net10.0-windows10.0.19041.0`)
+* **Target OS:** Windows 10 (`19041+`) & Windows 11 (`24H2` / `25H2` / `26H2`)
+* **Packaging:** Self-contained `win-x64` ReadyToRun via Velopack (`Setup.exe` & `Portable.zip`)
 
 ---
 
-## 1. Project Identity, Vision & Verified Production SLAs
+## 1. Process Isolation & Fault Boundaries
 
-* **Working Codename:** AuraDesk
-* **Primary Target Hardware:** Modern Windows laptops — hybrid GPU topologies (Intel/AMD iGPU + NVIDIA/AMD dGPU with Optimus / Advanced Optimus / MUX switches), high-DPI panels (`125%–250%` scaling), Dynamic Refresh Rate (`60Hz–240Hz`) displays, OLED panels, and multi-monitor USB-C/HDMI setups.
-* **Core Product Vision:** A laptop-first, tactile live wallpaper and ambient desktop instrument delivering hardware-accelerated WebGL2 and video motion when desired while dropping to **0% continuous GPU, 0 Chromium processes, and `< 10 MB` daemon RAM** on battery power, session lock, or Modern Standby — with persistent Smoked-Glass Desktop Clock continuity across AC and Battery.
+| Binary | Lifetime | Responsibility |
+|---|---|---|
+| `AuraDesk.Core.exe` | Always-on (`EcoQoS`) | Pure Win32/GDI/COM daemon (`0` WinRT DLLs), 64-tile DWM occlusion, Job Object guard, Living Still & Focus Hub renderer. |
+| `AuraDesk.Worker.Web.exe` | AC-live only | Out-of-process WebView2 host mapped to `https://{token}.auradesk.local/` inside a kill-on-close Win32 Job Object. |
+| `AuraDesk.Manager.exe` | On-demand UI | Untrimmed WPF (`FluentWindow`) Studio, WinRT `MediaComposition` video optimizer, and dynamic property inspector. |
 
-### 1.1 Deterministic Desktop Z-Order Stack (`Progman` / `WorkerW`)
+---
+
+## 2. Desktop Shell Z-Order Hierarchy
 
 ```text
-SHELLDLL_DefView (Desktop Icons — Always Interactive)
-  └── AuraDesk_DesktopHudWnd (Click-Through UpdateLayeredWindow Clock & Battery Pill — AC & Battery)
-        └── AuraDesk_WebSurfaceWnd (WebView2 Live Scene / Video — AC Live Only)
-              └── AuraDesk_DesktopHostWnd (Zero-Retention Skia Backdrop & Crossfade Underlay)
-                    └── WorkerW (Pushed to HWND_BOTTOM)
+SHELLDLL_DefView (Explorer Desktop Icons - Always Interactive)
+  \-- AuraDesk_WebSurfaceWnd (Layered Child WebView2 Scene / Video + Smoked-Glass HUD - AC Live)
+        \-- AuraDesk_DesktopHostWnd (Zero-Retention Skia/GDI Backdrop + Battery Living Still HUD)
+              \-- Explorer WorkerW / Progman (Hard Z-Stop Boundary in GridOcclusionMonitor)
 ```
 
-### 1.2 Solution Root & Build Commands
+---
+
+## 3. IPC & Persistence Contracts
+
+* **Named Pipes (`ControlPipeChannel`):** Length-prefixed UTF-8 `PipeEnvelope` frames serialized via `AuraDeskPipeJsonContext` (`AuraDesk_Ctrl_MgrToCore`, `AuraDesk_Ctrl_CoreToWeb`, `AuraDesk_Ctrl_WebToCore`).
+* **Zero-Disk Live Slider Conflation (`PropertyDeltaConflator`):** Coalesces UI edits at `60 Hz` (`16 ms`) over IPC and writes atomically to `config.json` (`ConfigStore.SaveAtomic`) only when drag completes.
+* **Shared Telemetry (`TelemetryMmfStore`):** Lock-free SeqLock memory-mapped snapshot (`RuntimeStatusSnapshot`) polled by Studio at `2 Hz`.
+
+---
+
+## 4. Verification & Release Commands
 
 ```powershell
-# 1. Strict Zero-Warning Build
-dotnet build E:\DevDrive\AuraDesk\AuraDesk.slnx -warnaserror
+# 1. Zero-warning solution build
+dotnet build AuraDesk.slnx -warnaserror
 
-# 2. Hermetic Regression Suite (Zero touches to %LocalAppData%\AuraDesk)
+# 2. 4-Gate + 7-Point Adversarial Hermetic Suite (isolated via AURADESK_PROFILE_DIR)
 pwsh -NoProfile -File .\tools\Invoke-HermeticRegressionSuite.ps1
 
-# 3. Production ReadyToRun win-x64 Packaging
-pwsh -NoProfile -File .\build-release.ps1 -Version "3.1.0"
+# 3. Production win-x64 ReadyToRun packaging
+pwsh -NoProfile -File .\build-release.ps1 -Version "3.1.2"
 ```
 
 --------------------------------------------------------------------
@@ -674,6 +687,7 @@ FILE: AuraDesk.Core\app.manifest
 FILE: AuraDesk.Core\AuraDesk.Core.csproj
 --------------------------------------------------------------------
 <Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
@@ -687,14 +701,12 @@ FILE: AuraDesk.Core\AuraDesk.Core.csproj
     <PublishTrimmed Condition="'$(SelfContained)' == 'true'">true</PublishTrimmed>
     <TrimMode Condition="'$(SelfContained)' == 'true'">partial</TrimMode>
   </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\AuraDesk.Shared\AuraDesk.Shared.csproj" />
-    <PackageReference Include="Microsoft.Windows.CsWin32" Version="0.3.382">
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-      <PrivateAssets>all</PrivateAssets>
-    </PackageReference>
     <PackageReference Include="SkiaSharp" Version="4.159.0" />
   </ItemGroup>
+
 </Project>
 
 --------------------------------------------------------------------
@@ -1307,7 +1319,6 @@ internal static unsafe partial class Win32Native
     public const uint WM_RBUTTONUP = 0x0205;
     public const uint WM_CONTEXTMENU = 0x007B;
     public const uint WM_SPAWN_WORKERW = 0x052C;
-
     public const uint WM_APP = 0x8000;
     public const uint WM_APP_TRAY = WM_APP + 1;
     public const uint WM_APP_RELOAD_CFG = WM_APP + 2;
@@ -1334,7 +1345,6 @@ internal static unsafe partial class Win32Native
     public const uint WINEVENT_OUTOFCONTEXT = 0x0000;
     public const uint WINEVENT_SKIPOWNPROCESS = 0x0002;
     public const int OBJID_WINDOW = 0;
-
     public const int GWL_EXSTYLE = -20;
     public const uint DWMWA_EXTENDED_FRAME_BOUNDS = 9;
     public const uint DWMWA_CLOAKED = 14;
@@ -1350,15 +1360,12 @@ internal static unsafe partial class Win32Native
     // Window styles
     public const uint WS_CHILD = 0x40000000;
     public const uint WS_POPUP = 0x80000000;
-    public const uint WS_VISIBLE = 0x10000000;
     public const uint WS_CLIPSIBLINGS = 0x04000000;
-
     public const uint WS_EX_NOPARENTNOTIFY = 0x00000004;
     public const uint WS_EX_TRANSPARENT = 0x00000020;
     public const uint WS_EX_TOOLWINDOW = 0x00000080;
     public const uint WS_EX_LAYERED = 0x00080000;
     public const uint WS_EX_NOACTIVATE = 0x08000000;
-
     public const uint LWA_COLORKEY = 0x00000001;
     public const uint LWA_ALPHA = 0x00000002;
     public const int SW_SHOWNOACTIVATE = 4;
@@ -1394,7 +1401,6 @@ internal static unsafe partial class Win32Native
     public const uint MOD_ALT = 0x0001;
     public const uint MOD_WIN = 0x0008;
     public const uint MOD_NOREPEAT = 0x4000;
-
     public const uint MF_STRING = 0x0000;
     public const uint MF_GRAYED = 0x0001;
     public const uint MF_CHECKED = 0x0008;
@@ -1402,7 +1408,6 @@ internal static unsafe partial class Win32Native
     public const uint TPM_RIGHTBUTTON = 0x0002;
     public const uint TPM_NONOTIFY = 0x0080;
     public const uint TPM_RETURNCMD = 0x0100;
-
     public const uint NIM_ADD = 0x00000000;
     public const uint NIM_MODIFY = 0x00000001;
     public const uint NIM_DELETE = 0x00000002;
@@ -1638,12 +1643,6 @@ internal static unsafe partial class Win32Native
     [LibraryImport("gdi32.dll", SetLastError = true)]
     public static partial int DeleteDC(nint hdc);
 
-    [LibraryImport("gdi32.dll", SetLastError = true)]
-    public static partial nint CreateSolidBrush(uint color);
-
-    [LibraryImport("gdi32.dll", SetLastError = true)]
-    public static partial int DeleteObject(nint ho);
-
     [LibraryImport("user32.dll", SetLastError = true)]
     public static partial nint SetWinEventHook(
         uint eventMin, uint eventMax, nint hmodWinEventProc,
@@ -1737,9 +1736,6 @@ internal static unsafe partial class Win32Native
 
     [LibraryImport("user32.dll", SetLastError = true)]
     public static partial int EndPaint(nint hWnd, ref PAINTSTRUCT lpPaint);
-
-    [LibraryImport("user32.dll", SetLastError = true)]
-    public static partial int FillRect(nint hDC, ref RECT lprc, nint hbr);
 
     [LibraryImport("user32.dll", SetLastError = true)]
     public static partial int RedrawWindow(nint hWnd, RECT* lprcUpdate, nint hrgnUpdate, uint flags);
@@ -1918,15 +1914,16 @@ namespace AuraDesk.Core.Interop;
 internal static unsafe partial class Win32Native
 {
     public const uint SWP_ASYNCWINDOWPOS = 0x4000;
+
     public const int JobObjectExtendedLimitInformation = 9;
     public const uint JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x00002000;
     public const nuint PROC_THREAD_ATTRIBUTE_JOB_LIST = 0x0002000D;
     public const uint EXTENDED_STARTUPINFO_PRESENT = 0x00080000;
     public const uint CREATE_UNICODE_ENVIRONMENT = 0x00000400;
     public const uint CREATE_NO_WINDOW = 0x08000000;
+
     public const uint PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
     public const uint SYNCHRONIZE = 0x00100000;
-    public const uint PROCESS_TERMINATE = 0x0001;
     public const uint STILL_ACTIVE = 259;
 
     public const uint DXGI_ADAPTER_FLAG_SOFTWARE = 2;
@@ -2004,7 +2001,6 @@ internal static unsafe partial class Win32Native
     [LibraryImport("kernel32.dll")] public static partial void DeleteProcThreadAttributeList(void* lpAttributeList);
     [LibraryImport("kernel32.dll", SetLastError = true)] public static partial int CreateProcessW(char* lpApplicationName, char* lpCommandLine, void* lpProcessAttributes, void* lpThreadAttributes, int bInheritHandles, uint dwCreationFlags, void* lpEnvironment, char* lpCurrentDirectory, STARTUPINFOEXW* lpStartupInfo, out PROCESS_INFORMATION lpProcessInformation);
     [LibraryImport("kernel32.dll", SetLastError = true)] public static partial nint OpenProcess(uint dwDesiredAccess, int bInheritHandle, uint dwProcessId);
-    [LibraryImport("kernel32.dll", SetLastError = true)] public static partial int TerminateProcess(nint hProcess, uint uExitCode);
     [LibraryImport("kernel32.dll", SetLastError = true)] public static partial int GetExitCodeProcess(nint hProcess, out uint lpExitCode);
     [LibraryImport("kernel32.dll", SetLastError = true)] public static partial uint WaitForSingleObject(nint hHandle, uint dwMilliseconds);
     [LibraryImport("kernel32.dll", SetLastError = true)] public static partial int CloseHandle(nint hObject);
@@ -2873,17 +2869,13 @@ FILE: AuraDesk.Core\NativeMethods.json
 }
 
 --------------------------------------------------------------------
-FILE: AuraDesk.Core\NativeMethods.txt
---------------------------------------------------------------------
-GetCurrentThreadId
-
---------------------------------------------------------------------
 FILE: AuraDesk.Core\Program.cs
 --------------------------------------------------------------------
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using System.Text.Json;
 using AuraDesk.Core.Desktop;
 using AuraDesk.Core.Interop;
 using AuraDesk.Core.Monitors;
@@ -2969,6 +2961,7 @@ internal static unsafe class Program
         private DesktopWatchdog? _watchdog;
         private GridOcclusionMonitor? _occlusionMonitor;
         private IdleActivityGuard? _idleGuard;
+
         private OperatingState _operatingState = OperatingState.Booting;
         private bool _minuteTimerArmed;
         private bool _reloadCoalescePending;
@@ -2979,6 +2972,7 @@ internal static unsafe class Program
             _log = log;
             _config = ConfigStore.LoadOrDefault();
             _lastHandledFocusReqTicks = _config.ForceFocusSessionUntilUtcTicks;
+
             if (string.IsNullOrWhiteSpace(_config.SavedOsWallpaperPath))
             {
                 _config.SavedOsWallpaperPath = DesktopAttacher.CaptureCurrentOsWallpaperPath();
@@ -2994,8 +2988,8 @@ internal static unsafe class Program
                 log,
                 OnFocusOverlayDismissRequested,
                 () => _tray?.ShowWarningToast("AuraDesk Focus", "25m Focus session completed."));
-
             _taskbarCreatedMsg = Win32Native.RegisterWindowMessageW("TaskbarCreated");
+
             string coreExe = Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "AuraDesk.Core.exe");
             _isDgpuMuxOnly = GpuAdapterGuard.EnforceLowPowerGpuAndCheckMux(coreExe, _webController.WorkerExePath, log);
         }
@@ -3037,7 +3031,6 @@ internal static unsafe class Program
                 _tray.ShowWarningToast("AuraDesk Power Guard", osWarn);
 
             _reloadSignal.RegisterListener(RequestCoalescedReload);
-
             _ = Task.Run(() => ControlPipeChannel.RunServerLoopAsync(ControlPipeNames.ManagerToCore, EnqueuePipeMessage, _ipcCts.Token));
             _ = Task.Run(() => ControlPipeChannel.RunServerLoopAsync(ControlPipeNames.WorkerToCore, EnqueuePipeMessage, _ipcCts.Token));
 
@@ -3052,7 +3045,6 @@ internal static unsafe class Program
                 _ = Win32Native.TranslateMessage(&msg);
                 _ = Win32Native.DispatchMessageW(&msg);
             }
-
             return gm < 0 ? 3 : (int)msg.wParam;
         }
 
@@ -3091,6 +3083,7 @@ internal static unsafe class Program
             _focusOverlay.ShowNowPlaying = _config.ShowNowPlayingOverlay;
             _focusOverlay.EnableOledShift = _config.EnableOledOrbitShift;
             _focusOverlay.Use12HourClock = _config.Use12HourClock;
+
             if (_focusOverlay.ShowOnPrimaryMonitor(_hwnd, manualLaunch: true))
             {
                 RecomputeOperatingState(forceBackdropRepaint: false);
@@ -3239,7 +3232,6 @@ internal static unsafe class Program
                     Win32Native.PostQuitMessage(0);
                     return 0;
             }
-
             return Win32Native.DefWindowProcW(hwnd, msg, wParam, lParam);
         }
 
@@ -3272,6 +3264,7 @@ internal static unsafe class Program
             bool workerWasAlive = _webController.WorkerPid > 0;
             bool immediateRepaint = !workerWasAlive;
             RecomputeOperatingState(forceBackdropRepaint: immediateRepaint || _operatingState == OperatingState.BatteryLivingStill);
+
             if (workerWasAlive && _operatingState is OperatingState.AcLive or OperatingState.AcOccludedSoftFreeze or OperatingState.AcOccludedDeepSuspend)
                 _ = Win32Native.SetTimer(_hwnd, DeferredBackdropTimerId, 420, 0);
 
@@ -3279,6 +3272,7 @@ internal static unsafe class Program
                 _webController.PushAllMonitorWallpapers(_config, GetEffectiveOcclusionMap(), BuildHudStateJsonForMonitor);
 
             if (startFocusRequested) ToggleManualFocusSession(forceOpenOnly: true);
+
             PublishTelemetry();
         }
 
@@ -3399,7 +3393,6 @@ internal static unsafe class Program
 #endif
                 }
             }
-
             if (reloadNeeded)
             {
                 _reloadCoalescePending = false;
@@ -3419,39 +3412,42 @@ internal static unsafe class Program
             }
             if (string.Equals(flag, "inspect-desktop", StringComparison.OrdinalIgnoreCase))
             {
-                File.WriteAllText(Path.Combine(AppPaths.LogsDir, "desktop_hierarchy.txt"), _attacher.InspectHierarchySummary());
+                SimulationCliRunner.WriteSimResultAtomic(Path.Combine(AppPaths.LogsDir, "desktop_hierarchy.txt"), _attacher.InspectHierarchySummary());
                 return;
             }
             if (string.Equals(flag, "verify-job", StringComparison.OrdinalIgnoreCase))
             {
                 int wPid = _webController.WorkerPid, bPid = _webController.BrowserPid;
-                File.WriteAllText(Path.Combine(AppPaths.LogsDir, "verify_job.txt"), $"JobGuard: WorkerPID={wPid}(InJob={_jobManager.IsPidInJob(wPid)}), BrowserPID={bPid}(InJob={_jobManager.IsPidInJob(bPid)}), LastReapMs={_webController.LastReapElapsedMs:F1}");
+                SimulationCliRunner.WriteSimResultAtomic(
+                    Path.Combine(AppPaths.LogsDir, "verify_job.txt"),
+                    $"JobGuard: WorkerPID={wPid}(InJob={_jobManager.IsPidInJob(wPid)}), BrowserPID={bPid}(InJob={_jobManager.IsPidInJob(bPid)}), LastReapMs={_webController.LastReapElapsedMs:F1}");
                 return;
             }
             if (string.Equals(flag, "eval-real-occlusion", StringComparison.OrdinalIgnoreCase))
             {
                 string outFile = Path.Combine(AppPaths.LogsDir, "real_occlusion.txt");
-                if (File.Exists(outFile)) File.Delete(outFile);
+                SimulationCliRunner.DeleteIfPresentWithRetry(outFile);
+
                 OcclusionTier? savedSim = _simState.ForceOcclusion;
                 _simState.ForceOcclusion = null;
                 try
                 {
                     if (_occlusionMonitor is null)
                     {
-                        File.WriteAllText(outFile, "FAIL|MonitorNull");
+                        SimulationCliRunner.WriteSimResultAtomic(outFile, "FAIL|MonitorNull");
                         return;
                     }
+
                     _occlusionMonitor.DesktopShellParentHwnd = _attacher.CurrentParentHwnd;
                     RealDesktopShellAudit audit = _occlusionMonitor.AuditLiveDesktopAndShellBoundary(_attacher.Monitors);
                     RecomputeOperatingState(forceBackdropRepaint: false);
                     PublishTelemetry();
-                    string tmp = outFile + ".tmp";
-                    File.WriteAllText(
-                        tmp,
+
+                    SimulationCliRunner.WriteSimResultAtomic(
+                        outFile,
                         string.Create(
                             CultureInfo.InvariantCulture,
                             $"PASS|ParentHwnd=0x{_attacher.CurrentParentHwnd:X}|ShellZStopHit={audit.ShellZStopHit}|ShellSelfTiles={audit.ShellSelfOcclusionTiles}|LiveTiles={audit.LiveMaxTiles}|LiveTier={audit.LivePrimaryTier}|State={_operatingState}"));
-                    File.Move(tmp, outFile, overwrite: true);
                 }
                 finally
                 {
@@ -3467,10 +3463,10 @@ internal static unsafe class Program
             if (string.Equals(flag, "dump-web-state", StringComparison.OrdinalIgnoreCase))
             {
                 string outFile = Path.Combine(AppPaths.LogsDir, "web_dom_state.txt");
-                if (File.Exists(outFile)) File.Delete(outFile);
+                SimulationCliRunner.DeleteIfPresentWithRetry(outFile);
                 if (_webController.WorkerPid <= 0)
                 {
-                    File.WriteAllText(outFile, "WORKER_OFF");
+                    SimulationCliRunner.WriteSimResultAtomic(outFile, "WORKER_OFF");
                     return;
                 }
                 _webController.ForwardEnvelopeToWorker(new PipeEnvelope { Command = PipeCommandKind.SimulationOverride, SimFlag = "dump-web-state" });
@@ -3479,17 +3475,20 @@ internal static unsafe class Program
             if (string.Equals(flag, "gate4-focus", StringComparison.OrdinalIgnoreCase))
             {
                 string outFile = Path.Combine(AppPaths.LogsDir, "gate4_focus.txt");
-                if (File.Exists(outFile)) File.Delete(outFile);
+                SimulationCliRunner.DeleteIfPresentWithRetry(outFile);
                 _ = Win32Native.SetThreadExecutionState(Win32Native.ES_CONTINUOUS | Win32Native.ES_DISPLAY_REQUIRED);
                 bool blockedByVideo;
                 try { blockedByVideo = !(_idleGuard?.ShouldEnterFocusHub(5, true, false, bypassIdleClockForSim: true) ?? true); }
                 finally { _ = Win32Native.SetThreadExecutionState(Win32Native.ES_CONTINUOUS); }
+
                 nint fgBefore = Win32Native.GetForegroundWindow();
                 _ = _focusOverlay.ShowOnPrimaryMonitor(_hwnd, manualLaunch: false);
                 bool focusPreserved = (fgBefore == Win32Native.GetForegroundWindow());
                 double wakeMs = _focusOverlay.DismissImmediate(_hwnd);
                 string verdict = (blockedByVideo && focusPreserved && wakeMs < 16.0) ? "PASS" : "FAIL";
-                File.WriteAllText(outFile, string.Create(CultureInfo.InvariantCulture, $"{verdict}|BlockedDuringVideo={blockedByVideo}|FocusPreserved={focusPreserved}|WakeMs={wakeMs:F2}"));
+                SimulationCliRunner.WriteSimResultAtomic(
+                    outFile,
+                    string.Create(CultureInfo.InvariantCulture, $"{verdict}|BlockedDuringVideo={blockedByVideo}|FocusPreserved={focusPreserved}|WakeMs={wakeMs:F2}"));
                 return;
             }
 
@@ -3504,14 +3503,26 @@ internal static unsafe class Program
         {
             var (onBat, _, _, _) = GetEffectiveSignals();
             int batPct = Math.Clamp(_powerMonitor?.BatteryPercent ?? 100, 0, 100);
-            string? media = SmTcComInterop.TryQueryAmbientMediaLabel(_config.ShowNowPlayingOverlay);
-            string safeMedia = (media ?? string.Empty).Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\r", "").Replace("\n", " ");
+            string media = SmTcComInterop.TryQueryAmbientMediaLabel(_config.ShowNowPlayingOverlay) ?? string.Empty;
             var (dx, dy) = OledOrbitShifter.GetOffset(DateTime.Now, _config.EnableOledOrbitShift);
-            double lum = _painter.GetAnchorLuminance(monitorDeviceName, _config.HudAnchor);
-            bool allowHud = ShouldShowDesktopHud();
-            return string.Create(
-                CultureInfo.InvariantCulture,
-                $"{{\"allow\":{(allowHud ? "true" : "false")},\"clock\":{(_config.ShowBatteryClockOverlay ? "true" : "false")},\"bat\":{(_config.ShowBatteryPillOverlay ? "true" : "false")},\"batPct\":{batPct},\"onBat\":{(onBat ? "true" : "false")},\"media\":\"{safeMedia}\",\"anchor\":\"{_config.HudAnchor}\",\"use12h\":{(_config.Use12HourClock ? "true" : "false")},\"scale\":{Math.Clamp(_config.HudScalePercent, 80, 135)},\"opacity\":{Math.Clamp(_config.HudOpacityPercent, 50, 98)},\"lum\":{lum:F3},\"dx\":{dx:F1},\"dy\":{dy:F1}}}");
+            double lum = Math.Round(_painter.GetAnchorLuminance(monitorDeviceName, _config.HudAnchor), 3);
+
+            DesktopHudState hud = new(
+                Allow: ShouldShowDesktopHud(),
+                Clock: _config.ShowBatteryClockOverlay,
+                Battery: _config.ShowBatteryPillOverlay,
+                BatteryPercent: batPct,
+                OnBattery: onBat,
+                Media: media,
+                Anchor: _config.HudAnchor.ToString(),
+                Use12Hour: _config.Use12HourClock,
+                Scale: Math.Clamp(_config.HudScalePercent, AppConfig.HudScaleMin, AppConfig.HudScaleMax),
+                Opacity: Math.Clamp(_config.HudOpacityPercent, AppConfig.HudOpacityMin, AppConfig.HudOpacityMax),
+                Luminance: lum,
+                OffsetX: MathF.Round(dx, 1),
+                OffsetY: MathF.Round(dy, 1));
+
+            return JsonSerializer.Serialize(hud, AuraDeskPipeJsonContext.Default.DesktopHudState);
         }
 
         private IReadOnlyDictionary<string, MonitorOcclusionResult> GetEffectiveOcclusionMap()
@@ -3580,6 +3591,7 @@ internal static unsafe class Program
         {
             var (onBat, saver, dispOn, locked) = GetEffectiveSignals();
             var (_, allOccl, maxTiles) = GetEffectiveOcclusionSummary();
+
             long nowUtc = DateTime.UtcNow.Ticks;
             bool previewActive = false;
 #if DEBUG
@@ -3702,7 +3714,6 @@ internal static unsafe class Program
                 IsDgpuMuxOnly = (byte)(_isDgpuMuxOnly ? 1 : 0),
                 MaxOcclusionTileCount = maxTiles
             };
-
             _telemetry.Publish(in snap);
         }
 
@@ -3712,6 +3723,7 @@ internal static unsafe class Program
             DisarmMinuteTick();
             _ = Win32Native.KillTimer(_hwnd, BatteryPreviewTimerId);
             _ = Win32Native.KillTimer(_hwnd, DeferredBackdropTimerId);
+
             _focusOverlay.Dispose();
             _idleGuard?.Dispose();
             _webController.Dispose();
@@ -3777,6 +3789,7 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
     private readonly SKTypeface _monoBoldFace;
     private readonly SKTypeface _monoMedFace;
     private readonly SKTypeface _sansRegFace;
+
     private MonitorVisualSpec _defaultSpec;
 
     public BackdropPaintMode PaintMode { get; set; } = BackdropPaintMode.AcCleanUnderlay;
@@ -3799,10 +3812,10 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
 
         using SKFontStyle semiBold = new(SKFontStyleWeight.SemiBold, SKFontStyleWidth.Normal, SKFontStyleSlant.Upright);
         using SKFontStyle medium   = new(SKFontStyleWeight.Medium, SKFontStyleWidth.Normal, SKFontStyleSlant.Upright);
+
         _monoBoldFace = SKTypeface.FromFamilyName("Cascadia Mono", semiBold) ?? SKTypeface.Default;
         _monoMedFace  = SKTypeface.FromFamilyName("Cascadia Mono", medium) ?? SKTypeface.Default;
         _sansRegFace  = SKTypeface.FromFamilyName("Segoe UI Variable Text", SKFontStyle.Normal) ?? SKTypeface.Default;
-
         _defaultSpec = BuildSpecFromItem(null, 0, 0, 0, 0, false);
     }
 
@@ -3835,7 +3848,7 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
             }
         }
 
-        WallpaperItem? defWp = ResolveItem(config, null);
+        WallpaperItem? defWp = WallpaperResolver.ResolveDefault(config);
         MonitorVisualSpec nextDef = BuildSpecFromItem(defWp, 0, 0, 0, 0, false);
 
         lock (_sync)
@@ -3852,9 +3865,7 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
 
             foreach (var mon in monitors)
             {
-                WallpaperItem? wp = config.MonitorLayout == MultiMonitorMode.PerMonitor
-                    ? ResolveItem(config, mon.DeviceName)
-                    : defWp;
+                WallpaperItem? wp = WallpaperResolver.ResolveForMonitor(config, mon.DeviceName);
 
                 MonitorVisualSpec spec = BuildSpecFromItem(
                     wp,
@@ -3932,80 +3943,6 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
         }
     }
 
-    public bool TryComputeHudWindowLayout(
-        string monitorDeviceName,
-        int screenW,
-        int screenH,
-        out int winX,
-        out int winY,
-        out int winW,
-        out int winH,
-        out string? mediaLabel)
-    {
-        winX = 0; winY = 0; winW = 0; winH = 0;
-        mediaLabel = null;
-
-        bool effectiveClock = ShowClockOverlay && !IsClockSuppressedOnMonitor(monitorDeviceName);
-        if (!effectiveClock && !ShowBatteryPill && !ShowNowPlaying)
-            return false;
-
-        mediaLabel = SmTcComInterop.TryQueryAmbientMediaLabel(ShowNowPlaying);
-        bool hasMedia = !string.IsNullOrWhiteSpace(mediaLabel);
-        if (!effectiveClock && !ShowBatteryPill && !hasMedia)
-            return false;
-
-        DateTime now = DateTime.Now;
-        var (dx, dy) = OledOrbitShifter.GetOffset(now, EnableOledShift);
-        float panelScale = Math.Clamp(screenH / 1080f, 0.76f, 2.25f);
-        float scale = panelScale * (Math.Clamp(ScalePercent, 80, 135) / 100f);
-
-        MeasureBadgeDimensions(now, effectiveClock, hasMedia, mediaLabel, scale, out float cardW, out float cardH);
-
-        float padX = 46f * panelScale;
-        float cardLeft = Anchor switch
-        {
-            DesktopHudAnchor.BottomCenter or DesktopHudAnchor.TopCenter => ((screenW - cardW) * 0.5f) + dx,
-            DesktopHudAnchor.BottomRight or DesktopHudAnchor.TopRight   => screenW - cardW - padX + dx,
-            _                                                           => padX + dx
-        };
-        float cardTop = Anchor switch
-        {
-            DesktopHudAnchor.TopLeft or DesktopHudAnchor.TopCenter or DesktopHudAnchor.TopRight => (44f * panelScale) + dy,
-            _ => screenH - (82f * panelScale) - cardH + dy
-        };
-
-        const int margin = 6;
-        winX = Math.Max(0, (int)Math.Floor(cardLeft) - margin);
-        winY = Math.Max(0, (int)Math.Floor(cardTop) - margin);
-        winW = Math.Min(screenW - winX, (int)Math.Ceiling(cardW) + margin * 2);
-        winH = Math.Min(screenH - winY, (int)Math.Ceiling(cardH) + margin * 2);
-        return winW > 8 && winH > 8;
-    }
-
-    public void DrawHudIntoOverlaySurface(
-        SKCanvas canvas,
-        string monitorDeviceName,
-        int screenW,
-        int screenH,
-        int winX,
-        int winY,
-        string? prequeriedMediaLabel)
-    {
-        canvas.Clear(SKColors.Transparent);
-        canvas.Save();
-        canvas.Translate(-winX, -winY);
-        double lum = GetAnchorLuminance(monitorDeviceName, Anchor);
-        DrawHudOnCanvas(
-            canvas,
-            screenW,
-            screenH,
-            lum,
-            suppressClockForMonitor: IsClockSuppressedOnMonitor(monitorDeviceName),
-            overrideMediaLabel: prequeriedMediaLabel,
-            usePreQueriedMedia: true);
-        canvas.Restore();
-    }
-
     private void MeasureBadgeDimensions(DateTime now, bool showClock, bool hasMedia, string? mediaLabel, float scale, out float cardW, out float cardH)
     {
         using SKFont clockFont = new(_monoBoldFace, 38f * scale);
@@ -4024,6 +3961,7 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
 
         float contentW = Math.Max(timeW, Math.Max(metaW, mediaW));
         cardW = Math.Max(190f * scale, contentW + (48f * scale));
+
         float baseH = showClock ? 88f : (ShowBatteryPill ? 44f : 18f);
         cardH = (baseH + (hasMedia ? 30f : 0f)) * scale;
     }
@@ -4033,20 +3971,19 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
         int width,
         int height,
         double backdropLum,
-        bool suppressClockForMonitor,
-        string? overrideMediaLabel = null,
-        bool usePreQueriedMedia = false)
+        bool suppressClockForMonitor)
     {
         bool showClock = ShowClockOverlay && !suppressClockForMonitor;
-        string? mediaLabel = usePreQueriedMedia ? overrideMediaLabel : SmTcComInterop.TryQueryAmbientMediaLabel(ShowNowPlaying);
+        string? mediaLabel = SmTcComInterop.TryQueryAmbientMediaLabel(ShowNowPlaying);
         bool hasMedia = !string.IsNullOrWhiteSpace(mediaLabel);
+
         if (!showClock && !ShowBatteryPill && !hasMedia) return;
 
         DateTime now = DateTime.Now;
         var (dx, dy) = OledOrbitShifter.GetOffset(now, EnableOledShift);
-        float panelScale = Math.Clamp(height / 1080f, 0.76f, 2.25f);
-        float scale = panelScale * (Math.Clamp(ScalePercent, 80, 135) / 100f);
 
+        float panelScale = Math.Clamp(height / 1080f, 0.76f, 2.25f);
+        float scale = panelScale * (Math.Clamp(ScalePercent, AppConfig.HudScaleMin, AppConfig.HudScaleMax) / 100f);
         MeasureBadgeDimensions(now, showClock, hasMedia, mediaLabel, scale, out float cardW, out float cardH);
 
         bool lowBat = IsOnBattery && BatteryPercent <= 20;
@@ -4054,7 +3991,7 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
             ? new SKColor(245, 165, 36, 245)
             : (IsOnBattery ? new SKColor(42, 216, 142, 245) : new SKColor(56, 152, 255, 245));
 
-        int clampedOpacity = Math.Clamp(OpacityPercent, 50, 98);
+        int clampedOpacity = Math.Clamp(OpacityPercent, AppConfig.HudOpacityMin, AppConfig.HudOpacityMax);
         byte glassAlpha = (byte)Math.Clamp((int)Math.Round(255.0 * clampedOpacity / 100.0) + (backdropLum > 0.42 ? 14 : 0), 120, 250);
 
         using SKFont clockFont = new(_monoBoldFace, 38f * scale) { Edging = SKFontEdging.Antialias, Subpixel = true };
@@ -4141,6 +4078,7 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
             if (_cache.TryGetValue(deviceName, out CachedMonitorBackdrop? existing) &&
                 existing.Width == width && existing.Height == height)
                 return existing;
+
             spec = _specs.TryGetValue(deviceName, out var s) ? s : _defaultSpec;
         }
 
@@ -4163,8 +4101,8 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
             using SKSurface dstSurface = SKSurface.Create(dstInfo, (nint)dstBuf, dstRowBytes);
             SKCanvas canvas = dstSurface.Canvas;
             canvas.Clear(new SKColor(11, 14, 19));
-            bool drewImage = false;
 
+            bool drewImage = false;
             if (!string.IsNullOrWhiteSpace(spec.SourcePath) && File.Exists(spec.SourcePath))
             {
                 using SKCodec? srcCodec = SKCodec.Create(spec.SourcePath);
@@ -4230,6 +4168,7 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
     private static void ApplyVisualFiltersInPlace(byte* bgraBase, int width, int height, int rowBytes, int brightnessPct, int contrastPct, int saturationPct, int dimPct)
     {
         if (brightnessPct == 100 && contrastPct == 100 && saturationPct == 100 && dimPct <= 0) return;
+
         float bMul = Math.Clamp(brightnessPct, 40, 160) / 100f;
         float cMul = Math.Clamp(contrastPct, 40, 160) / 100f;
         float sMul = Math.Clamp(saturationPct, 0, 200) / 100f;
@@ -4270,21 +4209,6 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
                 row[idx + 2] = (byte)Math.Clamp((int)(r + 0.5f), 0, 255);
             }
         }
-    }
-
-    private static WallpaperItem? ResolveItem(AppConfig config, string? deviceName)
-    {
-        string? targetId = null;
-        if (!string.IsNullOrEmpty(deviceName) && config.MonitorAssignments.TryGetValue(deviceName, out string? assigned))
-            targetId = assigned;
-        targetId ??= config.DefaultWallpaperId;
-
-        if (!string.IsNullOrWhiteSpace(targetId))
-        {
-            foreach (WallpaperItem item in config.Wallpapers)
-                if (string.Equals(item.Id, targetId, StringComparison.OrdinalIgnoreCase)) return item;
-        }
-        return config.Wallpapers.FirstOrDefault();
     }
 
     private static MonitorVisualSpec BuildSpecFromItem(WallpaperItem? item, int ox, int oy, int cw, int ch, bool isSpan)
@@ -4362,9 +4286,6 @@ namespace AuraDesk.Core.Rendering;
 
 internal static unsafe class ContrastAnalyzer
 {
-    public static double SampleBottomLeftLuminance(byte* bgraBase, int width, int height, int rowBytes) =>
-        SampleAnchorRegion(bgraBase, width, height, rowBytes, DesktopHudAnchor.BottomLeft);
-
     public static double[] SampleAllAnchors(byte* bgraBase, int width, int height, int rowBytes)
     {
         double[] result = new double[6];
@@ -4405,9 +4326,11 @@ internal static unsafe class ContrastAnalyzer
                 byte b = row[x * 4 + 0];
                 byte g = row[x * 4 + 1];
                 byte r = row[x * 4 + 2];
+
                 double rl = SrgbToLinear(r / 255.0);
                 double gl = SrgbToLinear(g / 255.0);
                 double bl = SrgbToLinear(b / 255.0);
+
                 sum += 0.2126 * rl + 0.7152 * gl + 0.0722 * bl;
                 samples++;
             }
@@ -4802,6 +4725,7 @@ using AuraDesk.Core.System;
 using AuraDesk.Shared.Diagnostics;
 using AuraDesk.Shared.Ipc;
 using AuraDesk.Shared.Models;
+using AuraDesk.Shared.Paths;
 
 namespace AuraDesk.Core.Rendering;
 
@@ -4835,7 +4759,7 @@ internal sealed class WebWorkerController : IDisposable
         _jobManager = jobManager;
         _attacher = attacher;
         _log = log;
-        _workerExePath = ResolveWorkerExePath();
+        _workerExePath = AppPaths.ResolveWebWorkerExePath();
     }
 
     public void RecordBrowserPid(int browserPid)
@@ -4913,6 +4837,7 @@ internal sealed class WebWorkerController : IDisposable
         if (!IsWorkerAlive())
         {
             if (_attacher.CurrentParentHwnd == 0) return true;
+
             string args = $"--parent-hwnd 0x{_attacher.CurrentParentHwnd:X}";
             if (!_jobManager.SpawnProcessInNewSessionJob(_workerExePath, args, out _hWorkerProcess, out _workerPid))
                 return false;
@@ -4981,7 +4906,7 @@ internal sealed class WebWorkerController : IDisposable
         if (!IsWorkerAlive()) return;
         foreach (MonitorDescriptor mon in _attacher.Monitors)
         {
-            WallpaperItem? wp = ResolveWallpaperForMonitor(config, mon.DeviceName);
+            WallpaperItem? wp = WallpaperResolver.ResolveForMonitor(config, mon.DeviceName);
             SendToWorkerFireAndForget(new PipeEnvelope
             {
                 Command = PipeCommandKind.UpdatePropertyDelta,
@@ -5002,6 +4927,7 @@ internal sealed class WebWorkerController : IDisposable
     public void TerminateWorkerImmediate()
     {
         if (_hWorkerProcess == 0) return;
+
         Stopwatch sw = Stopwatch.StartNew();
         int dyingWorker = _workerPid;
         int dyingBrowser = _browserPid;
@@ -5063,7 +4989,7 @@ internal sealed class WebWorkerController : IDisposable
         foreach (MonitorDescriptor mon in monitors)
         {
             Win32Native.RECT rel = DesktopAttacher.ComputeRelativeBounds(mon.ScreenRect, _attacher.ParentOriginX, _attacher.ParentOriginY);
-            WallpaperItem? wp = ResolveWallpaperForMonitor(config, mon.DeviceName);
+            WallpaperItem? wp = WallpaperResolver.ResolveForMonitor(config, mon.DeviceName);
             OcclusionTier initialTier = occlusion.TryGetValue(mon.DeviceName, out var occ) && occ.Tier != OcclusionTier.Unoccluded
                 ? OcclusionTier.SoftFreeze : OcclusionTier.Unoccluded;
 
@@ -5099,24 +5025,13 @@ internal sealed class WebWorkerController : IDisposable
                     PropertyValue = buildHudJsonForMonitor(mon.DeviceName)
                 }, 250).ConfigureAwait(false);
             }
-            catch { }
+            catch (Exception ex)
+            {
+                if (IsWorkerAlive())
+                    _log.Warn($"Failed pushing surface configuration to {mon.DeviceName}: {ex.Message}");
+            }
             finally { _pipeOrderLock.Release(); }
         }
-    }
-
-    private static WallpaperItem? ResolveWallpaperForMonitor(AppConfig config, string deviceName)
-    {
-        string? targetId = null;
-        if (config.MonitorLayout == MultiMonitorMode.PerMonitor && config.MonitorAssignments.TryGetValue(deviceName, out string? assignedId))
-            targetId = assignedId;
-
-        targetId ??= config.DefaultWallpaperId;
-        if (!string.IsNullOrWhiteSpace(targetId))
-        {
-            foreach (WallpaperItem item in config.Wallpapers)
-                if (string.Equals(item.Id, targetId, StringComparison.OrdinalIgnoreCase)) return item;
-        }
-        return config.Wallpapers.Count > 0 ? config.Wallpapers[0] : null;
     }
 
     private void BroadcastOcclusionTier(OcclusionTier tier)
@@ -5140,14 +5055,6 @@ internal sealed class WebWorkerController : IDisposable
             catch { }
             finally { _pipeOrderLock.Release(); }
         });
-
-    private static string ResolveWorkerExePath()
-    {
-        string sibling = Path.Combine(AppContext.BaseDirectory, "AuraDesk.Worker.Web.exe");
-        if (File.Exists(sibling)) return sibling;
-        string cfg = AppContext.BaseDirectory.Contains("Release", StringComparison.OrdinalIgnoreCase) ? "Release" : "Debug";
-        return Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "AuraDesk.Worker.Web", "bin", cfg, "net10.0-windows", "AuraDesk.Worker.Web.exe"));
-    }
 
     private bool IsWorkerAlive() => IsWorkerAlive(out _);
 
@@ -5551,6 +5458,7 @@ FILE: AuraDesk.Core\System\SimulationHarness.cs
 #if DEBUG
 using System.Diagnostics;
 using System.Globalization;
+using System.Text;
 using AuraDesk.Core.Interop;
 using AuraDesk.Core.Monitors;
 using AuraDesk.Core.Rendering;
@@ -5591,10 +5499,63 @@ internal static class SimulationCliRunner
 {
     public const double CoreRamBudgetMb = 25.0;
 
+    public static void DeleteIfPresentWithRetry(string path)
+    {
+        if (!File.Exists(path)) return;
+        for (int attempt = 0; attempt < 10; attempt++)
+        {
+            try { File.Delete(path); return; }
+            catch (IOException) when (attempt < 9) { Thread.Sleep(15); }
+            catch (UnauthorizedAccessException) when (attempt < 9) { Thread.Sleep(15); }
+        }
+    }
+
+    public static void WriteSimResultAtomic(string path, string content)
+    {
+        string tmp = $"{path}.{Guid.NewGuid():N}.tmp";
+        File.WriteAllText(tmp, content, Encoding.UTF8);
+        for (int attempt = 0; attempt < 12; attempt++)
+        {
+            try
+            {
+                File.Move(tmp, path, overwrite: true);
+                return;
+            }
+            catch (IOException) when (attempt < 11)
+            {
+                Thread.Sleep(15);
+            }
+            catch (UnauthorizedAccessException) when (attempt < 11)
+            {
+                Thread.Sleep(15);
+            }
+        }
+    }
+
+    private static bool TryReadSharedText(string path, out string content)
+    {
+        content = string.Empty;
+        try
+        {
+            using FileStream fs = new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            using StreamReader sr = new(fs, Encoding.UTF8);
+            content = sr.ReadToEnd();
+            return content.Length > 0;
+        }
+        catch (IOException)
+        {
+            return false;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
     public static void RunHonestDebtAudit(BatteryScenePainter painter)
     {
         string outFile = Path.Combine(AppPaths.LogsDir, "honest_audit.txt");
-        if (File.Exists(outFile)) File.Delete(outFile);
+        DeleteIfPresentWithRetry(outFile);
 
         var (smtcMgrOk, track) = SmTcComInterop.ProbeNowSynchronously();
         bool winRtLoaded = AppDomain.CurrentDomain.GetAssemblies()
@@ -5617,19 +5578,18 @@ internal static class SimulationCliRunner
 
         GC.Collect(2, GCCollectionMode.Aggressive, blocking: true, compacting: true);
         long honestAfterBytes = ProcessHardening.GetPrivateWorkingSetBytes();
+
         double beforeMb = beforeBytes / (1024.0 * 1024.0);
         double honestAfterMb = honestAfterBytes / (1024.0 * 1024.0);
-
         bool slaOk = AppPaths.IsHermeticTestProfile && !winRtLoaded && honestAfterMb < CoreRamBudgetMb;
         string verdict = slaOk ? "PASS" : "FAIL";
         string trackInfo = string.IsNullOrWhiteSpace(track) ? "NonePlaying" : track;
-        string tmpFile = outFile + ".tmp";
-        File.WriteAllText(
-            tmpFile,
+
+        WriteSimResultAtomic(
+            outFile,
             string.Create(
                 CultureInfo.InvariantCulture,
                 $"{verdict}|Hermetic={AppPaths.IsHermeticTestProfile}|ZeroWinRtDll={!winRtLoaded}|SmtcComManager={smtcMgrOk}|Track={trackInfo}|BeforeMB={beforeMb:F2}|HonestPost4kMB={honestAfterMb:F2}"));
-        File.Move(tmpFile, outFile, overwrite: true);
     }
 
     public static int Execute(string[] args)
@@ -5645,7 +5605,6 @@ internal static class SimulationCliRunner
                 Console.WriteLine("[SIM] Daemon telemetry not available.");
                 return 1;
             }
-
             sw.Stop();
             double ramMb = snap.CoreWorkingSetBytes / (1024.0 * 1024.0);
             Console.WriteLine($"[SIM] PID={snap.CoreProcessId} | WebPID={snap.WebWorkerProcessId} | State={snap.State} | CoreWS={ramMb:F2} MB | Bat={snap.IsOnBattery} | Read={sw.Elapsed.TotalMilliseconds:F2}ms");
@@ -5685,30 +5644,30 @@ internal static class SimulationCliRunner
             _                     => null
         };
 
-        if (resultFile is not null && File.Exists(resultFile))
-            File.Delete(resultFile);
+        if (resultFile is not null)
+            DeleteIfPresentWithRetry(resultFile);
 
         PipeEnvelope env = cmd == "exit"
             ? new PipeEnvelope { Command = PipeCommandKind.ExitDaemon }
-            : new PipeEnvelope { Command = PipeCommandKind.SimulationOverride, SimFlag = cmd, SimEnabled = true };
+            : new PipeEnvelope { Command = PipeCommandKind.SimulationOverride, SimFlag = cmd };
 
         try
         {
             Stopwatch sw = Stopwatch.StartNew();
             ControlPipeChannel.SendOnceAsync(ControlPipeNames.ManagerToCore, env, connectTimeoutMs: 2500).GetAwaiter().GetResult();
+
             if (resultFile is not null)
             {
                 for (int i = 0; i < 400; i++)
                 {
                     Thread.Sleep(40);
-                    if (File.Exists(resultFile))
+                    if (File.Exists(resultFile) && TryReadSharedText(resultFile, out string text))
                     {
                         sw.Stop();
-                        Console.WriteLine($"[SIM] ({sw.ElapsedMilliseconds}ms) {File.ReadAllText(resultFile).Trim()}");
+                        Console.WriteLine($"[SIM] ({sw.ElapsedMilliseconds}ms) {text.Trim()}");
                         return 0;
                     }
                 }
-
                 Console.WriteLine($"[SIM-TIMEOUT] Timed out after {sw.ElapsedMilliseconds}ms waiting for {Path.GetFileName(resultFile)}");
                 return 2;
             }
@@ -6591,6 +6550,7 @@ using System.Windows.Threading;
 using Microsoft.Win32;
 using AuraDesk.Manager.Services;
 using AuraDesk.Manager.Views;
+using AuraDesk.Shared.Diagnostics;
 using AuraDesk.Shared.Ipc;
 using AuraDesk.Shared.Models;
 using AuraDesk.Shared.Paths;
@@ -6606,6 +6566,7 @@ public partial class MainWindow : FluentWindow
         ".mp4", ".webm", ".mkv", ".mov", ".gif", ".jpg", ".jpeg", ".png", ".webp", ".bmp"
     };
 
+    private readonly BoundedLogWriter _log = new("AuraDesk.Manager");
     private readonly LibraryManagerService _libraryService = new();
     private readonly TelemetryMmfStore _telemetryStore = new();
     private readonly PropertySchemaRenderer _inspectorRenderer;
@@ -6620,6 +6581,7 @@ public partial class MainWindow : FluentWindow
     private bool _inspectorOpen;
     private bool _disposedHeadless;
     private long _lastKnownConfigTicks;
+
     private Action? _pendingToastUndo;
     private Func<Task>? _pendingToastCommit;
 
@@ -6629,6 +6591,7 @@ public partial class MainWindow : FluentWindow
     {
         InitializeComponent();
         ClampStartupDimensionsToWorkArea();
+
         if (autoLaunchCoreDaemon)
             EnsureCoreDaemonRunning();
 
@@ -6649,6 +6612,7 @@ public partial class MainWindow : FluentWindow
             Interval = TimeSpan.FromMilliseconds(500)
         };
         _telemetryTimer.Tick += (_, _) => RefreshShellStatus();
+
         if (autoLaunchCoreDaemon)
             _telemetryTimer.Start();
 
@@ -6679,6 +6643,7 @@ public partial class MainWindow : FluentWindow
 
         double targetW = Math.Min(1200.0, Math.Floor(wa.Width * 0.92));
         double targetH = Math.Min(750.0, Math.Floor(wa.Height * 0.91));
+
         Width  = Math.Clamp(targetW, minW, maxW);
         Height = Math.Clamp(targetH, minH, maxH);
     }
@@ -6686,6 +6651,7 @@ public partial class MainWindow : FluentWindow
     public async void ShowToast(string message, string? actionLabel = null, Action? onAction = null, Func<Task>? onExpireCommit = null, bool isWarning = false)
     {
         await CommitAndHideToastAsync();
+
         _pendingToastUndo = onAction;
         _pendingToastCommit = onExpireCommit;
 
@@ -6723,6 +6689,7 @@ public partial class MainWindow : FluentWindow
         _toastTimer.Stop();
         ToastBanner.Visibility = Visibility.Collapsed;
         _pendingToastUndo = null;
+
         Func<Task>? commit = _pendingToastCommit;
         _pendingToastCommit = null;
         if (commit is not null)
@@ -6741,7 +6708,7 @@ public partial class MainWindow : FluentWindow
 
         UpdateClockButtonVisual();
         if (_activeBayIndex == 1)
-            SwitchToBay(1);
+            _overlaysPage.RefreshFromConfig();
 
         ShowToast(
             nextState
@@ -6794,18 +6761,7 @@ public partial class MainWindow : FluentWindow
 
     private void OnCloseInspectorClick(object sender, RoutedEventArgs e) => SetInspectorDrawerOpen(false);
 
-    public static string ResolveCoreDaemonExePath()
-    {
-        string corePath = Path.Combine(AppContext.BaseDirectory, "AuraDesk.Core.exe");
-        if (!File.Exists(corePath))
-        {
-            string cfg = AppContext.BaseDirectory.Contains("Release", StringComparison.OrdinalIgnoreCase) ? "Release" : "Debug";
-            corePath = Path.GetFullPath(Path.Combine(
-                AppContext.BaseDirectory, "..", "..", "..", "..",
-                "AuraDesk.Core", "bin", cfg, "net10.0-windows", "AuraDesk.Core.exe"));
-        }
-        return corePath;
-    }
+    public static string ResolveCoreDaemonExePath() => AppPaths.ResolveCoreDaemonExePath();
 
     private static void EnsureCoreDaemonRunning()
     {
@@ -6814,10 +6770,11 @@ public partial class MainWindow : FluentWindow
             existing.Dispose();
             return;
         }
+
         string corePath = ResolveCoreDaemonExePath();
         if (File.Exists(corePath))
         {
-            // UseShellExecute = true ensures Core never inherits redirected parent stdout/stderr pipes!
+            // UseShellExecute = true prevents Core from inheriting redirected parent stdout/stderr pipes.
             _ = Process.Start(new ProcessStartInfo(corePath, "--silent")
             {
                 UseShellExecute = true,
@@ -6895,7 +6852,6 @@ public partial class MainWindow : FluentWindow
         _libraryService.ReloadFromDisk();
         _libraryService.Config.BatteryPolicy = BatteryMotionPolicy.PlayUntilBatterySaver;
         _libraryService.SaveSettingsAndNotify();
-
         ShowToast("Live wallpapers enabled on battery (auto-pauses in Battery Saver).", "Undo", () =>
         {
             _libraryService.ReloadFromDisk();
@@ -6929,9 +6885,12 @@ public partial class MainWindow : FluentWindow
         _activeBayIndex = bayIndex;
         ApplyNavVisualState(bayIndex);
 
+        if (bayIndex == 1)
+            _overlaysPage.RefreshFromConfig();
+
         PageHost.Content = bayIndex switch
         {
-            1 => new OverlaysPage(_libraryService),
+            1 => _overlaysPage,
             2 => _powerPage,
             _ => _libraryPage
         };
@@ -6985,6 +6944,7 @@ public partial class MainWindow : FluentWindow
             Multiselect = true,
             Filter = "All Supported Wallpapers|*.mp4;*.webm;*.mkv;*.mov;*.gif;*.jpg;*.jpeg;*.png;*.webp;*.bmp;*.zip;*.html;*.htm|Videos (*.mp4;*.webm;*.mov;*.mkv)|*.mp4;*.webm;*.mov;*.mkv|Images & GIFs (*.jpg;*.png;*.webp;*.gif)|*.jpg;*.jpeg;*.png;*.webp;*.gif;*.bmp|Web Scenes & Packs (*.zip;*.html)|*.zip;*.html;*.htm"
         };
+
         if (dlg.ShowDialog(this) == true)
             await ImportUniversalPathsAsync(dlg.FileNames);
     }
@@ -7078,7 +7038,7 @@ public partial class MainWindow : FluentWindow
         }
         else if (unsupportedCount > 0)
         {
-            ShowToast("Unsupported file or folder — try MP4, WebM, GIF, PNG, JPG, HTML, or a .ZIP wallpaper pack.", isWarning: true);
+            ShowToast("Unsupported file or folder \u2014 try MP4, WebM, GIF, PNG, JPG, HTML, or a .ZIP wallpaper pack.", isWarning: true);
         }
     }
 
@@ -7114,7 +7074,11 @@ public partial class MainWindow : FluentWindow
             }
             return null;
         }
-        catch { return null; }
+        catch (Exception ex)
+        {
+            _log.Warn($"ZIP import failed for '{Path.GetFileName(zipPath)}': {ex.Message}");
+            return null;
+        }
         finally { try { Directory.Delete(extractDir, recursive: true); } catch { } }
     }
 
@@ -7230,12 +7194,10 @@ public static unsafe partial class DisplayTopologyScanner
 --------------------------------------------------------------------
 FILE: AuraDesk.Manager\Services\LaptopOptimizerService.cs
 --------------------------------------------------------------------
-using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using AuraDesk.Shared.Models;
 using AuraDesk.Shared.Paths;
-using Windows.Graphics.Imaging;
 using Windows.Media.Core;
 using Windows.Media.Editing;
 using Windows.Media.MediaProperties;
@@ -7243,26 +7205,6 @@ using Windows.Media.Transcoding;
 using Windows.Storage;
 
 namespace AuraDesk.Manager.Services;
-
-public sealed record TranscodeOptions(
-    bool UseHevc = false,
-    int TargetFps = 30,
-    bool BakeSeamlessOneSecondLoop = true,
-    bool PreserveAudio = false);
-
-public sealed record TranscodeMetrics(
-    WallpaperItem ImportedItem,
-    uint SourceWidth,
-    uint SourceHeight,
-    double SourceFps,
-    TimeSpan SourceDuration,
-    uint OutputWidth,
-    uint OutputHeight,
-    double OutputFps,
-    TimeSpan OutputDuration,
-    bool AudioStripped,
-    double PixelRateReductionPercent,
-    double LoopSeamMeanRgbDelta);
 
 public static partial class LaptopOptimizerService
 {
@@ -7322,17 +7264,6 @@ public static partial class LaptopOptimizerService
         return (Math.Min(maxW, 3840u), Math.Min(maxH, 2160u));
     }
 
-    public static async Task<bool> IsHevcHardwareEncoderAvailableAsync()
-    {
-        try
-        {
-            CodecQuery query = new();
-            var encoders = await query.FindAllAsync(CodecKind.Video, CodecCategory.Encoder, CodecSubtypes.VideoFormatHevc);
-            return encoders.Count > 0;
-        }
-        catch { return false; }
-    }
-
     public static async Task<bool> IsWebmDecoderAvailableAsync()
     {
         try
@@ -7342,39 +7273,6 @@ public static partial class LaptopOptimizerService
             return vp9.Count > 0;
         }
         catch { return false; }
-    }
-
-    public static string? FindExternalYtDlpOnPath()
-    {
-        string? pathEnv = Environment.GetEnvironmentVariable("PATH");
-        if (string.IsNullOrWhiteSpace(pathEnv)) return null;
-        foreach (string dir in pathEnv.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
-        {
-            try
-            {
-                string candidate = Path.Combine(dir.Trim(), "yt-dlp.exe");
-                if (File.Exists(candidate)) return candidate;
-            }
-            catch { }
-        }
-        return null;
-    }
-
-    public static async Task<string> DownloadViaExternalYtDlpAsync(string ytDlpPath, string url, CancellationToken ct = default)
-    {
-        AppPaths.EnsureDirectories();
-        string tempOut = Path.Combine(Path.GetTempPath(), $"auradesk_ytdlp_{Guid.NewGuid():N}.mp4");
-        ProcessStartInfo psi = new(ytDlpPath)
-        {
-            Arguments = $"--no-playlist -f \"bestvideo[ext=mp4]/best[ext=mp4]/best\" -o \"{tempOut}\" \"{url}\"",
-            CreateNoWindow = true,
-            UseShellExecute = false
-        };
-        using Process proc = Process.Start(psi) ?? throw new InvalidOperationException("Failed starting yt-dlp.exe.");
-        await proc.WaitForExitAsync(ct).ConfigureAwait(false);
-        if (proc.ExitCode != 0 || !File.Exists(tempOut))
-            throw new InvalidOperationException($"yt-dlp exited with code {proc.ExitCode}.");
-        return tempOut;
     }
 
     private static async Task<bool> ProbeHasAudioTrackAsync(StorageFile srcFile)
@@ -7443,8 +7341,8 @@ public static partial class LaptopOptimizerService
         Directory.CreateDirectory(newDir);
         const string entryName = "optimized_loop.mp4";
         string finalOutPath = Path.Combine(newDir, entryName);
-        string? stage1TempPath = null;
 
+        string? stage1TempPath = null;
         try
         {
             StorageFile transcodeInput = srcFile;
@@ -7455,17 +7353,16 @@ public static partial class LaptopOptimizerService
                 StorageFile stage1File = await StorageFile.GetFileFromPathAsync(stage1TempPath);
 
                 MediaComposition comp = await BuildHeadTrimmedSeamlessLoopCompositionAsync(srcFile, srcDuration, srcW, srcH);
-                MediaEncodingProfile stage1Profile = CreateTargetProfile(useHevc: false, outW, outH, targetFps, highIntermediateBitrate: true, preserveAudio: false);
+                MediaEncodingProfile stage1Profile = CreateTargetProfile(outW, outH, targetFps, highIntermediateBitrate: true, preserveAudio: false);
                 var stage1Op = comp.RenderToFileAsync(stage1File, MediaTrimmingPreference.Precise, stage1Profile);
                 stage1Op.Progress = (_, p) => progress?.Report(p * 0.55);
                 var stage1Res = await stage1Op.AsTask(ct);
                 if (stage1Res != TranscodeFailureReason.None)
                     throw new InvalidOperationException($"Loop composition failed: {stage1Res}");
-
                 transcodeInput = stage1File;
             }
 
-            MediaEncodingProfile finalProfile = CreateTargetProfile(useHevc: false, outW, outH, targetFps, highIntermediateBitrate: false, preserveAudio: keepAudio);
+            MediaEncodingProfile finalProfile = CreateTargetProfile(outW, outH, targetFps, highIntermediateBitrate: false, preserveAudio: keepAudio);
             using (File.Create(finalOutPath)) { }
             StorageFile finalFile = await StorageFile.GetFileFromPathAsync(finalOutPath);
 
@@ -7478,9 +7375,8 @@ public static partial class LaptopOptimizerService
             PrepareTranscodeResult prep = await transcoder.PrepareFileTranscodeAsync(transcodeInput, finalFile, finalProfile);
             if (!prep.CanTranscode && keepAudio)
             {
-                // Fallback cleanly to silent transcode if source had no decodable audio stream
                 keepAudio = false;
-                finalProfile = CreateTargetProfile(useHevc: false, outW, outH, targetFps, highIntermediateBitrate: false, preserveAudio: false);
+                finalProfile = CreateTargetProfile(outW, outH, targetFps, highIntermediateBitrate: false, preserveAudio: false);
                 prep = await transcoder.PrepareFileTranscodeAsync(transcodeInput, finalFile, finalProfile);
             }
             if (!prep.CanTranscode)
@@ -7549,145 +7445,6 @@ public static partial class LaptopOptimizerService
         }
     }
 
-    public static async Task<TranscodeMetrics> OptimizeAndImportAsync(
-        string sourceVideoPath,
-        LibraryManagerService libraryService,
-        TranscodeOptions options,
-        IProgress<double>? progress = null,
-        CancellationToken ct = default)
-    {
-        if (!File.Exists(sourceVideoPath))
-            throw new FileNotFoundException("Source video file not found.", sourceVideoPath);
-
-        string ext = Path.GetExtension(sourceVideoPath).ToLowerInvariant();
-        if (ext == ".webm" && !await IsWebmDecoderAvailableAsync())
-            throw new NotSupportedException("Install 'VP9 Video Extensions' from Microsoft Store or import an .mp4 clip.");
-
-        StorageFile srcFile = await StorageFile.GetFileFromPathAsync(Path.GetFullPath(sourceVideoPath));
-        MediaClip probeClip = await MediaClip.CreateFromFileAsync(srcFile);
-        VideoEncodingProperties srcProps = probeClip.GetVideoEncodingProperties();
-
-        uint srcW = srcProps.Width;
-        uint srcH = srcProps.Height;
-        double srcFps = srcProps.FrameRate.Denominator > 0
-            ? (double)srcProps.FrameRate.Numerator / srcProps.FrameRate.Denominator
-            : 60.0;
-        TimeSpan srcDuration = probeClip.OriginalDuration;
-
-        bool keepAudio = options.PreserveAudio && await ProbeHasAudioTrackAsync(srcFile);
-        bool bakeLoop = !keepAudio && options.BakeSeamlessOneSecondLoop;
-
-        if (bakeLoop && srcDuration < TimeSpan.FromSeconds(3.0))
-            throw new InvalidOperationException($"Seamless 1.0s loop requires a clip >= 3.0s (current: {srcDuration.TotalSeconds:F1}s).");
-
-        var (panelW, panelH) = GetBestTargetPanelDimensions();
-        var (outW, outH) = ComputeAspectPreservingEvenDimensions(srcW, srcH, panelW, panelH);
-        uint targetFps = options.TargetFps == 60 ? 60u : 30u;
-
-        AppPaths.EnsureDirectories();
-        string id = Guid.NewGuid().ToString("N")[..12];
-        string itemDir = Path.Combine(AppPaths.LibraryDir, $"opt_{id}");
-        Directory.CreateDirectory(itemDir);
-        string entryName = "optimized_loop.mp4";
-        string finalOutPath = Path.Combine(itemDir, entryName);
-        string? stage1TempPath = null;
-
-        try
-        {
-            StorageFile transcodeInput = srcFile;
-            if (bakeLoop)
-            {
-                stage1TempPath = Path.Combine(Path.GetTempPath(), $"auradesk_loopstage_{id}.mp4");
-                using (File.Create(stage1TempPath)) { }
-                StorageFile stage1File = await StorageFile.GetFileFromPathAsync(stage1TempPath);
-
-                MediaComposition comp = await BuildHeadTrimmedSeamlessLoopCompositionAsync(srcFile, srcDuration, srcW, srcH);
-                MediaEncodingProfile stage1Profile = CreateTargetProfile(useHevc: false, outW, outH, targetFps, highIntermediateBitrate: true, preserveAudio: false);
-                var stage1Op = comp.RenderToFileAsync(stage1File, MediaTrimmingPreference.Precise, stage1Profile);
-                stage1Op.Progress = (_, p) => progress?.Report(p * 0.55);
-                var stage1Res = await stage1Op.AsTask(ct);
-                if (stage1Res != TranscodeFailureReason.None)
-                    throw new InvalidOperationException($"Loop composition failed: {stage1Res}");
-
-                transcodeInput = stage1File;
-            }
-
-            bool canHevc = options.UseHevc && await IsHevcHardwareEncoderAvailableAsync();
-            MediaEncodingProfile finalProfile = CreateTargetProfile(canHevc, outW, outH, targetFps, highIntermediateBitrate: false, preserveAudio: keepAudio);
-            using (File.Create(finalOutPath)) { }
-            StorageFile finalFile = await StorageFile.GetFileFromPathAsync(finalOutPath);
-
-            MediaTranscoder transcoder = new()
-            {
-                HardwareAccelerationEnabled = true,
-                VideoProcessingAlgorithm = MediaVideoProcessingAlgorithm.Default
-            };
-
-            PrepareTranscodeResult prep = await transcoder.PrepareFileTranscodeAsync(transcodeInput, finalFile, finalProfile);
-            if (!prep.CanTranscode && keepAudio)
-            {
-                keepAudio = false;
-                finalProfile = CreateTargetProfile(canHevc, outW, outH, targetFps, highIntermediateBitrate: false, preserveAudio: false);
-                prep = await transcoder.PrepareFileTranscodeAsync(transcodeInput, finalFile, finalProfile);
-            }
-            if (!prep.CanTranscode)
-                throw new InvalidOperationException($"MediaTranscoder rejected stream: {prep.FailureReason}");
-
-            double baseProg = bakeLoop ? 55.0 : 0.0;
-            double scaleProg = bakeLoop ? 0.45 : 1.0;
-            var transcodeOp = prep.TranscodeAsync();
-            transcodeOp.Progress = (_, p) => progress?.Report(baseProg + p * scaleProg);
-            await transcodeOp.AsTask(ct);
-
-            MediaClip outClip = await MediaClip.CreateFromFileAsync(finalFile);
-            VideoEncodingProperties outProps = outClip.GetVideoEncodingProperties();
-            double outFpsActual = outProps.FrameRate.Denominator > 0
-                ? (double)outProps.FrameRate.Numerator / outProps.FrameRate.Denominator
-                : targetFps;
-
-            double srcPixelRate = (double)srcW * srcH * srcFps;
-            double outPixelRate = (double)outProps.Width * outProps.Height * outFpsActual;
-            double reductionPct = srcPixelRate > 0 ? (1.0 - (outPixelRate / srcPixelRate)) * 100.0 : 0.0;
-
-            double seamDelta = bakeLoop
-                ? await MeasureBoundaryMeanRgbDeltaAsync(finalFile, outClip.OriginalDuration)
-                : 0.0;
-
-            WallpaperItem item = new()
-            {
-                Id = id,
-                Title = $"{Path.GetFileNameWithoutExtension(sourceVideoPath)} (Eco {outProps.Height}p{targetFps})",
-                Author = canHevc ? "Optimizer HEVC" : "Optimizer H.264",
-                FolderPath = itemDir,
-                EntryFile = entryName,
-                Kind = WallpaperKind.Video,
-                TargetFps = (int)targetFps,
-                IsLaptopOptimized = true,
-                HasPreservedAudio = keepAudio
-            };
-
-            _ = await ThumbnailService.EnsurePosterCachedAsync(item);
-            libraryService.Config.Wallpapers.Add(item);
-            libraryService.Config.DefaultWallpaperId = item.Id;
-            libraryService.SaveSettingsAndNotify();
-
-            progress?.Report(100.0);
-            return new TranscodeMetrics(
-                item, srcW, srcH, srcFps, srcDuration,
-                outProps.Width, outProps.Height, outFpsActual, outClip.OriginalDuration,
-                AudioStripped: finalProfile.Audio is null,
-                PixelRateReductionPercent: reductionPct,
-                LoopSeamMeanRgbDelta: seamDelta);
-        }
-        finally
-        {
-            if (stage1TempPath is not null && File.Exists(stage1TempPath))
-            {
-                try { File.Delete(stage1TempPath); } catch { }
-            }
-        }
-    }
-
     private static async Task<MediaComposition> BuildHeadTrimmedSeamlessLoopCompositionAsync(StorageFile srcFile, TimeSpan originalDuration, uint width, uint height)
     {
         TimeSpan oneSec = TimeSpan.FromSeconds(1.0);
@@ -7726,11 +7483,9 @@ public static partial class LaptopOptimizerService
         return comp;
     }
 
-    private static MediaEncodingProfile CreateTargetProfile(bool useHevc, uint width, uint height, uint fps, bool highIntermediateBitrate, bool preserveAudio)
+    private static MediaEncodingProfile CreateTargetProfile(uint width, uint height, uint fps, bool highIntermediateBitrate, bool preserveAudio)
     {
-        MediaEncodingProfile profile = useHevc
-            ? MediaEncodingProfile.CreateHevc(VideoEncodingQuality.HD1080p)
-            : MediaEncodingProfile.CreateMp4(VideoEncodingQuality.HD1080p);
+        MediaEncodingProfile profile = MediaEncodingProfile.CreateMp4(VideoEncodingQuality.HD1080p);
 
         if (!preserveAudio)
         {
@@ -7749,7 +7504,7 @@ public static partial class LaptopOptimizerService
         profile.Video.FrameRate.Denominator = 1;
 
         double pixelsPerSec = (double)width * height * fps;
-        uint targetBitrate = (uint)Math.Clamp(pixelsPerSec * (useHevc ? 0.055 : 0.075), 1_200_000, 14_000_000);
+        uint targetBitrate = (uint)Math.Clamp(pixelsPerSec * 0.075, 1_200_000, 14_000_000);
         if (highIntermediateBitrate)
             targetBitrate = Math.Min(targetBitrate * 2, 24_000_000u);
 
@@ -7764,47 +7519,6 @@ public static partial class LaptopOptimizerService
         uint w = Math.Max(64u, (uint)Math.Round(srcW * scale) & ~1u);
         uint h = Math.Max(64u, (uint)Math.Round(srcH * scale) & ~1u);
         return (w, h);
-    }
-
-    public static async Task<double> MeasureBoundaryMeanRgbDeltaAsync(StorageFile videoFile, TimeSpan duration)
-    {
-        MediaClip clip = await MediaClip.CreateFromFileAsync(videoFile);
-        MediaComposition comp = new();
-        comp.Clips.Add(clip);
-
-        TimeSpan tailSample = duration > TimeSpan.FromMilliseconds(80)
-            ? duration - TimeSpan.FromMilliseconds(45)
-            : TimeSpan.Zero;
-
-        byte[] firstPixels = await GrabBgraThumbnailBytesAsync(comp, TimeSpan.Zero);
-        byte[] lastPixels = await GrabBgraThumbnailBytesAsync(comp, tailSample);
-
-        int len = Math.Min(firstPixels.Length, lastPixels.Length);
-        if (len < 4) return 255.0;
-
-        long diffSum = 0;
-        long channels = 0;
-        for (int i = 0; i <= len - 4; i += 4)
-        {
-            diffSum += Math.Abs(firstPixels[i + 0] - lastPixels[i + 0]);
-            diffSum += Math.Abs(firstPixels[i + 1] - lastPixels[i + 1]);
-            diffSum += Math.Abs(firstPixels[i + 2] - lastPixels[i + 2]);
-            channels += 3;
-        }
-        return channels > 0 ? (double)diffSum / channels : 255.0;
-    }
-
-    private static async Task<byte[]> GrabBgraThumbnailBytesAsync(MediaComposition comp, TimeSpan ts)
-    {
-        using var stream = await comp.GetThumbnailAsync(ts, 160, 90, VideoFramePrecision.NearestFrame);
-        var decoder = await BitmapDecoder.CreateAsync(stream);
-        PixelDataProvider provider = await decoder.GetPixelDataAsync(
-            BitmapPixelFormat.Bgra8,
-            BitmapAlphaMode.Ignore,
-            new BitmapTransform(),
-            ExifOrientationMode.IgnoreExifOrientation,
-            ColorManagementMode.DoNotColorManage);
-        return provider.DetachPixelData();
     }
 }
 
@@ -8142,7 +7856,6 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
         Brush amber      = GetBrush("OchreAmberBrush", Color.FromRgb(245, 165, 36));
         Brush restCap    = GetBrush("KeycapRestBrush", Color.FromRgb(35, 43, 56));
         FontFamily mono  = Application.Current?.TryFindResource("InstrumentMonoFont") as FontFamily ?? new FontFamily("Cascadia Mono, Consolas");
-
         Style? secBtnStyle = Application.Current?.TryFindResource("FieldSecondaryKeycapStyle") as Style;
         Style? switchStyle = Application.Current?.TryFindResource("FieldSlideSwitchStyle") as Style;
         Style? faderStyle  = Application.Current?.TryFindResource("FieldFaderSliderStyle") as Style;
@@ -8176,6 +7889,7 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
             CornerRadius = new CornerRadius(8), Padding = new Thickness(10), Margin = new Thickness(0, 0, 0, 10)
         };
         StackPanel previewStack = new();
+
         previewStack.Children.Add(new Border
         {
             Height = 102, CornerRadius = new CornerRadius(5), ClipToBounds = true,
@@ -8190,6 +7904,7 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
 
         string ext = Path.GetExtension(item.EntryFile).ToLowerInvariant();
         bool isVideo = item.Kind == WallpaperKind.Video || ext is ".mp4" or ".webm" or ".mkv" or ".mov";
+
         previewStack.Children.Add(new TextBlock
         {
             Text = item.Kind == WallpaperKind.StaticImage ? "Still Image (0% GPU)" : (isVideo ? "Video Wallpaper" : "Interactive Scene"),
@@ -8211,7 +7926,6 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
                 try { _ = Process.Start(new ProcessStartInfo("explorer.exe", $"\"{cur.FolderPath}\"") { UseShellExecute = true }); } catch { }
             }
         };
-
         resetBtn.Click += (_, _) =>
         {
             WallpaperItem? updated = _libraryService.MutateWallpaper(itemId, w =>
@@ -8340,14 +8054,11 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
                 volHdr.Children.Add(volTitle);
                 volHdr.Children.Add(volBadge);
 
-                bool volReady = false;
                 Slider volSlider = new() { Minimum = 0, Maximum = 100, SmallChange = 5, Value = initVolPct };
                 if (faderStyle is not null) volSlider.Style = faderStyle;
-                volReady = true;
 
                 volSlider.ValueChanged += (_, ve) =>
                 {
-                    if (!volReady) return;
                     float norm = (float)Math.Clamp(ve.NewValue / 100.0, 0.0, 1.0);
                     volBadge.Text = $"{ve.NewValue:F0}%";
                     _conflator.EnqueueLatest(itemId, "__aura_audio_volume", norm.ToString("F3", CultureInfo.InvariantCulture));
@@ -8412,7 +8123,6 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
                 _conflator.EnqueueLatest(itemId, "__aura_fit", cssToken);
                 _ = _libraryService.MutateWallpaper(itemId, w => w.FitMode = mode);
             }
-
             fitCover.Click   += (_, _) => ApplyFit(WallpaperFitMode.Cover, "cover");
             fitContain.Click += (_, _) => ApplyFit(WallpaperFitMode.Contain, "contain");
             fitFill.Click    += (_, _) => ApplyFit(WallpaperFitMode.Fill, "fill");
@@ -8472,14 +8182,11 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
                     header.Children.Add(lbl);
                     header.Children.Add(valBadge);
 
-                    bool sliderReady = false;
                     Slider slider = new() { Minimum = minV, Maximum = maxV, SmallChange = stepV, Value = initVal };
                     if (faderStyle is not null) slider.Style = faderStyle;
-                    sliderReady = true;
 
                     slider.ValueChanged += (_, e) =>
                     {
-                        if (!sliderReady) return;
                         string formatted = e.NewValue.ToString("F2", CultureInfo.InvariantCulture);
                         valBadge.Text = e.NewValue.ToString(fractional ? "F2" : "F0", CultureInfo.InvariantCulture);
                         _conflator.EnqueueLatest(itemId, propKey, formatted);
@@ -8520,13 +8227,13 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
                     header.Children.Add(liveSwatch);
                     sp.Children.Add(header);
 
-                    bool syncingColorUi = true;
+                    bool syncingColorUi = false;
                     TextBox hexBox = new() { Text = normalizedHex, Margin = new Thickness(0, 8, 0, 0) };
                     if (inputStyle is not null) hexBox.Style = inputStyle;
+
                     Slider hueFader = new() { Minimum = 0, Maximum = 360, Value = curH };
                     Slider lumFader = new() { Minimum = 12, Maximum = 95, Value = Math.Clamp(curL * 100.0, 12.0, 95.0), Margin = new Thickness(0, 6, 0, 0) };
                     if (faderStyle is not null) { hueFader.Style = faderStyle; lumFader.Style = faderStyle; }
-                    syncingColorUi = false;
 
                     void PersistHex(string hex)
                     {
@@ -8578,11 +8285,13 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
                         curH = hueFader.Value;
                         curL = lumFader.Value / 100.0;
                         if (hueMoved && curS < 0.25) curS = 0.86;
+
                         Color rgb = HslToRgb(curH, curS, curL);
                         string hex = $"#{rgb.R:X2}{rgb.G:X2}{rgb.B:X2}";
                         syncingColorUi = true;
                         hexBox.Text = hex;
                         syncingColorUi = false;
+
                         liveSwatch.Background = new SolidColorBrush(rgb);
                         _conflator.EnqueueLatest(itemId, propKey, hex);
                     }
@@ -8614,19 +8323,16 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
                     StackPanel sp = new();
                     sp.Children.Add(new TextBlock { Text = prop.Label, FontSize = 12.5, FontWeight = FontWeights.Medium, Foreground = inkPri, Margin = new Thickness(0, 0, 0, 6) });
 
-                    bool comboReady = false;
                     ComboBox combo = new();
                     if (comboStyle is not null) combo.Style = comboStyle;
                     foreach (string opt in prop.Options)
                         combo.Items.Add(opt);
-
                     int selIdx = Array.FindIndex(prop.Options, o => string.Equals(o, prop.Value, StringComparison.OrdinalIgnoreCase));
                     combo.SelectedIndex = selIdx >= 0 ? selIdx : 0;
-                    comboReady = true;
 
                     combo.SelectionChanged += (_, _) =>
                     {
-                        if (!comboReady || combo.SelectedItem is not string chosen) return;
+                        if (combo.SelectedItem is not string chosen) return;
                         _conflator.EnqueueLatest(itemId, propKey, chosen);
                         _ = _libraryService.MutateWallpaper(itemId, w =>
                         {
@@ -8711,18 +8417,15 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
         hdr.Children.Add(lbl);
         hdr.Children.Add(badge);
 
-        bool ready = false;
         Slider fader = new()
         {
             Minimum = min, Maximum = max, SmallChange = 5, Value = clamped,
             Margin = new Thickness(0, 0, 0, isLast ? 0 : 8)
         };
         if (faderStyle is not null) fader.Style = faderStyle;
-        ready = true;
 
         fader.ValueChanged += (_, e) =>
         {
-            if (!ready) return;
             int v = (int)Math.Round(e.NewValue);
             badge.Text = $"{v}%";
             _conflator.EnqueueLatest(itemId, auraPropKey, v.ToString(CultureInfo.InvariantCulture));
@@ -8774,8 +8477,8 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
         double min = Math.Min(r, Math.Min(g, b));
         double d = max - min;
         double l = (max + min) * 0.5;
-        if (d < 1e-6) return (0.0, 0.0, l);
 
+        if (d < 1e-6) return (0.0, 0.0, l);
         double s = d / (1.0 - Math.Abs(2.0 * l - 1.0));
         double h = max == r
             ? 60.0 * (((g - b) / d) % 6.0)
@@ -8789,6 +8492,7 @@ public sealed class PropertySchemaRenderer : IAsyncDisposable
         h = ((h % 360.0) + 360.0) % 360.0;
         s = Math.Clamp(s, 0.0, 1.0);
         l = Math.Clamp(l, 0.0, 1.0);
+
         double c = (1.0 - Math.Abs(2.0 * l - 1.0)) * s;
         double x = c * (1.0 - Math.Abs((h / 60.0) % 2.0 - 1.0));
         double m = l - c / 2.0;
@@ -11114,7 +10818,6 @@ FILE: AuraDesk.Manager\Views\OverlaysPage.xaml
 <UserControl x:Class="AuraDesk.Manager.Views.OverlaysPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-
     <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="24,18">
         <StackPanel MaxWidth="860" HorizontalAlignment="Left">
             <!-- Header & Preview Mode Switcher -->
@@ -11161,7 +10864,6 @@ FILE: AuraDesk.Manager\Views\OverlaysPage.xaml
                                         <Ellipse Width="5" Height="5" Fill="#96A1B0" HorizontalAlignment="Center" VerticalAlignment="Bottom"/>
                                         <Ellipse Width="5" Height="5" Fill="#96A1B0" HorizontalAlignment="Right" VerticalAlignment="Bottom"/>
                                     </UniformGrid>
-
                                     <Border x:Name="SimFieldBadge" HorizontalAlignment="Left" VerticalAlignment="Bottom"
                                             Margin="14,12" CornerRadius="6" Background="#D80B0E13"
                                             BorderBrush="#35FFFFFF" BorderThickness="1" Padding="10,7"
@@ -11210,14 +10912,12 @@ FILE: AuraDesk.Manager\Views\OverlaysPage.xaml
                         <TextBlock x:Name="PreviewDescText"
                                    Text="Click any corner or top/bottom center inside the preview monitor on the left to move your desktop clock."
                                    Style="{StaticResource FieldBodySecondaryStyle}" TextWrapping="Wrap" Margin="0,4,0,14"/>
-
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                             <Button x:Name="Fmt24Btn" Content="24-Hour (18:34)" Click="OnFormat24Click"
                                     Style="{StaticResource FieldSecondaryKeycapStyle}" Padding="11,5" FontSize="12"/>
                             <Button x:Name="Fmt12Btn" Content="12-Hour (6:34 PM)" Click="OnFormat12Click"
                                     Style="{StaticResource FieldSecondaryKeycapStyle}" Padding="11,5" FontSize="12" Margin="6,0,0,0"/>
                         </StackPanel>
-
                         <Button Content="Start 25m Focus Session Now (Win+Alt+F)"
                                 Style="{StaticResource FieldPrimaryKeycapStyle}" HorizontalAlignment="Left"
                                 Click="OnLaunchFocusNowClick"/>
@@ -11234,22 +10934,20 @@ FILE: AuraDesk.Manager\Views\OverlaysPage.xaml
                                 <TextBlock DockPanel.Dock="Left" Text="Clock Size" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource InkPrimaryBrush}"/>
                                 <TextBlock x:Name="ScaleValueText" DockPanel.Dock="Right" Text="100%" Style="{StaticResource FieldMonoReadoutStyle}" Foreground="{StaticResource CobaltPulseBrush}"/>
                             </DockPanel>
-                            <Slider x:Name="ScaleSlider" Minimum="80" Maximum="130" SmallChange="5" Style="{StaticResource FieldFaderSliderStyle}"
+                            <Slider x:Name="ScaleSlider" Minimum="80" Maximum="135" SmallChange="5" Style="{StaticResource FieldFaderSliderStyle}"
                                     ValueChanged="OnAppearanceSliderChanged" Thumb.DragCompleted="OnAppearanceDragCompleted"/>
                         </StackPanel>
-
                         <StackPanel Margin="14,0,0,0">
                             <DockPanel LastChildFill="False" Margin="0,0,0,4">
                                 <TextBlock DockPanel.Dock="Left" Text="Glass Opacity" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource InkPrimaryBrush}"/>
                                 <TextBlock x:Name="OpacityValueText" DockPanel.Dock="Right" Text="86%" Style="{StaticResource FieldMonoReadoutStyle}" Foreground="{StaticResource CobaltPulseBrush}"/>
                             </DockPanel>
-                            <Slider x:Name="OpacitySlider" Minimum="55" Maximum="96" SmallChange="5" Style="{StaticResource FieldFaderSliderStyle}"
+                            <Slider x:Name="OpacitySlider" Minimum="50" Maximum="98" SmallChange="5" Style="{StaticResource FieldFaderSliderStyle}"
                                     ValueChanged="OnAppearanceSliderChanged" Thumb.DragCompleted="OnAppearanceDragCompleted"/>
                         </StackPanel>
                     </UniformGrid>
 
                     <Border Height="1" Background="{StaticResource HairlineDividerBrush}" Margin="0,0,0,12"/>
-
                     <DockPanel LastChildFill="False" Margin="0,0,0,12">
                         <StackPanel DockPanel.Dock="Left">
                             <TextBlock Text="Show Time &amp; Date" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource InkPrimaryBrush}"/>
@@ -11259,7 +10957,6 @@ FILE: AuraDesk.Manager\Views\OverlaysPage.xaml
                     </DockPanel>
 
                     <Border Height="1" Background="{StaticResource HairlineDividerBrush}" Margin="0,0,0,12"/>
-
                     <DockPanel LastChildFill="False" Margin="0,0,0,12">
                         <StackPanel DockPanel.Dock="Left">
                             <TextBlock Text="Show Battery Percentage" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource InkPrimaryBrush}"/>
@@ -11269,7 +10966,6 @@ FILE: AuraDesk.Manager\Views\OverlaysPage.xaml
                     </DockPanel>
 
                     <Border Height="1" Background="{StaticResource HairlineDividerBrush}" Margin="0,0,0,12"/>
-
                     <DockPanel LastChildFill="False" Margin="0,0,0,12">
                         <StackPanel DockPanel.Dock="Left">
                             <TextBlock Text="Show Now Playing Music" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource InkPrimaryBrush}"/>
@@ -11279,7 +10975,6 @@ FILE: AuraDesk.Manager\Views\OverlaysPage.xaml
                     </DockPanel>
 
                     <Border Height="1" Background="{StaticResource HairlineDividerBrush}" Margin="0,0,0,12"/>
-
                     <DockPanel LastChildFill="False">
                         <StackPanel DockPanel.Dock="Left">
                             <TextBlock Text="OLED Burn-In Protection" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource InkPrimaryBrush}"/>
@@ -11301,7 +10996,6 @@ FILE: AuraDesk.Manager\Views\OverlaysPage.xaml
                         </StackPanel>
                         <CheckBox x:Name="FocusHubSwitch" DockPanel.Dock="Right" Style="{StaticResource FieldSlideSwitchStyle}" Click="OnSettingToggled"/>
                     </DockPanel>
-
                     <DockPanel LastChildFill="False">
                         <TextBlock DockPanel.Dock="Left" Text="Start after idle time:" FontSize="13" Foreground="{StaticResource InkSecondaryBrush}" VerticalAlignment="Center"/>
                         <Border DockPanel.Dock="Right" Style="{StaticResource FieldRecessedWellStyle}" CornerRadius="6" Padding="3">
@@ -11346,7 +11040,9 @@ public partial class OverlaysPage : UserControl
         Loaded += OnPageLoaded;
     }
 
-    private async void OnPageLoaded(object sender, RoutedEventArgs e)
+    public void RefreshFromConfig() => _ = RefreshFromConfigAsync();
+
+    public async Task RefreshFromConfigAsync()
     {
         _loading = true;
         _service.ReloadFromDisk();
@@ -11355,8 +11051,8 @@ public partial class OverlaysPage : UserControl
         NowPlayingSwitch.IsChecked  = _service.Config.ShowNowPlayingOverlay;
         OledOrbitSwitch.IsChecked   = _service.Config.EnableOledOrbitShift;
         FocusHubSwitch.IsChecked    = _service.Config.EnableStandbyFocusHub;
-        ScaleSlider.Value           = Math.Clamp(_service.Config.HudScalePercent, 80, 130);
-        OpacitySlider.Value         = Math.Clamp(_service.Config.HudOpacityPercent, 55, 96);
+        ScaleSlider.Value           = Math.Clamp(_service.Config.HudScalePercent, AppConfig.HudScaleMin, AppConfig.HudScaleMax);
+        OpacitySlider.Value         = Math.Clamp(_service.Config.HudOpacityPercent, AppConfig.HudOpacityMin, AppConfig.HudOpacityMax);
         _loading = false;
 
         WallpaperItem? active = _service.Config.Wallpapers.FirstOrDefault(w => w.Id == _service.Config.DefaultWallpaperId)
@@ -11366,6 +11062,9 @@ public partial class OverlaysPage : UserControl
 
         RefreshLivePreview();
     }
+
+    private async void OnPageLoaded(object sender, RoutedEventArgs e) =>
+        await RefreshFromConfigAsync();
 
     private void OnPreviewMonitorPointerDown(object sender, MouseButtonEventArgs e)
     {
@@ -11392,8 +11091,8 @@ public partial class OverlaysPage : UserControl
     {
         double nx = pt.X / Math.Max(1.0, StillPreviewSurface.ActualWidth);
         double ny = pt.Y / Math.Max(1.0, StillPreviewSurface.ActualHeight);
-
         bool top = ny < 0.48;
+
         DesktopHudAnchor chosen = nx switch
         {
             < 0.34 => top ? DesktopHudAnchor.TopLeft : DesktopHudAnchor.BottomLeft,
@@ -11424,8 +11123,8 @@ public partial class OverlaysPage : UserControl
     private void OnAppearanceSliderChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
         if (_loading || !IsLoaded || ScaleSlider is null || OpacitySlider is null) return;
-        _service.Config.HudScalePercent   = (int)Math.Round(ScaleSlider.Value);
-        _service.Config.HudOpacityPercent = (int)Math.Round(OpacitySlider.Value);
+        _service.Config.HudScalePercent   = Math.Clamp((int)Math.Round(ScaleSlider.Value), AppConfig.HudScaleMin, AppConfig.HudScaleMax);
+        _service.Config.HudOpacityPercent = Math.Clamp((int)Math.Round(OpacitySlider.Value), AppConfig.HudOpacityMin, AppConfig.HudOpacityMax);
         RefreshLivePreview();
     }
 
@@ -11460,6 +11159,7 @@ public partial class OverlaysPage : UserControl
     private void RefreshLivePreview()
     {
         if (!IsLoaded) return;
+
         Brush jade    = (Brush)FindResource("PhosphorJadeBrush");
         Brush cobalt  = (Brush)FindResource("CobaltPulseBrush");
         Brush vermil  = (Brush)FindResource("SignalVermilionBrush");
@@ -11474,14 +11174,17 @@ public partial class OverlaysPage : UserControl
         Fmt24Btn.Background = !_service.Config.Use12HourClock ? cobalt : restCap;
         Fmt12Btn.Background = _service.Config.Use12HourClock ? cobalt : restCap;
 
-        ScaleValueText.Text   = $"{_service.Config.HudScalePercent}%";
-        OpacityValueText.Text = $"{_service.Config.HudOpacityPercent}%";
+        int clampedScale   = Math.Clamp(_service.Config.HudScalePercent, AppConfig.HudScaleMin, AppConfig.HudScaleMax);
+        int clampedOpacity = Math.Clamp(_service.Config.HudOpacityPercent, AppConfig.HudOpacityMin, AppConfig.HudOpacityMax);
 
-        double previewScale = _service.Config.HudScalePercent / 100.0;
+        ScaleValueText.Text   = $"{clampedScale}%";
+        OpacityValueText.Text = $"{clampedOpacity}%";
+
+        double previewScale = clampedScale / 100.0;
         SimBadgeScale.ScaleX = previewScale;
         SimBadgeScale.ScaleY = previewScale;
 
-        byte alpha = (byte)Math.Clamp((int)Math.Round(255.0 * _service.Config.HudOpacityPercent / 100.0), 120, 248);
+        byte alpha = (byte)Math.Clamp((int)Math.Round(255.0 * clampedOpacity / 100.0), 120, 248);
         SimFieldBadge.Background = new SolidColorBrush(Color.FromArgb(alpha, 11, 14, 19));
 
         (SimFieldBadge.HorizontalAlignment, SimFieldBadge.VerticalAlignment, string anchorName) = _service.Config.HudAnchor switch
@@ -11498,12 +11201,11 @@ public partial class OverlaysPage : UserControl
         bool showClock = ClockSwitch.IsChecked == true;
         bool showBat   = BatteryPillSwitch.IsChecked == true;
         bool showMedia = NowPlayingSwitch.IsChecked == true;
-
         SimFieldBadge.Visibility = (showClock || showBat || showMedia) ? Visibility.Visible : Visibility.Collapsed;
+
         string timeFmt = _service.Config.Use12HourClock
             ? now.ToString("h:mm tt", CultureInfo.InvariantCulture)
             : now.ToString("HH:mm", CultureInfo.InvariantCulture);
-
         SimClockText.Text = timeFmt;
         SimClockText.Visibility = showClock ? Visibility.Visible : Visibility.Collapsed;
         SimFocusTimeText.Text = _service.Config.Use12HourClock
@@ -12333,7 +12035,7 @@ public static class ControlPipeChannel
 
     public static Task RunServerLoopAsync(string pipeName, Func<PipeEnvelope, ValueTask> onMessage, CancellationToken ct)
     {
-        // Keep 2 overlapped kernel pipe instances listening so back-to-back clients connect in < 2 ms!
+        // Keep two overlapped pipe instances listening so back-to-back clients do not block on reconnect.
         return Task.WhenAll(
             RunSingleAcceptorAsync(pipeName, onMessage, ct),
             RunSingleAcceptorAsync(pipeName, onMessage, ct));
@@ -12453,7 +12155,6 @@ public sealed class PropertyDeltaConflator : IAsyncDisposable
             while (await timer.WaitForNextTickAsync(_cts.Token).ConfigureAwait(false))
             {
                 if (_pending.IsEmpty) continue;
-
                 foreach (var kvp in _pending)
                 {
                     if (_pending.TryRemove(kvp.Key, out string? latestVal))
@@ -12652,12 +12353,19 @@ namespace AuraDesk.Shared.Models;
 
 public sealed class AppConfig
 {
+    public const int HudScaleMin = 80;
+    public const int HudScaleMax = 135;
+    public const int HudOpacityMin = 50;
+    public const int HudOpacityMax = 98;
+
     public int SchemaVersion { get; set; } = 3;
     public MultiMonitorMode MonitorLayout { get; set; } = MultiMonitorMode.Clone;
     public PowerOverrideMode PowerMode { get; set; } = PowerOverrideMode.Automatic;
     public BatteryMotionPolicy BatteryPolicy { get; set; } = BatteryMotionPolicy.EcoStillOnBattery;
+
     public long PreviewLiveUntilUtcTicks { get; set; }
     public long ForceFocusSessionUntilUtcTicks { get; set; }
+
     public string? DefaultWallpaperId { get; set; }
     public Dictionary<string, string> MonitorAssignments { get; set; } = new();
 
@@ -12677,8 +12385,8 @@ public sealed class AppConfig
 
     public bool EnableStandbyFocusHub { get; set; } = true;
     public int FocusHubIdleMinutes { get; set; } = 10;
-    public string? SavedOsWallpaperPath { get; set; }
 
+    public string? SavedOsWallpaperPath { get; set; }
     public List<WallpaperItem> Wallpapers { get; set; } = [];
 }
 
@@ -12716,6 +12424,7 @@ public partial class AuraDeskJsonContext : JsonSerializerContext
     UseStringEnumConverter = true,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(PipeEnvelope))]
+[JsonSerializable(typeof(DesktopHudState))]
 [JsonSerializable(typeof(WallpaperItem))]
 [JsonSerializable(typeof(WallpaperFitMode))]
 [JsonSerializable(typeof(WallpaperPropertyDef))]
@@ -12728,6 +12437,8 @@ public partial class AuraDeskPipeJsonContext : JsonSerializerContext
 --------------------------------------------------------------------
 FILE: AuraDesk.Shared\Models\ControlMessages.cs
 --------------------------------------------------------------------
+using System.Text.Json.Serialization;
+
 namespace AuraDesk.Shared.Models;
 
 public enum PipeCommandKind : byte
@@ -12737,7 +12448,6 @@ public enum PipeCommandKind : byte
     UpdatePropertyDelta = 2,
     SetOcclusionTier = 3,
     RegisterWorkerHwnd = 4,
-    ShutdownWorker = 5,
     SimulationOverride = 6,
     ExitDaemon = 7
 }
@@ -12770,8 +12480,22 @@ public sealed class PipeEnvelope
     public int BrowserProcessId { get; set; }
     public OcclusionTier Tier { get; set; }
     public string? SimFlag { get; set; }
-    public bool SimEnabled { get; set; }
 }
+
+public sealed record DesktopHudState(
+    [property: JsonPropertyName("allow")] bool Allow,
+    [property: JsonPropertyName("clock")] bool Clock,
+    [property: JsonPropertyName("bat")] bool Battery,
+    [property: JsonPropertyName("batPct")] int BatteryPercent,
+    [property: JsonPropertyName("onBat")] bool OnBattery,
+    [property: JsonPropertyName("media")] string Media,
+    [property: JsonPropertyName("anchor")] string Anchor,
+    [property: JsonPropertyName("use12h")] bool Use12Hour,
+    [property: JsonPropertyName("scale")] int Scale,
+    [property: JsonPropertyName("opacity")] int Opacity,
+    [property: JsonPropertyName("lum")] double Luminance,
+    [property: JsonPropertyName("dx")] float OffsetX,
+    [property: JsonPropertyName("dy")] float OffsetY);
 
 --------------------------------------------------------------------
 FILE: AuraDesk.Shared\Models\RuntimeStatusSnapshot.cs
@@ -12917,6 +12641,44 @@ public sealed class WallpaperItem
 }
 
 --------------------------------------------------------------------
+FILE: AuraDesk.Shared\Models\WallpaperResolver.cs
+--------------------------------------------------------------------
+namespace AuraDesk.Shared.Models;
+
+public static class WallpaperResolver
+{
+    public static WallpaperItem? ResolveDefault(AppConfig config) =>
+        ResolveByIdOrFallback(config, config.DefaultWallpaperId);
+
+    public static WallpaperItem? ResolveForMonitor(AppConfig config, string? deviceName)
+    {
+        string? targetId = null;
+        if (config.MonitorLayout == MultiMonitorMode.PerMonitor &&
+            !string.IsNullOrEmpty(deviceName) &&
+            config.MonitorAssignments.TryGetValue(deviceName, out string? assignedId))
+        {
+            targetId = assignedId;
+        }
+
+        return ResolveByIdOrFallback(config, targetId ?? config.DefaultWallpaperId);
+    }
+
+    private static WallpaperItem? ResolveByIdOrFallback(AppConfig config, string? targetId)
+    {
+        if (!string.IsNullOrWhiteSpace(targetId))
+        {
+            foreach (WallpaperItem item in config.Wallpapers)
+            {
+                if (string.Equals(item.Id, targetId, StringComparison.OrdinalIgnoreCase))
+                    return item;
+            }
+        }
+
+        return config.Wallpapers.Count > 0 ? config.Wallpapers[0] : null;
+    }
+}
+
+--------------------------------------------------------------------
 FILE: AuraDesk.Shared\Paths\AppPaths.cs
 --------------------------------------------------------------------
 namespace AuraDesk.Shared.Paths;
@@ -12926,7 +12688,6 @@ public static class AppPaths
     public const string ProfileEnvVar = "AURADESK_PROFILE_DIR";
 
     public static string RootDir { get; } = ResolveRootDirectory();
-
     public static bool IsHermeticTestProfile { get; } =
         !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(ProfileEnvVar));
 
@@ -12957,6 +12718,27 @@ public static class AppPaths
         Directory.CreateDirectory(WebHostCacheDir);
         Directory.CreateDirectory(LogsDir);
         Directory.CreateDirectory(WebViewLiveWorkerDir);
+    }
+
+    public static string ResolveCoreDaemonExePath() =>
+        ResolveExecutablePath("AuraDesk.Core.exe", "AuraDesk.Core", "net10.0-windows");
+
+    public static string ResolveWebWorkerExePath() =>
+        ResolveExecutablePath("AuraDesk.Worker.Web.exe", "AuraDesk.Worker.Web", "net10.0-windows");
+
+    private static string ResolveExecutablePath(string exeFileName, string projectDirName, string tfm)
+    {
+        string sibling = Path.Combine(AppContext.BaseDirectory, exeFileName);
+        if (File.Exists(sibling))
+            return sibling;
+
+        string cfg = AppContext.BaseDirectory.Contains("Release", StringComparison.OrdinalIgnoreCase)
+            ? "Release"
+            : "Debug";
+
+        return Path.GetFullPath(Path.Combine(
+            AppContext.BaseDirectory, "..", "..", "..", "..",
+            projectDirName, "bin", cfg, tfm, exeFileName));
     }
 
     public static string SanitizeHostToken(string rawId)
@@ -13030,6 +12812,7 @@ FILE: AuraDesk.Worker.Web\app.manifest
 FILE: AuraDesk.Worker.Web\AuraDesk.Worker.Web.csproj
 --------------------------------------------------------------------
 <Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
@@ -13046,10 +12829,6 @@ FILE: AuraDesk.Worker.Web\AuraDesk.Worker.Web.csproj
   <ItemGroup>
     <ProjectReference Include="..\AuraDesk.Shared\AuraDesk.Shared.csproj" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
-    <PackageReference Include="Microsoft.Windows.CsWin32" Version="0.3.382">
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-      <PrivateAssets>all</PrivateAssets>
-    </PackageReference>
   </ItemGroup>
 
   <Target Name="StripUnusedWebView2UiWrappers" BeforeTargets="ResolveAssemblyReferences">
@@ -13057,6 +12836,7 @@ FILE: AuraDesk.Worker.Web\AuraDesk.Worker.Web.csproj
       <Reference Remove="@(Reference)" Condition="'%(Filename)' == 'Microsoft.Web.WebView2.Wpf' or '%(Filename)' == 'Microsoft.Web.WebView2.WinForms'" />
     </ItemGroup>
   </Target>
+
 </Project>
 
 --------------------------------------------------------------------
@@ -13083,16 +12863,13 @@ internal static unsafe partial class WorkerNative
     public const uint WS_POPUP = 0x80000000;
     public const uint WS_CLIPSIBLINGS = 0x04000000;
     public const uint WS_CLIPCHILDREN = 0x02000000;
-
     public const uint WS_EX_NOPARENTNOTIFY = 0x00000004;
     public const uint WS_EX_TOOLWINDOW = 0x00000080;
     public const uint WS_EX_LAYERED = 0x00080000;
     public const uint WS_EX_NOACTIVATE = 0x08000000;
-
     public const uint LWA_ALPHA = 0x00000002;
-    public const int SW_HIDE = 0;
-    public const int SW_SHOWNOACTIVATE = 4;
 
+    public const int SW_SHOWNOACTIVATE = 4;
     public const uint SWP_NOZORDER = 0x0004;
     public const uint SWP_NOACTIVATE = 0x0010;
     public const uint SWP_NOOWNERZORDER = 0x0200;
@@ -13327,12 +13104,14 @@ internal static class Program
                 wcex.lpfnWndProc = &PumpWndProc;
                 wcex.hInstance = hInst;
                 wcex.lpszClassName = clsPtr;
+
                 if (WorkerNative.RegisterClassExW(&wcex) == 0) return 1;
 
                 _pumpHwnd = WorkerNative.CreateWindowExW(
                     WorkerNative.WS_EX_TOOLWINDOW | WorkerNative.WS_EX_NOACTIVATE,
                     clsPtr, titlePtr, WorkerNative.WS_POPUP,
                     0, 0, 0, 0, 0, 0, hInst, null);
+
                 if (_pumpHwnd == 0) return 2;
             }
 
@@ -13369,13 +13148,16 @@ internal static class Program
                 case WorkerNative.WM_APP_SYNC_CTX:
                     _syncCtx?.DrainQueue();
                     return 0;
+
                 case WorkerNative.WM_APP_PIPE_CMD:
                     while (_pipeQueue.TryDequeue(out PipeEnvelope? env))
                         _ = DispatchCommandAsync(env);
                     return 0;
+
                 case WorkerNative.WM_CLOSE:
                     _ = WorkerNative.DestroyWindow(hwnd);
                     return 0;
+
                 case WorkerNative.WM_DESTROY:
                     WorkerNative.PostQuitMessage(_exitCode);
                     return 0;
@@ -13429,9 +13211,7 @@ internal static class Program
             {
                 case PipeCommandKind.Ping:
                     return;
-                case PipeCommandKind.ShutdownWorker:
-                    _ = WorkerNative.PostMessageW(_pumpHwnd, WorkerNative.WM_CLOSE, 0, 0);
-                    return;
+
 #if DEBUG
                 case PipeCommandKind.SimulationOverride:
                     if (string.Equals(cmd.SimFlag, "sleep-5s", StringComparison.OrdinalIgnoreCase))
@@ -13455,6 +13235,7 @@ internal static class Program
                     }
                     return;
 #endif
+
                 case PipeCommandKind.ConfigureMonitorSurface:
                     if (string.IsNullOrEmpty(cmd.MonitorDeviceName)) return;
                     CoreWebView2Environment? env = _envInitTask is not null ? await _envInitTask : await EnsureWebViewEnvironmentAsync();
@@ -13469,6 +13250,7 @@ internal static class Program
                             _log);
                         _surfaces[cmd.MonitorDeviceName] = surface;
                     }
+
                     await surface.InitializeAndConfigureAsync(env, cmd);
                     return;
 
@@ -14475,45 +14257,51 @@ FILE: global.json
 --------------------------------------------------------------------
 FILE: README.md
 --------------------------------------------------------------------
-# AuraDesk (v3.0.0)
+# AuraDesk (v3.1.2)
 
 **A laptop-first, Field Chromatic live wallpaper and ambient desktop instrument for Windows 10 & Windows 11.**
 
-Built on **C# 14 / .NET 10 LTS** with a pure-Win32 background daemon (`AuraDesk.Core.exe`), an isolated multi-head WebView2 renderer (`AuraDesk.Worker.Web.exe`), and a closeable WPF Studio (`AuraDesk.Manager.exe`).
+Built on **C# 14 / .NET 10 LTS** with a pure-Win32 background daemon (`AuraDesk.Core.exe`), an isolated multi-head WebView2 renderer (`AuraDesk.Worker.Web.exe`), and an on-demand WPF Studio (`AuraDesk.Manager.exe`).
 
 ---
 
-## Verified Hardware Benchmarks (Windows 11 26H2)
+## Verified Automated Benchmarks (`Invoke-HermeticRegressionSuite.ps1`)
 
-| Metric | Target SLA | Measured v3.0.0 |
+Every metric below is measured and enforced automatically by `tools/Invoke-HermeticRegressionSuite.ps1`:
+
+| Metric | Enforced SLA | Verified `v3.1.2` Baseline |
 |---|---|---|
 | **Closed Studio UI (`AuraDesk.Manager.exe`)** | `0 MB` RAM | **`0 MB` RAM** (exits completely on close) |
-| **Always-On Daemon (`AuraDesk.Core.exe`) Post-4K** | `< 25.0 MB` | **`5.96 MB`** Private Working Set (`ZeroWinRtDll`) |
-| **Battery / Force-Kill Worker Reap** | `< 500 ms` | **`240 ms`** (`0` orphaned Edge processes) |
-| **Live Wallpaper Switch Latency** | `< 150 ms` | **`21 ms`** IPC + **`220 ms`** alpha crossfade |
-| **In-Place Hardware Video Optimizer** | `>= 50%` load cut | **`93.7%`** pixel-rate reduction, `0.0` loop seam delta |
-| **OLED Focus Chronometer Wake (`Win+Alt+F`)** | `< 16.0 ms` | **`1.69 ms`** raw-input dismiss (preserves focus) |
+| **Always-On Daemon (`AuraDesk.Core.exe`) Post-4K** | `< 25.0 MB` | **`~6.1 MB`** Private Working Set (`ZeroWinRtDll=True`) |
+| **Battery / Job Object Worker + Browser Reap** | `< 500.0 ms` | **`~431 ms`** (`0` orphaned `msedgewebview2` processes) |
+| **Deep Occlusion (`64/64` Tiles)** | `TrySuspendAsync` | **`TrySuspend=True`** (`0% GPU` behind fullscreen windows) |
+| **Compact Laptop Display Fit (`1366x768`)** | `<= WorkArea` | **`1200x669`** (`0` vertical or horizontal clipping) |
+| **OLED Focus Chronometer Wake (`Win+Alt+F`)** | `< 16.0 ms` | **`~5.6 ms`** raw-input dismiss (`FocusPreserved=True`) |
 
 ---
 
 ## Key Highlights
 
-* **Zero-GPU Battery Mode with User Choice:** Automatically pauses motion and paints a crisp smoked-glass desktop clock + 5-bar battery badge + raw-COM Now Playing pill at `0% GPU` when unplugged — or choose *Preview Live (20s)* / *Play Until Battery Saver* in one click.
-* **Effortless 3-Destination Studio (*Wallpapers*, *Clock & Focus*, *Preferences*):** Reactive MVVM gallery with instant search (`Ctrl+F`), Favorites, `.ZIP`/video/image drag-and-drop, inline rename (`F2`), and 6-second **Undo** delete protection.
-* **In-Place Hardware Video Optimizer:** Resizes heavy 4K clips to native panel dimensions and bakes a head-trimmed `1.0s` seamless crossfade loop in the background with zero duplicate clutter.
+* **Zero-GPU Battery Mode with User Choice:** Automatically pauses motion and paints a crisp smoked-glass desktop clock + 5-bar battery badge + raw-COM Now Playing pill at `0% GPU` when unplugged - or choose *Preview Live (20s)* / *Play Until Battery Saver* in one click.
+* **Effortless 3-Destination Studio (*Wallpapers*, *Clock & Focus*, *Preferences*):** Reactive gallery with instant search (`Ctrl+F`), Favorites, `.ZIP`/video/image/HTML drag-and-drop, inline rename (`F2`), and 6-second **Undo** delete protection.
+* **In-Place Hardware Video Optimizer (Silent Loop or Preserved Audio):** Resizes heavy 4K clips to native panel dimensions and either bakes a `1.0s` seamless crossfade loop or preserves continuous audio (`Keep Video Audio`).
 * **5 Built-In Showcase Scenes:** *Topographic Field* (WebGL2 GLSL), *Solaris Twilight* (WebGL2 GLSL), *Braun Studio Clock*, *Kinetic Dot Matrix*, and *Obsidian Dunes* (`2560x1600` zero-GPU still).
 * **Global Shortcuts:** `Win + Alt + F` (25m OLED Focus Chronometer) and `Win + Alt + D` (Toggle Desktop Icons).
 
 ---
 
-## Build & Package
+## Build, Verify & Package
 
 ```powershell
+# 1. Zero-warning solution build
 dotnet build AuraDesk.slnx -warnaserror
-powershell -NoProfile -ExecutionPolicy Bypass -File .\build-release.ps1 -Version "3.0.0"
-```
 
-Full architectural details live in [`ARCHITECTURE_v3.0.md`](./ARCHITECTURE_v3.0.md).
+# 2. Full 4-Gate + 7-Point Hermetic Regression Suite (0 live profile touches)
+pwsh -NoProfile -File .\tools\Invoke-HermeticRegressionSuite.ps1
+
+# 3. Package win-x64 ReadyToRun Setup.exe & Portable.zip via Velopack
+pwsh -NoProfile -File .\build-release.ps1 -Version "3.1.2"
+```
 
 --------------------------------------------------------------------
 FILE: tools\Invoke-AuraStep.ps1
@@ -14521,10 +14309,13 @@ FILE: tools\Invoke-AuraStep.ps1
 param(
     [switch]$Watch,
     [switch]$Undo,
-    [string]$RepoRoot = 'E:\DevDrive\AuraDesk'
+    [string]$RepoRoot = ''
 )
 
 $ErrorActionPreference = 'Stop'
+if ([string]::IsNullOrWhiteSpace($RepoRoot)) {
+    $RepoRoot = Split-Path $PSScriptRoot -Parent
+}
 $backupRoot = Join-Path $env:TEMP 'AuraDesk_StepBackup'
 $backupFilesDir = Join-Path $backupRoot 'files'
 $backupManifestPath = Join-Path $backupRoot 'manifest.json'
@@ -14936,6 +14727,7 @@ try {
         $lastStage = if (Test-Path (Join-Path $logsDir 'studio_regression.txt')) { Get-Content (Join-Path $logsDir 'studio_regression.txt') -Raw } else { 'NO_REPORT' }
         throw "Manager regression runner timed out at: $lastStage"
     }
+
     $studioReportFile = Join-Path $logsDir 'studio_regression.txt'
     if (-not (Test-Path $studioReportFile)) { throw "studio_regression.txt was not written! ExitCode=$($mgrProc.ExitCode)" }
     $studioReport = (Get-Content $studioReportFile -Raw).Trim()
@@ -15012,7 +14804,7 @@ try {
     $coreProc = Start-Process -FilePath $coreExe -PassThru -WindowStyle Hidden
     Wait-CorePipeReady $coreProc
 
-    # Blind Spot #1: Audit real GridOcclusionMonitor BEFORE applying --sim unoccluded!
+    # Blind Spot #1: Audit real GridOcclusionMonitor BEFORE applying --sim unoccluded
     $coldRealOcc = (& $coreExe --sim eval-real-occlusion | Out-String).Trim()
     Write-Host "  -> Cold-Start Real Shell Boundary Audit: $coldRealOcc" -ForegroundColor Green
     if ($coldRealOcc -notmatch 'PASS\|' -or $coldRealOcc -notmatch 'ShellZStopHit=True' -or $coldRealOcc -notmatch 'ShellSelfTiles=0') {
@@ -15028,13 +14820,12 @@ try {
         throw "Saved custom properties, HUD clock, or visual filters failed on initial load! DOM=$domInitial"
     }
 
-    # Blind Spot #3A: Run --sim verify-job WHILE Worker.Web & msedgewebview2 are actively running!
+    # Blind Spot #3A: Run --sim verify-job WHILE Worker.Web & msedgewebview2 are actively running
     $liveJobCheck = (& $coreExe --sim verify-job | Out-String).Trim()
     Write-Host "  -> Live Atomic Job Guard: $liveJobCheck" -ForegroundColor Green
     if ($liveJobCheck -notmatch 'WorkerPID=([1-9]\d*)\(InJob=True\)' -or $liveJobCheck -notmatch 'BrowserPID=([1-9]\d*)\(InJob=True\)') {
         throw "Worker or Browser process missing from atomic Job Object! $liveJobCheck"
     }
-    $trackedWorkerPid  = [int]([regex]::Match($liveJobCheck, 'WorkerPID=(\d+)').Groups[1].Value)
     $trackedBrowserPid = [int]([regex]::Match($liveJobCheck, 'BrowserPID=(\d+)').Groups[1].Value)
 
     # Blind Spot #6: Positive live UpdatePropertyDelta DOM mutation + Clock Suppression (hudVis=false) + Foreign ID Isolation
@@ -15052,6 +14843,7 @@ try {
     $cfgReload = Get-Content $cfgPath -Raw | ConvertFrom-Json -Depth 15
     $cfgReload.wallpapers[0].targetFps = 60
     ($cfgReload | ConvertTo-Json -Depth 15) | Set-Content -Path $cfgPath -Encoding UTF8
+
     $ewh = [System.Threading.EventWaitHandle]::OpenExisting('Local\AuraDesk_ReloadConfig')
     [void]$ewh.Set(); $ewh.Dispose()
 
@@ -15066,7 +14858,7 @@ try {
         throw "Custom properties or HUD clock reset after 30->60 FPS reload! DOM=$dom60"
     }
 
-    # Blind Spot #3B: Battery transition -> Job Object reap < 500 ms SLA + zero Worker.Web AND zero msedgewebview2 orphans!
+    # Blind Spot #3B: Battery transition -> Job Object reap < 500 ms SLA + zero Worker.Web AND zero msedgewebview2 orphans
     & $coreExe --sim battery | Out-Null
     $e2eSw = [Diagnostics.Stopwatch]::StartNew()
     for ($r = 0; $r -lt 250; $r++) {
@@ -15076,8 +14868,10 @@ try {
         Start-Sleep -Milliseconds 10
     }
     $e2eSw.Stop()
+
     if (Get-Process AuraDesk.Worker.Web -ErrorAction SilentlyContinue) { throw 'Worker.Web survived battery reap!' }
     if (Get-Process -Id $trackedBrowserPid -ErrorAction SilentlyContinue) { throw "Orphaned msedgewebview2 BrowserPID=$trackedBrowserPid survived battery reap!" }
+
     $postReapJob = (& $coreExe --sim verify-job | Out-String).Trim()
     if ($postReapJob -notmatch 'LastReapMs=([0-9\.]+)') { throw "verify-job missing LastReapMs: $postReapJob" }
     $daemonReapMs = [double]([regex]::Match($postReapJob, 'LastReapMs=([0-9\.]+)').Groups[1].Value)
@@ -15103,6 +14897,7 @@ try {
     }
 
     Write-Host '[Gate 4/4] Verifying Z-Order, Real 64/64 Occlusion, SoftFreeze + DeepSuspend -> Wake Cycle, Numeric 4K RAM (<25MB) & Focus Wake (<16ms)...' -ForegroundColor Cyan
+
     $hierCheck = (& $coreExe --sim inspect-desktop | Out-String).Trim()
     $webPos = $hierCheck.IndexOf('AuraDesk_WebSurfaceWnd')
     $hstPos = $hierCheck.IndexOf('AuraDesk_DesktopHostWnd')
@@ -15110,48 +14905,116 @@ try {
         throw "Z-Order check failed (WebSurface must sit above DesktopHost): $hierCheck"
     }
 
-    Add-Type -AssemblyName System.Windows.Forms
-    Add-Type -AssemblyName System.Drawing
-    if (-not ('AuraWin32Cover' -as [type])) {
+    if (-not ('AuraWin32NativeCover' -as [type])) {
         Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
-public static class AuraWin32Cover {
-    [DllImport("user32.dll")] public static extern int GetWindowLongW(IntPtr hWnd, int nIndex);
-    [DllImport("user32.dll")] public static extern int SetWindowLongW(IntPtr hWnd, int nIndex, int dwNewLong);
-    [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
-    public static void ShowTopMostNoActivate(IntPtr hwnd, int x, int y, int w, int h) {
-        int ex = GetWindowLongW(hwnd, -20);
-        SetWindowLongW(hwnd, -20, ex | 0x08000080);
-        SetWindowPos(hwnd, new IntPtr(-1), x, y, w, h, 0x0010u | 0x0040u);
+
+public static class AuraWin32NativeCover {
+    [StructLayout(LayoutKind.Sequential)]
+    public struct MSG {
+        public IntPtr hwnd;
+        public uint message;
+        public UIntPtr wParam;
+        public IntPtr lParam;
+        public uint time;
+        public int ptX;
+        public int ptY;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct RECT {
+        public int Left, Top, Right, Bottom;
+    }
+
+    [DllImport("user32.dll")] private static extern IntPtr SetThreadDpiAwarenessContext(IntPtr dpiContext);
+    [DllImport("user32.dll")] private static extern int GetSystemMetrics(int nIndex);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr CreateWindowExW(
+        uint dwExStyle, string lpClassName, string lpWindowName, uint dwStyle,
+        int x, int y, int nWidth, int nHeight,
+        IntPtr hWndParent, IntPtr hMenu, IntPtr hInstance, IntPtr lpParam);
+    [DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+    [DllImport("user32.dll")] private static extern bool UpdateWindow(IntPtr hWnd);
+    [DllImport("user32.dll")] private static extern bool SetWindowPos(
+        IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
+    [DllImport("user32.dll")] private static extern bool DestroyWindow(IntPtr hWnd);
+    [DllImport("user32.dll")] private static extern bool PeekMessageW(
+        out MSG lpMsg, IntPtr hWnd, uint wMsgFilterMin, uint wMsgFilterMax, uint wRemoveMsg);
+    [DllImport("user32.dll")] private static extern bool TranslateMessage(ref MSG lpMsg);
+    [DllImport("user32.dll")] private static extern IntPtr DispatchMessageW(ref MSG lpMsg);
+    [DllImport("user32.dll")] private static extern int IsWindowVisible(IntPtr hWnd);
+    [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
+    [DllImport("dwmapi.dll")] private static extern int DwmGetWindowAttribute(
+        IntPtr hwnd, uint dwAttribute, out int pvAttribute, uint cbAttribute);
+
+    public static IntPtr CreateFullVirtualScreenCover() {
+        try { SetThreadDpiAwarenessContext(new IntPtr(-4)); } catch { }
+        int vx = GetSystemMetrics(76);
+        int vy = GetSystemMetrics(77);
+        int vw = GetSystemMetrics(78);
+        int vh = GetSystemMetrics(79);
+        if (vw <= 0) vw = GetSystemMetrics(0);
+        if (vh <= 0) vh = GetSystemMetrics(1);
+
+        uint exStyle = 0x08000088u; // WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE
+        uint style   = 0x80000004u; // WS_POPUP | SS_BLACKRECT
+        IntPtr hwnd = CreateWindowExW(exStyle, "STATIC", "AuraDeskGate4Cover", style, vx, vy, vw, vh, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
+        if (hwnd != IntPtr.Zero) {
+            ShowWindow(hwnd, 4); // SW_SHOWNOACTIVATE
+            SetWindowPos(hwnd, new IntPtr(-1), vx, vy, vw, vh, 0x0010u | 0x0040u);
+            UpdateWindow(hwnd);
+            PumpMessages();
+        }
+        return hwnd;
+    }
+
+    public static void PumpMessages() {
+        MSG msg;
+        while (PeekMessageW(out msg, IntPtr.Zero, 0, 0, 1)) {
+            TranslateMessage(ref msg);
+            DispatchMessageW(ref msg);
+        }
+    }
+
+    public static string DescribeState(IntPtr hwnd) {
+        if (hwnd == IntPtr.Zero) return "HWND=0";
+        int vis = IsWindowVisible(hwnd);
+        int cloaked = 0;
+        DwmGetWindowAttribute(hwnd, 14u, out cloaked, 4u);
+        RECT r;
+        GetWindowRect(hwnd, out r);
+        return string.Format("HWND=0x{0:X};Vis={1};Cloaked={2};Rect={3},{4},{5}x{6}",
+            hwnd.ToInt64(), vis, cloaked, r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top);
+    }
+
+    public static void DestroyCover(IntPtr hwnd) {
+        if (hwnd != IntPtr.Zero) {
+            DestroyWindow(hwnd);
+            PumpMessages();
+        }
     }
 }
 '@
     }
 
-    $workBounds = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
-    $coverForm = [System.Windows.Forms.Form]::new()
-    $coverForm.FormBorderStyle = [System.Windows.Forms.FormBorderStyle]::None
-    $coverForm.ShowInTaskbar = $false
-    $coverForm.StartPosition = [System.Windows.Forms.FormStartPosition]::Manual
-    $coverForm.Bounds = $workBounds
-    $coverForm.BackColor = [System.Drawing.Color]::FromArgb(14, 18, 24)
+    $coverHwnd = [AuraWin32NativeCover]::CreateFullVirtualScreenCover()
     try {
-        $coverHwnd = $coverForm.Handle
-        [AuraWin32Cover]::ShowTopMostNoActivate($coverHwnd, $workBounds.X, $workBounds.Y, $workBounds.Width, $workBounds.Height)
-        [System.Windows.Forms.Application]::DoEvents()
-        Start-Sleep -Milliseconds 140
+        for ($p = 0; $p -lt 4; $p++) {
+            [AuraWin32NativeCover]::PumpMessages()
+            Start-Sleep -Milliseconds 40
+        }
+        $coverDiag = [AuraWin32NativeCover]::DescribeState($coverHwnd)
         $fullOccCheck = (& $coreExe --sim eval-real-occlusion | Out-String).Trim()
-        Write-Host "  -> Real 64/64 Cover Window Audit: $fullOccCheck" -ForegroundColor Green
+        Write-Host "  -> Real 64/64 Cover Window Audit ($coverDiag): $fullOccCheck" -ForegroundColor Green
         if ($fullOccCheck -notmatch 'LiveTiles=64' -or $fullOccCheck -notmatch 'LiveTier=DeepSuspend') {
-            throw "Real desktop 64/64 fullscreen window failed to register DeepSuspend: $fullOccCheck"
+            throw "Real desktop 64/64 fullscreen window failed to register DeepSuspend ($coverDiag): $fullOccCheck"
         }
     } finally {
-        $coverForm.Close()
-        $coverForm.Dispose()
+        [AuraWin32NativeCover]::DestroyCover($coverHwnd)
     }
 
-    # Blind Spot #4: Test BOTH SoftFreeze AND DeepSuspend (TrySuspendAsync) -> Unoccluded instant wake cycle!
+    # Blind Spot #4: Test BOTH SoftFreeze AND DeepSuspend (TrySuspendAsync) -> Unoccluded instant wake cycle
     & $coreExe --sim occluded-soft | Out-Null
     Start-Sleep -Milliseconds 450
     $domSoft = (& $coreExe --sim dump-web-state | Out-String).Trim()
@@ -15175,7 +15038,7 @@ public static class AuraWin32Cover {
         throw "DeepSuspend -> Unoccluded wake failed to resume live DOM/video! DOM=$domWoke"
     }
 
-    # Blind Spot #2: Parse and enforce strict numeric SLA thresholds (< 25.0 MB post-4K RAM & < 16.0 ms Focus wake)!
+    # Blind Spot #2: Parse and enforce strict numeric SLA thresholds (< 25.0 MB post-4K RAM & < 16.0 ms Focus wake)
     $auditOut = (& $coreExe --sim honest-audit | Out-String).Trim()
     $focusOut = (& $coreExe --sim gate4-focus | Out-String).Trim()
     Write-Host "  -> $auditOut" -ForegroundColor Green
@@ -15196,7 +15059,6 @@ public static class AuraWin32Cover {
     if ($wakeMs -ge 16.0) {
         throw "Focus wake latency breached 16.0 ms SLA: $wakeMs ms"
     }
-
 } finally {
     try { & $coreExe --sim exit 2>$null | Out-Null } catch {}
     Start-Sleep -Milliseconds 350

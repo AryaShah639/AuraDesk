@@ -41,6 +41,7 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
     private readonly SKTypeface _monoBoldFace;
     private readonly SKTypeface _monoMedFace;
     private readonly SKTypeface _sansRegFace;
+
     private MonitorVisualSpec _defaultSpec;
 
     public BackdropPaintMode PaintMode { get; set; } = BackdropPaintMode.AcCleanUnderlay;
@@ -63,10 +64,10 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
 
         using SKFontStyle semiBold = new(SKFontStyleWeight.SemiBold, SKFontStyleWidth.Normal, SKFontStyleSlant.Upright);
         using SKFontStyle medium   = new(SKFontStyleWeight.Medium, SKFontStyleWidth.Normal, SKFontStyleSlant.Upright);
+
         _monoBoldFace = SKTypeface.FromFamilyName("Cascadia Mono", semiBold) ?? SKTypeface.Default;
         _monoMedFace  = SKTypeface.FromFamilyName("Cascadia Mono", medium) ?? SKTypeface.Default;
         _sansRegFace  = SKTypeface.FromFamilyName("Segoe UI Variable Text", SKFontStyle.Normal) ?? SKTypeface.Default;
-
         _defaultSpec = BuildSpecFromItem(null, 0, 0, 0, 0, false);
     }
 
@@ -99,7 +100,7 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
             }
         }
 
-        WallpaperItem? defWp = ResolveItem(config, null);
+        WallpaperItem? defWp = WallpaperResolver.ResolveDefault(config);
         MonitorVisualSpec nextDef = BuildSpecFromItem(defWp, 0, 0, 0, 0, false);
 
         lock (_sync)
@@ -116,9 +117,7 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
 
             foreach (var mon in monitors)
             {
-                WallpaperItem? wp = config.MonitorLayout == MultiMonitorMode.PerMonitor
-                    ? ResolveItem(config, mon.DeviceName)
-                    : defWp;
+                WallpaperItem? wp = WallpaperResolver.ResolveForMonitor(config, mon.DeviceName);
 
                 MonitorVisualSpec spec = BuildSpecFromItem(
                     wp,
@@ -196,80 +195,6 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
         }
     }
 
-    public bool TryComputeHudWindowLayout(
-        string monitorDeviceName,
-        int screenW,
-        int screenH,
-        out int winX,
-        out int winY,
-        out int winW,
-        out int winH,
-        out string? mediaLabel)
-    {
-        winX = 0; winY = 0; winW = 0; winH = 0;
-        mediaLabel = null;
-
-        bool effectiveClock = ShowClockOverlay && !IsClockSuppressedOnMonitor(monitorDeviceName);
-        if (!effectiveClock && !ShowBatteryPill && !ShowNowPlaying)
-            return false;
-
-        mediaLabel = SmTcComInterop.TryQueryAmbientMediaLabel(ShowNowPlaying);
-        bool hasMedia = !string.IsNullOrWhiteSpace(mediaLabel);
-        if (!effectiveClock && !ShowBatteryPill && !hasMedia)
-            return false;
-
-        DateTime now = DateTime.Now;
-        var (dx, dy) = OledOrbitShifter.GetOffset(now, EnableOledShift);
-        float panelScale = Math.Clamp(screenH / 1080f, 0.76f, 2.25f);
-        float scale = panelScale * (Math.Clamp(ScalePercent, 80, 135) / 100f);
-
-        MeasureBadgeDimensions(now, effectiveClock, hasMedia, mediaLabel, scale, out float cardW, out float cardH);
-
-        float padX = 46f * panelScale;
-        float cardLeft = Anchor switch
-        {
-            DesktopHudAnchor.BottomCenter or DesktopHudAnchor.TopCenter => ((screenW - cardW) * 0.5f) + dx,
-            DesktopHudAnchor.BottomRight or DesktopHudAnchor.TopRight   => screenW - cardW - padX + dx,
-            _                                                           => padX + dx
-        };
-        float cardTop = Anchor switch
-        {
-            DesktopHudAnchor.TopLeft or DesktopHudAnchor.TopCenter or DesktopHudAnchor.TopRight => (44f * panelScale) + dy,
-            _ => screenH - (82f * panelScale) - cardH + dy
-        };
-
-        const int margin = 6;
-        winX = Math.Max(0, (int)Math.Floor(cardLeft) - margin);
-        winY = Math.Max(0, (int)Math.Floor(cardTop) - margin);
-        winW = Math.Min(screenW - winX, (int)Math.Ceiling(cardW) + margin * 2);
-        winH = Math.Min(screenH - winY, (int)Math.Ceiling(cardH) + margin * 2);
-        return winW > 8 && winH > 8;
-    }
-
-    public void DrawHudIntoOverlaySurface(
-        SKCanvas canvas,
-        string monitorDeviceName,
-        int screenW,
-        int screenH,
-        int winX,
-        int winY,
-        string? prequeriedMediaLabel)
-    {
-        canvas.Clear(SKColors.Transparent);
-        canvas.Save();
-        canvas.Translate(-winX, -winY);
-        double lum = GetAnchorLuminance(monitorDeviceName, Anchor);
-        DrawHudOnCanvas(
-            canvas,
-            screenW,
-            screenH,
-            lum,
-            suppressClockForMonitor: IsClockSuppressedOnMonitor(monitorDeviceName),
-            overrideMediaLabel: prequeriedMediaLabel,
-            usePreQueriedMedia: true);
-        canvas.Restore();
-    }
-
     private void MeasureBadgeDimensions(DateTime now, bool showClock, bool hasMedia, string? mediaLabel, float scale, out float cardW, out float cardH)
     {
         using SKFont clockFont = new(_monoBoldFace, 38f * scale);
@@ -288,6 +213,7 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
 
         float contentW = Math.Max(timeW, Math.Max(metaW, mediaW));
         cardW = Math.Max(190f * scale, contentW + (48f * scale));
+
         float baseH = showClock ? 88f : (ShowBatteryPill ? 44f : 18f);
         cardH = (baseH + (hasMedia ? 30f : 0f)) * scale;
     }
@@ -297,20 +223,19 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
         int width,
         int height,
         double backdropLum,
-        bool suppressClockForMonitor,
-        string? overrideMediaLabel = null,
-        bool usePreQueriedMedia = false)
+        bool suppressClockForMonitor)
     {
         bool showClock = ShowClockOverlay && !suppressClockForMonitor;
-        string? mediaLabel = usePreQueriedMedia ? overrideMediaLabel : SmTcComInterop.TryQueryAmbientMediaLabel(ShowNowPlaying);
+        string? mediaLabel = SmTcComInterop.TryQueryAmbientMediaLabel(ShowNowPlaying);
         bool hasMedia = !string.IsNullOrWhiteSpace(mediaLabel);
+
         if (!showClock && !ShowBatteryPill && !hasMedia) return;
 
         DateTime now = DateTime.Now;
         var (dx, dy) = OledOrbitShifter.GetOffset(now, EnableOledShift);
-        float panelScale = Math.Clamp(height / 1080f, 0.76f, 2.25f);
-        float scale = panelScale * (Math.Clamp(ScalePercent, 80, 135) / 100f);
 
+        float panelScale = Math.Clamp(height / 1080f, 0.76f, 2.25f);
+        float scale = panelScale * (Math.Clamp(ScalePercent, AppConfig.HudScaleMin, AppConfig.HudScaleMax) / 100f);
         MeasureBadgeDimensions(now, showClock, hasMedia, mediaLabel, scale, out float cardW, out float cardH);
 
         bool lowBat = IsOnBattery && BatteryPercent <= 20;
@@ -318,7 +243,7 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
             ? new SKColor(245, 165, 36, 245)
             : (IsOnBattery ? new SKColor(42, 216, 142, 245) : new SKColor(56, 152, 255, 245));
 
-        int clampedOpacity = Math.Clamp(OpacityPercent, 50, 98);
+        int clampedOpacity = Math.Clamp(OpacityPercent, AppConfig.HudOpacityMin, AppConfig.HudOpacityMax);
         byte glassAlpha = (byte)Math.Clamp((int)Math.Round(255.0 * clampedOpacity / 100.0) + (backdropLum > 0.42 ? 14 : 0), 120, 250);
 
         using SKFont clockFont = new(_monoBoldFace, 38f * scale) { Edging = SKFontEdging.Antialias, Subpixel = true };
@@ -405,6 +330,7 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
             if (_cache.TryGetValue(deviceName, out CachedMonitorBackdrop? existing) &&
                 existing.Width == width && existing.Height == height)
                 return existing;
+
             spec = _specs.TryGetValue(deviceName, out var s) ? s : _defaultSpec;
         }
 
@@ -427,8 +353,8 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
             using SKSurface dstSurface = SKSurface.Create(dstInfo, (nint)dstBuf, dstRowBytes);
             SKCanvas canvas = dstSurface.Canvas;
             canvas.Clear(new SKColor(11, 14, 19));
-            bool drewImage = false;
 
+            bool drewImage = false;
             if (!string.IsNullOrWhiteSpace(spec.SourcePath) && File.Exists(spec.SourcePath))
             {
                 using SKCodec? srcCodec = SKCodec.Create(spec.SourcePath);
@@ -494,6 +420,7 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
     private static void ApplyVisualFiltersInPlace(byte* bgraBase, int width, int height, int rowBytes, int brightnessPct, int contrastPct, int saturationPct, int dimPct)
     {
         if (brightnessPct == 100 && contrastPct == 100 && saturationPct == 100 && dimPct <= 0) return;
+
         float bMul = Math.Clamp(brightnessPct, 40, 160) / 100f;
         float cMul = Math.Clamp(contrastPct, 40, 160) / 100f;
         float sMul = Math.Clamp(saturationPct, 0, 200) / 100f;
@@ -534,21 +461,6 @@ internal sealed unsafe class BatteryScenePainter : IDesktopSurfacePainter, IDisp
                 row[idx + 2] = (byte)Math.Clamp((int)(r + 0.5f), 0, 255);
             }
         }
-    }
-
-    private static WallpaperItem? ResolveItem(AppConfig config, string? deviceName)
-    {
-        string? targetId = null;
-        if (!string.IsNullOrEmpty(deviceName) && config.MonitorAssignments.TryGetValue(deviceName, out string? assigned))
-            targetId = assigned;
-        targetId ??= config.DefaultWallpaperId;
-
-        if (!string.IsNullOrWhiteSpace(targetId))
-        {
-            foreach (WallpaperItem item in config.Wallpapers)
-                if (string.Equals(item.Id, targetId, StringComparison.OrdinalIgnoreCase)) return item;
-        }
-        return config.Wallpapers.FirstOrDefault();
     }
 
     private static MonitorVisualSpec BuildSpecFromItem(WallpaperItem? item, int ox, int oy, int cw, int ch, bool isSpan)

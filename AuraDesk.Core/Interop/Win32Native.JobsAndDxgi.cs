@@ -5,15 +5,16 @@ namespace AuraDesk.Core.Interop;
 internal static unsafe partial class Win32Native
 {
     public const uint SWP_ASYNCWINDOWPOS = 0x4000;
+
     public const int JobObjectExtendedLimitInformation = 9;
     public const uint JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x00002000;
     public const nuint PROC_THREAD_ATTRIBUTE_JOB_LIST = 0x0002000D;
     public const uint EXTENDED_STARTUPINFO_PRESENT = 0x00080000;
     public const uint CREATE_UNICODE_ENVIRONMENT = 0x00000400;
     public const uint CREATE_NO_WINDOW = 0x08000000;
+
     public const uint PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
     public const uint SYNCHRONIZE = 0x00100000;
-    public const uint PROCESS_TERMINATE = 0x0001;
     public const uint STILL_ACTIVE = 259;
 
     public const uint DXGI_ADAPTER_FLAG_SOFTWARE = 2;
@@ -91,7 +92,6 @@ internal static unsafe partial class Win32Native
     [LibraryImport("kernel32.dll")] public static partial void DeleteProcThreadAttributeList(void* lpAttributeList);
     [LibraryImport("kernel32.dll", SetLastError = true)] public static partial int CreateProcessW(char* lpApplicationName, char* lpCommandLine, void* lpProcessAttributes, void* lpThreadAttributes, int bInheritHandles, uint dwCreationFlags, void* lpEnvironment, char* lpCurrentDirectory, STARTUPINFOEXW* lpStartupInfo, out PROCESS_INFORMATION lpProcessInformation);
     [LibraryImport("kernel32.dll", SetLastError = true)] public static partial nint OpenProcess(uint dwDesiredAccess, int bInheritHandle, uint dwProcessId);
-    [LibraryImport("kernel32.dll", SetLastError = true)] public static partial int TerminateProcess(nint hProcess, uint uExitCode);
     [LibraryImport("kernel32.dll", SetLastError = true)] public static partial int GetExitCodeProcess(nint hProcess, out uint lpExitCode);
     [LibraryImport("kernel32.dll", SetLastError = true)] public static partial uint WaitForSingleObject(nint hHandle, uint dwMilliseconds);
     [LibraryImport("kernel32.dll", SetLastError = true)] public static partial int CloseHandle(nint hObject);

@@ -1,10 +1,13 @@
 param(
     [switch]$Watch,
     [switch]$Undo,
-    [string]$RepoRoot = 'E:\DevDrive\AuraDesk'
+    [string]$RepoRoot = ''
 )
 
 $ErrorActionPreference = 'Stop'
+if ([string]::IsNullOrWhiteSpace($RepoRoot)) {
+    $RepoRoot = Split-Path $PSScriptRoot -Parent
+}
 $backupRoot = Join-Path $env:TEMP 'AuraDesk_StepBackup'
 $backupFilesDir = Join-Path $backupRoot 'files'
 $backupManifestPath = Join-Path $backupRoot 'manifest.json'

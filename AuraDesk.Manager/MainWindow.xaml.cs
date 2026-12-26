@@ -9,6 +9,7 @@ using System.Windows.Threading;
 using Microsoft.Win32;
 using AuraDesk.Manager.Services;
 using AuraDesk.Manager.Views;
+using AuraDesk.Shared.Diagnostics;
 using AuraDesk.Shared.Ipc;
 using AuraDesk.Shared.Models;
 using AuraDesk.Shared.Paths;
@@ -24,6 +25,7 @@ public partial class MainWindow : FluentWindow
         ".mp4", ".webm", ".mkv", ".mov", ".gif", ".jpg", ".jpeg", ".png", ".webp", ".bmp"
     };
 
+    private readonly BoundedLogWriter _log = new("AuraDesk.Manager");
     private readonly LibraryManagerService _libraryService = new();
     private readonly TelemetryMmfStore _telemetryStore = new();
     private readonly PropertySchemaRenderer _inspectorRenderer;
@@ -38,6 +40,7 @@ public partial class MainWindow : FluentWindow
     private bool _inspectorOpen;
     private bool _disposedHeadless;
     private long _lastKnownConfigTicks;
+
     private Action? _pendingToastUndo;
     private Func<Task>? _pendingToastCommit;
 
@@ -47,6 +50,7 @@ public partial class MainWindow : FluentWindow
     {
         InitializeComponent();
         ClampStartupDimensionsToWorkArea();
+
         if (autoLaunchCoreDaemon)
             EnsureCoreDaemonRunning();
 
@@ -67,6 +71,7 @@ public partial class MainWindow : FluentWindow
             Interval = TimeSpan.FromMilliseconds(500)
         };
         _telemetryTimer.Tick += (_, _) => RefreshShellStatus();
+
         if (autoLaunchCoreDaemon)
             _telemetryTimer.Start();
 
@@ -97,6 +102,7 @@ public partial class MainWindow : FluentWindow
 
         double targetW = Math.Min(1200.0, Math.Floor(wa.Width * 0.92));
         double targetH = Math.Min(750.0, Math.Floor(wa.Height * 0.91));
+
         Width  = Math.Clamp(targetW, minW, maxW);
         Height = Math.Clamp(targetH, minH, maxH);
     }
@@ -104,6 +110,7 @@ public partial class MainWindow : FluentWindow
     public async void ShowToast(string message, string? actionLabel = null, Action? onAction = null, Func<Task>? onExpireCommit = null, bool isWarning = false)
     {
         await CommitAndHideToastAsync();
+
         _pendingToastUndo = onAction;
         _pendingToastCommit = onExpireCommit;
 
@@ -141,6 +148,7 @@ public partial class MainWindow : FluentWindow
         _toastTimer.Stop();
         ToastBanner.Visibility = Visibility.Collapsed;
         _pendingToastUndo = null;
+
         Func<Task>? commit = _pendingToastCommit;
         _pendingToastCommit = null;
         if (commit is not null)
@@ -159,7 +167,7 @@ public partial class MainWindow : FluentWindow
 
         UpdateClockButtonVisual();
         if (_activeBayIndex == 1)
-            SwitchToBay(1);
+            _overlaysPage.RefreshFromConfig();
 
         ShowToast(
             nextState
@@ -212,18 +220,7 @@ public partial class MainWindow : FluentWindow
 
     private void OnCloseInspectorClick(object sender, RoutedEventArgs e) => SetInspectorDrawerOpen(false);
 
-    public static string ResolveCoreDaemonExePath()
-    {
-        string corePath = Path.Combine(AppContext.BaseDirectory, "AuraDesk.Core.exe");
-        if (!File.Exists(corePath))
-        {
-            string cfg = AppContext.BaseDirectory.Contains("Release", StringComparison.OrdinalIgnoreCase) ? "Release" : "Debug";
-            corePath = Path.GetFullPath(Path.Combine(
-                AppContext.BaseDirectory, "..", "..", "..", "..",
-                "AuraDesk.Core", "bin", cfg, "net10.0-windows", "AuraDesk.Core.exe"));
-        }
-        return corePath;
-    }
+    public static string ResolveCoreDaemonExePath() => AppPaths.ResolveCoreDaemonExePath();
 
     private static void EnsureCoreDaemonRunning()
     {
@@ -232,10 +229,11 @@ public partial class MainWindow : FluentWindow
             existing.Dispose();
             return;
         }
+
         string corePath = ResolveCoreDaemonExePath();
         if (File.Exists(corePath))
         {
-            // UseShellExecute = true ensures Core never inherits redirected parent stdout/stderr pipes!
+            // UseShellExecute = true prevents Core from inheriting redirected parent stdout/stderr pipes.
             _ = Process.Start(new ProcessStartInfo(corePath, "--silent")
             {
                 UseShellExecute = true,
@@ -313,7 +311,6 @@ public partial class MainWindow : FluentWindow
         _libraryService.ReloadFromDisk();
         _libraryService.Config.BatteryPolicy = BatteryMotionPolicy.PlayUntilBatterySaver;
         _libraryService.SaveSettingsAndNotify();
-
         ShowToast("Live wallpapers enabled on battery (auto-pauses in Battery Saver).", "Undo", () =>
         {
             _libraryService.ReloadFromDisk();
@@ -347,9 +344,12 @@ public partial class MainWindow : FluentWindow
         _activeBayIndex = bayIndex;
         ApplyNavVisualState(bayIndex);
 
+        if (bayIndex == 1)
+            _overlaysPage.RefreshFromConfig();
+
         PageHost.Content = bayIndex switch
         {
-            1 => new OverlaysPage(_libraryService),
+            1 => _overlaysPage,
             2 => _powerPage,
             _ => _libraryPage
         };
@@ -403,6 +403,7 @@ public partial class MainWindow : FluentWindow
             Multiselect = true,
             Filter = "All Supported Wallpapers|*.mp4;*.webm;*.mkv;*.mov;*.gif;*.jpg;*.jpeg;*.png;*.webp;*.bmp;*.zip;*.html;*.htm|Videos (*.mp4;*.webm;*.mov;*.mkv)|*.mp4;*.webm;*.mov;*.mkv|Images & GIFs (*.jpg;*.png;*.webp;*.gif)|*.jpg;*.jpeg;*.png;*.webp;*.gif;*.bmp|Web Scenes & Packs (*.zip;*.html)|*.zip;*.html;*.htm"
         };
+
         if (dlg.ShowDialog(this) == true)
             await ImportUniversalPathsAsync(dlg.FileNames);
     }
@@ -496,7 +497,7 @@ public partial class MainWindow : FluentWindow
         }
         else if (unsupportedCount > 0)
         {
-            ShowToast("Unsupported file or folder — try MP4, WebM, GIF, PNG, JPG, HTML, or a .ZIP wallpaper pack.", isWarning: true);
+            ShowToast("Unsupported file or folder \u2014 try MP4, WebM, GIF, PNG, JPG, HTML, or a .ZIP wallpaper pack.", isWarning: true);
         }
     }
 
@@ -532,7 +533,11 @@ public partial class MainWindow : FluentWindow
             }
             return null;
         }
-        catch { return null; }
+        catch (Exception ex)
+        {
+            _log.Warn($"ZIP import failed for '{Path.GetFileName(zipPath)}': {ex.Message}");
+            return null;
+        }
         finally { try { Directory.Delete(extractDir, recursive: true); } catch { } }
     }
 

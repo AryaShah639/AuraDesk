@@ -32,7 +32,7 @@ public static class ControlPipeChannel
 
     public static Task RunServerLoopAsync(string pipeName, Func<PipeEnvelope, ValueTask> onMessage, CancellationToken ct)
     {
-        // Keep 2 overlapped kernel pipe instances listening so back-to-back clients connect in < 2 ms!
+        // Keep two overlapped pipe instances listening so back-to-back clients do not block on reconnect.
         return Task.WhenAll(
             RunSingleAcceptorAsync(pipeName, onMessage, ct),
             RunSingleAcceptorAsync(pipeName, onMessage, ct));
@@ -152,7 +152,6 @@ public sealed class PropertyDeltaConflator : IAsyncDisposable
             while (await timer.WaitForNextTickAsync(_cts.Token).ConfigureAwait(false))
             {
                 if (_pending.IsEmpty) continue;
-
                 foreach (var kvp in _pending)
                 {
                     if (_pending.TryRemove(kvp.Key, out string? latestVal))
